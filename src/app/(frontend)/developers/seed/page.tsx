@@ -1,6 +1,7 @@
 import { Guide } from '../guide'
-import { readPresetPage } from '@/lib/preset-pages'
+import { readPresetGuide } from '@/lib/preset-pages'
 
 export default async function Page() {
-  return <Guide page={await readPresetPage('seed')} />
+  const { page, authors, author, extraDocs } = await readPresetGuide('seed')
+  return <Guide page={page} authors={authors} author={author} extraDocs={extraDocs} />
 }

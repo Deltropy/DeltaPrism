@@ -45,8 +45,19 @@ describe('createMcpServer', () => {
         'posts_bulk_update',
         'posts_bulk_delete',
         'collection_bulk_action',
+        'redirects_list',
+        'redirects_create',
+        'redirects_delete',
+        'studies_list',
+        'studies_get',
+        'studies_create',
+        'studies_update',
+        'studies_delete',
+        'links_list',
+        'links_create',
+        'links_delete',
       ]),
     )
-    expect(tools.length).toBe(34)
+    expect(tools.length).toBe(45)
   })
 })

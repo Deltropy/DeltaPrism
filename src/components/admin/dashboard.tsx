@@ -1,10 +1,14 @@
 import Link from 'next/link'
 import {
   ArrowUpRight,
+  CornerUpRight,
+  Download,
   FileText,
+  FlaskConical,
   Images,
   KeyRound,
   LayoutTemplate,
+  Link2,
   Mail,
   Megaphone,
   Plus,
@@ -97,10 +101,16 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
           label: t('页面', 'Pages'),
           hint: demo
             ? t('组织页与开发者指南', 'Organization and developer guides')
-            : t('自定义页面与区块', 'Custom pages and sections'),
+            : t('自定义页面与开发者文档', 'Custom pages and developer docs'),
           path: 'collections/pages',
           Icon: LayoutTemplate,
           count: stats?.pages,
+        },
+        {
+          label: t('实验报告', 'Studies'),
+          hint: t('实验数据、指标图表与研究正文', 'Experiments, animated charts, and reports'),
+          path: 'collections/studies',
+          Icon: FlaskConical,
         },
         {
           label: t('媒体库', 'Media'),
@@ -142,6 +152,12 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
           Icon: UserCheck,
           count: stats?.users,
         },
+        {
+          label: t('友情链接', 'Links'),
+          hint: t('合作伙伴与友情链接', 'Partners and friend links'),
+          path: 'collections/links',
+          Icon: Link2,
+        },
       ],
     },
     {
@@ -167,6 +183,12 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
           count: stats?.webhooks,
         },
         {
+          label: t('重定向规则', 'Redirects'),
+          hint: t('管理旧路径 301/308 跳转', 'Manage 301/308 URL redirects'),
+          path: 'collections/redirects',
+          Icon: CornerUpRight,
+        },
+        {
           label: t('个人账号', 'Account & API Key'),
           hint: t('界面语言与 MCP API Key', 'Admin language and MCP API key'),
           path: 'account',
@@ -189,6 +211,10 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
             <span>{t('新建文章', 'New Post')}</span>
           </Link>
           <VaultManager />
+          <a href="/api/admin/export" download className="dp-btn">
+            <Download size={15} />
+            <span>{t('导出备份', 'Export Backup')}</span>
+          </a>
           <a href="/" target="_blank" rel="noopener noreferrer" className="dp-btn">
             <span>{t('访问网站', 'View Site')}</span>
             <ArrowUpRight size={15} />

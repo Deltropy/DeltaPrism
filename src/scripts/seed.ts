@@ -1,4 +1,5 @@
 import { seedPages } from './seed-pages'
+import { getAllStudies } from '../lib/content/studies'
 import { reportBaseMarkdown, reports } from '../lib/content/reports'
 import { getPayload } from 'payload'
 import config from '../payload.config'
@@ -29,6 +30,54 @@ async function run() {
     return
   }
   await seedPages(payload)
+  let seededStudies = 0
+  for (const study of getAllStudies()) {
+    const existing = await payload.find({
+      collection: 'studies',
+      where: { slug: { equals: study.slug } },
+      limit: 1,
+      draft: true,
+      depth: 0,
+    })
+    if (existing.docs.length) continue
+    const saved = await payload.create({
+      collection: 'studies',
+      locale: 'en',
+      context: { seed: true },
+      data: {
+        code: study.code,
+        slug: study.slug,
+        order: study.id,
+        title: study.titles.en,
+        author: 'Deltropy Research',
+        reportUrl: study.reportUrl || undefined,
+        method: study.summaries.en.method,
+        finding: study.summaries.en.finding,
+        limit: study.summaries.en.limit,
+        metricsUnit: study.metricsUnit || undefined,
+        metrics: study.metrics,
+        analysis: study.analysis as unknown as Record<string, unknown>,
+        paperHtml: study.paperEn || undefined,
+        _status: 'published',
+      },
+    })
+    await payload.update({
+      collection: 'studies',
+      id: saved.id,
+      locale: 'zh-CN',
+      context: { seed: true },
+      data: {
+        title: study.titles['zh-CN'],
+        method: study.summaries['zh-CN'].method,
+        finding: study.summaries['zh-CN'].finding,
+        limit: study.summaries['zh-CN'].limit,
+        paperHtml: study.paperZh || undefined,
+        _status: 'published',
+      },
+    })
+    seededStudies++
+  }
+  if (seededStudies) console.log(`Seeded ${seededStudies} studies.`)
   let created = 0
   let filled = 0
   for (const post of [...EDITORIAL_POSTS, ...reports]) {

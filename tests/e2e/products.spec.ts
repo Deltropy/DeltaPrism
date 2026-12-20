@@ -54,8 +54,8 @@ test('DeltaPrism product page shows the latest release notes', async ({page}) =>
   const changelog = page.locator('#changelog')
   await expect(changelog).toBeVisible()
   await expect(changelog.getByRole('heading', {level: 2, name: 'Changelog', exact: true})).toBeVisible()
-  await expect(changelog).toContainText('v0.1.6')
-  await expect(changelog).toContainText('Full-collection bulk management')
+  await expect(changelog).toContainText('v0.1.7')
+  await expect(changelog).toContainText('Unified left reading sidebar')
   await expect(changelog.getByRole('link', {name: 'View all versions'})).toHaveAttribute(
     'href',
     'https://github.com/Deltropy/DeltaPrism/blob/main/CHANGELOG.md',

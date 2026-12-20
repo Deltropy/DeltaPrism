@@ -121,43 +121,32 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
   const paragraphHtml = paragraphs
     .map(
       paragraph =>
-        `<p class="email-text" style="margin:0 0 15px;font-family:${brand.font};font-size:15px;line-height:1.8;color:#475467;">${multiline(paragraph)}</p>`,
+        `<p class="email-text" style="margin:0 0 16px;font-family:${brand.font};font-size:15.5px;line-height:1.78;color:#334155;">${multiline(paragraph)}</p>`,
     )
     .join('')
 
   const actionHtml = action
-    ? `<table role="presentation" class="email-button" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 18px;border-collapse:separate;">
+    ? `<table role="presentation" class="email-button" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 16px;border-collapse:separate;">
             <tr>
-              <td align="center" bgcolor="${brand.accent}" class="email-button-cell" style="border-radius:9px;background-color:${brand.accent};">
-                <a href="${escapeHtml(action.url)}" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:${brand.font};font-size:15px;font-weight:600;line-height:1.25;color:${buttonText};text-decoration:none;border-radius:9px;">${escapeHtml(action.label)}</a>
+              <td align="center" bgcolor="${brand.accent}" class="email-button-cell" style="border-radius:999px;background-color:${brand.accent};">
+                <a href="${escapeHtml(action.url)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;font-family:${brand.font};font-size:14.5px;font-weight:600;line-height:1.3;color:${buttonText};text-decoration:none;border-radius:999px;letter-spacing:.01em;">${escapeHtml(action.label)}</a>
               </td>
             </tr>
           </table>`
     : ''
 
   const fallbackHtml = action
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
-            <tr>
-              <td class="email-panel" style="padding:12px 14px;background-color:#f7f9fc;border:1px solid #e8edf5;border-radius:8px;font-family:${brand.font};font-size:12px;line-height:1.7;color:#667085;word-break:break-all;">
-                ${options.linkHint ? `<p style="margin:0 0 4px;">${escapeHtml(options.linkHint)}</p>` : ''}
-                <a href="${escapeHtml(action.url)}" target="_blank" rel="noopener" style="color:${brand.accent};text-decoration:underline;">${escapeHtml(action.url)}</a>
-              </td>
-            </tr>
-          </table>`
+    ? `<p class="email-muted" style="margin:0 0 8px;font-family:${brand.font};font-size:12px;line-height:1.65;color:#64748b;word-break:break-all;">
+            ${options.linkHint ? `${escapeHtml(options.linkHint)} ` : ''}<a href="${escapeHtml(action.url)}" target="_blank" rel="noopener" class="email-inline-link" style="color:${brand.accent};text-decoration:underline;">${escapeHtml(action.url)}</a>
+          </p>`
     : ''
 
   const footnoteHtml = options.footnote
-    ? `<p class="email-muted" style="margin:22px 0 0;padding-top:18px;border-top:1px solid #edf0f5;font-family:${brand.font};font-size:13px;line-height:1.7;color:#667085;">${multiline(options.footnote)}</p>`
+    ? `<p class="email-muted" style="margin:20px 0 0;padding-top:16px;border-top:1px solid #f1f5f9;font-family:${brand.font};font-size:13px;line-height:1.65;color:#64748b;">${multiline(options.footnote)}</p>`
     : ''
 
-  const unsubscribeHtml = unsubscribe
-    ? `<table role="presentation" class="email-unsubscribe" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;border-collapse:separate;">
-            <tr>
-              <td align="left">
-                <a href="${escapeHtml(unsubscribe.url)}" target="_blank" rel="noopener" class="email-unsubscribe-link" style="display:inline-block;padding:10px 20px;font-family:${brand.font};font-size:13px;font-weight:600;line-height:1.25;color:#475467;text-decoration:none;border:1px solid #d0d5dd;border-radius:8px;background-color:#ffffff;">${escapeHtml(unsubscribe.label)}</a>
-              </td>
-            </tr>
-          </table>`
+  const unsubscribeFooterHtml = unsubscribe
+    ? ` &nbsp;·&nbsp; <a href="${escapeHtml(unsubscribe.url)}" target="_blank" rel="noopener" class="email-unsubscribe-link" style="color:#64748b;text-decoration:underline;">${escapeHtml(unsubscribe.label)}</a>`
     : ''
 
   const html = `<!DOCTYPE html>
@@ -171,81 +160,76 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
   <title>${escapeHtml(options.title)}</title>
   <style>
     @media (prefers-color-scheme: dark) {
-      .email-body { background-color:#0b0f17 !important; }
-      .email-card { background-color:#111827 !important; border-color:#1f2a3a !important; }
-      .email-bar, .email-dot { background-color:${brand.darkAccent} !important; }
+      .email-body { background-color:#090b10 !important; }
+      .email-card { background-color:#12151e !important; border-color:#222836 !important; }
+      .email-divider { border-color:#222836 !important; }
       .email-heading { color:#f8fafc !important; }
       .email-text { color:#cbd5e1 !important; }
-      .email-muted { color:#94a3b8 !important; border-color:#1f2a3a !important; }
+      .email-muted { color:#94a3b8 !important; border-color:#222836 !important; }
       .email-brand { color:#f8fafc !important; }
       .email-host, .email-host a { color:#64748b !important; }
-      .email-logo-wrap { background-color:#ffffff !important; border-color:#1f2a3a !important; }
-      .email-eyebrow { color:${brand.darkAccent} !important; }
-      .email-panel { background-color:#0f172a !important; border-color:#1e293b !important; color:#94a3b8 !important; }
-      .email-panel a { color:${brand.darkAccent} !important; }
-      .email-unsubscribe-link { background-color:#0f172a !important; border-color:#334155 !important; color:#cbd5e1 !important; }
-      .email-footer, .email-footer a { color:#64748b !important; }
+      .email-eyebrow-pill { background-color:#1e293b !important; color:${brand.darkAccent} !important; }
+      .email-inline-link { color:${brand.darkAccent} !important; }
+      .email-footer, .email-footer a, .email-unsubscribe-link { color:#94a3b8 !important; }
     }
     @media only screen and (max-width: 620px) {
-      .email-wrap { padding:18px 10px !important; }
-      .email-card { border-radius:12px !important; }
-      .email-px { padding-left:22px !important; padding-right:22px !important; }
+      .email-wrap { padding:20px 12px !important; }
+      .email-card { border-radius:14px !important; }
+      .email-px { padding-left:24px !important; padding-right:24px !important; }
       .email-title { font-size:22px !important; }
       .email-button, .email-button-cell { width:100% !important; }
-      .email-button a { display:block !important; padding-left:14px !important; padding-right:14px !important; text-align:center !important; }
+      .email-button a { display:block !important; padding-left:16px !important; padding-right:16px !important; text-align:center !important; }
     }
   </style>
 </head>
-<body class="email-body" style="margin:0;padding:0;background-color:#eef1f6;-webkit-text-size-adjust:100%;">
+<body class="email-body" style="margin:0;padding:0;background-color:#f6f7f9;-webkit-text-size-adjust:100%;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(options.preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-body" style="background-color:#eef1f6;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-body" style="background-color:#f6f7f9;">
     <tr>
-      <td class="email-wrap" align="center" style="padding:36px 14px;">
-        <table role="presentation" class="email-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4e8f0;border-radius:16px;border-collapse:separate;overflow:hidden;">
+      <td class="email-wrap" align="center" style="padding:40px 16px;">
+        <table role="presentation" class="email-card" width="580" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:580px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:18px;border-collapse:separate;overflow:hidden;">
           <tr>
-            <td class="email-bar" style="height:4px;background-color:${brand.accent};font-size:0;line-height:0;">&nbsp;</td>
-          </tr>
-          <tr>
-            <td class="email-px" style="padding:26px 34px 0 34px;">
+            <td class="email-px email-divider" style="padding:26px 40px 20px;border-bottom:1px solid #f1f5f9;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="vertical-align:middle;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                       <tr>
                         <td style="vertical-align:middle;padding-right:10px;">
-                          <span class="email-logo-wrap" style="display:inline-block;padding:5px 7px;background-color:#ffffff;border:1px solid #e4e8f0;border-radius:8px;line-height:0;">
-                            <img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.name)}" height="24" class="email-logo" style="display:block;height:24px;width:auto;max-width:150px;border:0;outline:none;text-decoration:none;" />
-                          </span>
+                          <img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.name)}" height="24" class="email-logo" style="display:block;height:24px;width:auto;max-width:140px;border:0;outline:none;text-decoration:none;" />
                         </td>
-                        <td class="email-brand" style="vertical-align:middle;font-family:${brand.font};font-size:15px;font-weight:700;color:#101828;letter-spacing:.01em;">${escapeHtml(brand.name)}</td>
+                        <td class="email-brand" style="vertical-align:middle;font-family:${brand.font};font-size:15px;font-weight:600;color:#0f172a;letter-spacing:-.01em;">${escapeHtml(brand.name)}</td>
                       </tr>
                     </table>
                   </td>
-                  <td class="email-host" align="right" style="vertical-align:middle;font-family:${brand.font};font-size:12px;color:#98a2b3;">
-                    <a href="${escapeHtml(brand.url)}" class="email-host-link" target="_blank" rel="noopener" style="color:#98a2b3;text-decoration:none;">${escapeHtml(brand.host)}</a>
+                  <td class="email-host" align="right" style="vertical-align:middle;font-family:${brand.font};font-size:12px;color:#94a3b8;">
+                    <a href="${escapeHtml(brand.url)}" class="email-host-link" target="_blank" rel="noopener" style="color:#94a3b8;text-decoration:none;">${escapeHtml(brand.host)}</a>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td class="email-px" style="padding:26px 34px 36px 34px;">
-              <p class="email-eyebrow" style="margin:0 0 10px;font-family:${brand.font};font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${brand.accent};">${escapeHtml(options.eyebrow)}</p>
-              <h1 class="email-heading email-title" style="margin:0 0 18px;font-family:${brand.font};font-size:25px;line-height:1.35;font-weight:700;color:#101828;letter-spacing:-.01em;">${escapeHtml(options.title)}</h1>
+            <td class="email-px" style="padding:32px 40px 38px;">
+              <p style="margin:0 0 14px;">
+                <span class="email-eyebrow-pill" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f1f5f9;font-family:${brand.font};font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:${brand.accent};">${escapeHtml(options.eyebrow)}</span>
+              </p>
+              <h1 class="email-heading email-title" style="margin:0 0 18px;font-family:${brand.font};font-size:26px;line-height:1.3;font-weight:600;color:#0f172a;letter-spacing:-.02em;">${escapeHtml(options.title)}</h1>
               ${paragraphHtml}
               ${actionHtml}
               ${fallbackHtml}
               ${footnoteHtml}
-              ${unsubscribeHtml}
             </td>
           </tr>
         </table>
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+        <table role="presentation" width="580" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:580px;">
           <tr>
-            <td class="email-footer" style="padding:18px 12px 0;text-align:center;font-family:${brand.font};font-size:12px;line-height:1.75;color:#8a94a6;">
+            <td class="email-footer" style="padding:20px 16px 0;text-align:center;font-family:${brand.font};font-size:12px;line-height:1.75;color:#64748b;">
               <p style="margin:0 0 6px;">${escapeHtml(options.reason)}</p>
               <p style="margin:0;">
-                <a href="${escapeHtml(brand.url)}" class="email-footer-link" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(brand.name)}</a> · <a href="${escapeHtml(brand.url)}" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(brand.url)}</a>
+                <a href="${escapeHtml(brand.url)}" class="email-footer-link" target="_blank" rel="noopener" style="color:#475569;text-decoration:none;font-weight:500;">${escapeHtml(brand.name)}</a>
+                &nbsp;·&nbsp;
+                <a href="${escapeHtml(brand.url)}" target="_blank" rel="noopener" style="color:#64748b;text-decoration:underline;">${escapeHtml(brand.url)}</a>${unsubscribeFooterHtml}
               </p>
             </td>
           </tr>
@@ -274,22 +258,22 @@ export function welcomeSubscriptionEmail(
     ...renderEmail(brand, {
       locale: input.locale,
       preheader: zh ? `你已成功订阅 ${brand.name} 的邮件更新。` : `You are now subscribed to updates from ${brand.name}.`,
-      eyebrow: zh ? '邮件订阅' : 'Email subscription',
+      eyebrow: zh ? '邮件订阅' : 'Subscription',
       title: zh ? '你已成功订阅' : 'You are subscribed',
       paragraphs: zh
         ? [
             `你已成功订阅「${brand.name}」的邮件更新，无需额外确认。`,
-            '之后有新文章或重要更新时，我们会发送到你的邮箱。你可以随时点击邮件中的“退订”按钮取消订阅。',
+            '有新文章或重要动态发布时，我们会直接发送到你的邮箱；随时可在邮件底部一键退订。',
           ]
         : [
             `You are now subscribed to updates from ${brand.name}. No further confirmation is needed.`,
-            'We will email you when new articles or important updates are published. You can unsubscribe at any time with the button in our emails.',
+            'New articles and announcements will arrive in your inbox. You can unsubscribe at any time from the footer link.',
           ],
       action: { label: zh ? '访问网站' : 'Visit website', url: input.url },
-      linkHint: zh ? '也可以复制以下链接到浏览器打开：' : 'Or open this link in your browser:',
+      linkHint: zh ? '或复制链接打开：' : 'Or open directly:',
       footnote: zh ? '你的订阅已立即生效。' : 'Your subscription is active immediately.',
       reason: zh
-        ? `你收到这封邮件，是因为你订阅了 ${brand.name} 的邮件更新。`
+        ? `你收到这封邮件，是因为你订阅了 ${brand.name} 的更新。`
         : `You received this email because you subscribed to updates from ${brand.name}.`,
       unsubscribe: { label: input.unsubscribeLabel, url: input.unsubscribeUrl },
     }),
@@ -314,11 +298,11 @@ export function newsletterEmail(
     ...renderEmail(brand, {
       locale: input.locale,
       preheader: excerpt || (zh ? `来自 ${brand.name} 的最新文章` : `New from ${brand.name}`),
-      eyebrow: zh ? '最新发布' : 'New release',
+      eyebrow: zh ? '最新发布' : 'New article',
       title: input.title,
       paragraphs: [excerpt || (zh ? `一篇新的文章已发布在 ${brand.name}。` : `A new article has been published on ${brand.name}.`)],
       action: { label: zh ? '阅读全文' : 'Read article', url: input.url },
-      linkHint: zh ? '也可以复制以下链接到浏览器打开：' : 'Or open this link in your browser:',
+      linkHint: zh ? '原文链接：' : 'Direct link:',
       reason: zh
         ? `你收到这封邮件，是因为你在 ${brand.name} 订阅了文章更新。`
         : `You are receiving this email because you subscribed to updates from ${brand.name}.`,
@@ -333,15 +317,15 @@ export function smtpTestEmail(brand: EmailBrand): RenderedEmail {
     ...renderEmail(brand, {
       locale: 'zh',
       preheader: '这是一封测试邮件，用于验证 SMTP 配置。',
-      eyebrow: 'SMTP TEST',
+      eyebrow: 'SMTP Test',
       title: '邮件通道已就绪',
       paragraphs: [
-        `这是一封来自 ${brand.name} 的测试邮件。能收到它，说明当前 SMTP 配置可以正常发送邮件。`,
-        'This is a test message. If you can read it, your SMTP settings are delivering mail correctly.',
+        `这是一封来自 ${brand.name} 的测试邮件。能收到它，说明当前 SMTP 配置可以正常发信。`,
+        'This is a test message confirming your SMTP configuration is delivering mail properly.',
       ],
       action: { label: '访问网站', url: brand.url },
       linkHint: '站点地址：',
-      reason: `这是一封由 ${brand.name} 后台手动发起的测试邮件。`,
+      reason: `由 ${brand.name} 后台手动发起的测试邮件。`,
     }),
   }
 }

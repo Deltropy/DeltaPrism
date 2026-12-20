@@ -1,5 +1,6 @@
 import { presetPath } from '../config/preset-pages'
 import { visibleAnnouncements, type PublicAnnouncement } from './announcements'
+import { visiblePosts } from './posts-visibility'
 import { demo } from './preset'
 import { vaultBody } from './content/vault-body'
 import { reports, reportIndex } from './content/reports'
@@ -67,7 +68,7 @@ export const articles = cache(async (): Promise<EditorialPost[]> => {
   const { docs } = await client.find({
     collection: 'posts', locale: 'all', pagination: false, depth: 1, sort: '-publishedAt',
     select: { author: true, tags: true, readingMinutes: true, title: true, excerpt: true, slug: true, category: true, publishedAt: true, createdAt: true, updatedAt: true, featured: true, coverStyle: true, cover: true },
-    where: { _status: { equals: 'published' } }, draft: false,
+    where: visiblePosts(), draft: false,
   })
   const org = (await settings()).organization || (demo ? 'Deltropy' : 'My Site')
   return docs.map(doc => {
@@ -99,7 +100,7 @@ export const articleMeta = cache(async (slug: string) => {
   const { docs: [doc] } = await client.find({
     collection: 'posts', locale: 'all', depth: 0, limit: 1, draft: false,
     select: { title: true, excerpt: true, slug: true },
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    where: { and: [{ slug: { equals: slug } }, visiblePosts()] },
   })
   if (!doc) return null
   const title = localized(doc.title)
@@ -119,7 +120,7 @@ export async function articleBody(slug: string, preloadedPosts?: EditorialPost[]
   const [{ docs: [doc] }, vault] = await Promise.all([
     client.find({
       collection: 'posts', locale: 'all', depth: 2, limit: 1, draft: false,
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+      where: { and: [{ slug: { equals: slug } }, visiblePosts()] },
     }),
     (preloadedPosts ? Promise.resolve(preloadedPosts) : articles()).then(posts => vaultBody(client, slug, posts)),
   ])

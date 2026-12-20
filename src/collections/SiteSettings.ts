@@ -262,6 +262,66 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      label: { zh: '评论', en: 'Comments' },
+      fields: [
+        {
+          name: 'commentsProvider',
+          type: 'select',
+          label: { zh: '评论系统', en: 'Comments Provider' },
+          defaultValue: 'none',
+          options: [
+            { label: { zh: '关闭', en: 'Disabled' }, value: 'none' },
+            { label: 'Giscus (GitHub Discussions)', value: 'giscus' },
+            { label: 'Waline', value: 'waline' },
+            { label: 'Twikoo', value: 'twikoo' },
+          ],
+          admin: {
+            description: {
+              zh: '按需接入外部评论组件，关闭时零加载开销。',
+              en: 'Optionally embed an external comments widget on articles. Zero overhead when disabled.',
+            },
+          },
+        },
+        {
+          name: 'giscusRepo',
+          type: 'text',
+          label: { zh: 'Giscus 仓库 (owner/repo)', en: 'Giscus Repo (owner/repo)' },
+          admin: { condition: (data) => data?.commentsProvider === 'giscus', placeholder: 'Deltropy/DeltaPrism' },
+        },
+        {
+          name: 'giscusRepoId',
+          type: 'text',
+          label: { zh: 'Giscus Repo ID', en: 'Giscus Repo ID' },
+          admin: { condition: (data) => data?.commentsProvider === 'giscus' },
+        },
+        {
+          name: 'giscusCategory',
+          type: 'text',
+          label: { zh: 'Giscus 分类名', en: 'Giscus Category' },
+          admin: { condition: (data) => data?.commentsProvider === 'giscus', placeholder: 'Announcements' },
+        },
+        {
+          name: 'giscusCategoryId',
+          type: 'text',
+          label: { zh: 'Giscus Category ID', en: 'Giscus Category ID' },
+          admin: { condition: (data) => data?.commentsProvider === 'giscus' },
+        },
+        {
+          name: 'walineServerUrl',
+          type: 'text',
+          label: { zh: 'Waline 服务端地址', en: 'Waline Server URL' },
+          admin: { condition: (data) => data?.commentsProvider === 'waline', placeholder: 'https://comments.example.com' },
+          validate: (v: string | null | undefined) => !v || /^https:\/\/[^\s]+$/.test(v.trim()) || '请输入 HTTPS 地址',
+        },
+        {
+          name: 'twikooEnvId',
+          type: 'text',
+          label: { zh: 'Twikoo 环境 ID / 地址', en: 'Twikoo Env ID / URL' },
+          admin: { condition: (data) => data?.commentsProvider === 'twikoo' },
+        },
+      ],
+    },
+    {
       label: { zh: '页脚与联系', en: 'Footer & Contact' },
       fields: [
         { type: 'email', name: 'email', label: { zh: '联系邮箱', en: 'Contact Email' }, defaultValue: demo ? SITE_CONFIG.email : undefined },

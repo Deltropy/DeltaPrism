@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.1.7 — 2026-12-20
+
+### Added
+
+- **Unified left reading sidebar across all article types**: Regular articles (`/news/[slug]`), developer docs (`/developers/*`), and experiment reports (`/experiments/[slug]`) now share the exact same left-aligned sticky `ArticleSidebar` (Author + live scroll-tracked Table of Contents). Experiment reports keep all interactive `<ParticleObject>` visuals, animated `<motion.div>` metric bars, and analysis tables intact.
+- **Full CMS CRUD for Developer Docs & Experiment Studies**:
+  - Added `section` (`general` / `developer`), `authors`, and `author` fields to `Pages` along with dynamic `/developers/[slug]` routing so custom developer guides can be created, edited, and deleted in `/admin/collections/pages` and automatically listed in the docs sidebar.
+  - Added the `Studies` (`studies`) collection with drafts, authors, animated metric bars, analysis table JSON, and localized report HTML, wired into `/experiments`, `/experiments/[slug]`, `pnpm seed`, bulk actions, and MCP (`studies_list`, `studies_get`, `studies_create`, `studies_update`, `studies_delete`).
+- **Archive timeline & Tag pages**: Added `/news/archive` (grouped by year/month with a tag cloud) and `/news/tag/[tag]` (clickable tags from articles and archive), both included in `/sitemap.xml`.
+- **Scheduled post publishing**: Added `visiblePosts` filtering so published posts with a future `publishedAt` remain hidden from `/news`, feeds, sitemap, and public APIs until their scheduled time arrives.
+- **URL Redirects management**: Added the `Redirects` (`redirects`) collection (`308`/`301`/`307`/`302` rules with path normalization, bulk toggle/delete, and MCP tools `redirects_list`/`redirects_create`/`redirects_delete`), automatically resolved on unmatched frontend routes while preserving true HTTP `404` for unknown paths.
+- **Optional external comments**: Added a `Comments` tab in Site Settings supporting `Giscus`, `Waline`, and `Twikoo` on article pages (zero script overhead when disabled, synced with light/dark theme and locale).
+- **Friend/Partner Links & One-click Site Backup Export**: Added the `Links` (`links`) collection (with bulk actions and MCP tools `links_list`/`links_create`/`links_delete`, bringing MCP to **45 tools**) and admin-only `GET /api/admin/export` downloadable JSON backup directly from the dashboard.
+
+### Changed
+
+- **Redesigned HTML email templates**: Refreshed welcome, new-post newsletter, and SMTP test emails with a clean borderless brand header, pill eyebrow badge, generous editorial spacing, rounded pill CTA button, compact inline link fallback, understated footer unsubscribe link, and refined light/dark color palettes.
+- **Strict duplicate subscription prevention**: Normalized subscriber emails to lowercase on save (`Subscribers` `beforeValidate`), rejected already-active duplicate subscriptions with HTTP `409 Conflict` (`already_subscribed`), and updated `SubscribeBand` with a clear duplicate notice.
+- **Restored original loading & skeleton style**: Removed the extra top progress bar (`NavProgress`) and restored the original `v0.1.5` `PageLoader` and `NewsSkeleton` styling while keeping `<Suspense>` streaming and parallel article queries.
+
+### Fixed
+
+- Fixed TOC sidebar overlap and visual glitches: prevented sticky sidebar bleed behind the fixed header when scrolling, stripped hidden `.katex-mathml` nodes to eliminate duplicated math text in TOC labels, constrained TOC depth to `h2`/`h3` with `line-clamp-2`, and added `overflow-x-clip` column isolation on `<article>`.
+
+### Deployment
+
+- Existing PostgreSQL databases upgrading from `v0.1.6` will create the new `studies`, `redirects`, and `links` tables and new `pages`/`site_settings` columns via Payload migrations or dev push; back up the database before upgrading.
+
 ## v0.1.6 — 2026-12-20
 
 ### Added

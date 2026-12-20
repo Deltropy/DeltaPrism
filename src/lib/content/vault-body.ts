@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import type { EditorialPost } from './posts'
 import { mention, preview, references, resolveMarkdown, vaultIndex, type VaultItem } from './vault'
+import { visiblePosts } from '../posts-visibility'
 import type { Locale } from '../i18n'
 
 type TextMap = Partial<Record<Locale,string|null>>
@@ -8,7 +9,7 @@ type Mention = { en: string; zh: string }
 export async function vaultBody(client:Payload, slug:string, posts:EditorialPost[]) {
   const [{docs:notes},{docs:media}] = await Promise.all([
     client.find({ collection:'posts', depth:0, pagination:false, locale:'all', draft:false,
-      where:{ _status:{equals:'published'} }, select:{slug:true, vaultPath:true, aliases:true, markdown:true, title:true} }),
+      where: visiblePosts(), select:{slug:true, vaultPath:true, aliases:true, markdown:true, title:true} }),
     client.find({ collection:'media', depth:0, pagination:false,
       select:{vaultPath:true,filename:true,url:true,mimeType:true,alt:true,filesize:true} }),
   ])

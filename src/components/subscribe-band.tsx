@@ -25,13 +25,12 @@ export function SubscribeBand() {
         body: JSON.stringify({ email: email.trim(), locale }),
       })
       if (!res.ok) {
-        const {error} = await res.json()
+        const { error } = await res.json().catch(() => ({ error: 'delivery' }))
         setMessage(error)
         setStatus('error')
         return
       }
-      const body = await res.json().catch(() => ({}))
-      setAlready(Boolean(body.already))
+      setAlready(false)
       setStatus('done')
       setEmail('')
     } catch {
@@ -99,8 +98,10 @@ export function SubscribeBand() {
             </form>
           )}
           {status === 'error' && (
-            <p role="alert" className="mt-2 text-sm text-red-500">
-              {message === 'disabled' ? (isZh ? '邮件订阅暂未开启，请使用下方订阅源。' : 'Email is unavailable. Use a feed below.')
+            <p role="alert" className="mt-2 text-sm text-amber-600 dark:text-amber-400">
+              {message === 'already_subscribed'
+                ? (isZh ? '该邮箱已订阅，无需重复提交。' : 'This email is already subscribed.')
+                : message === 'disabled' ? (isZh ? '邮件订阅暂未开启，请使用下方订阅源。' : 'Email is unavailable. Use a feed below.')
                 : message === 'invalid' ? (isZh ? '请检查邮箱地址。' : 'Check the email address.')
                 : (isZh ? '订阅失败，请稍后重试。' : 'Subscription failed. Please try again later.')}
             </p>

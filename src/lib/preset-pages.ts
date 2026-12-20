@@ -3,10 +3,120 @@ import { FEEDS_INTRO, pageData } from '../config/preset-pages'
 import { LOCALES, type Locale } from './i18n'
 import { demo, replaceDefaultOrigin } from './preset'
 import { cms } from './public-content'
-import type { Page } from '@/payload-types'
+import type { Member, Page } from '@/payload-types'
+import type { SidebarAuthor } from '@/components/news/article-sidebar'
+import type { DeveloperLink } from '@/app/(frontend)/developers/guide'
 
 export type PageContent = Pick<Page, 'layout' | 'title' | 'description'>
 export type Translations = Partial<Record<Locale, PageContent>> & { en: PageContent }
+export type DeveloperDocResult = {
+  page: Translations
+  authors: SidebarAuthor[]
+  author?: string
+}
+
+function mapAuthors(raw: unknown): SidebarAuthor[] {
+  if (!Array.isArray(raw)) return []
+  const list: SidebarAuthor[] = []
+  for (const item of raw) {
+    if (item && typeof item === 'object' && 'id' in item && 'name' in item) {
+      const m = item as Member
+      list.push({
+        id: m.id,
+        name: m.name,
+        position: m.position,
+        listed: m.listed,
+        photo: typeof m.avatar === 'object' ? m.avatar?.url : null,
+      })
+    }
+  }
+  return list
+}
+
+function mapPageTranslations(doc: Page): Translations {
+  function value<T>(field: T, locale: Locale): T {
+    if (!field || typeof field !== 'object') return field
+    const map = field as Partial<Record<Locale, T>>
+    return map[locale] ?? map.en ?? map['zh-CN'] ?? field
+  }
+  const translated = (locale: Locale): PageContent => ({
+    title: value(doc.title, locale),
+    description: value(doc.description, locale),
+    layout: doc.layout?.map(block => {
+      if (block.blockType === 'richContent') return { ...block, content: value(block.content, locale) }
+      if (block.blockType === 'hero') return { ...block, headline: value(block.headline, locale), subheadline: value(block.subheadline, locale) }
+      return { ...block, heading: value(block.heading, locale), caption: value(block.caption, locale) }
+    }),
+  })
+  const pages: Translations = { en: translated('en') }
+  for (const locale of LOCALES) {
+    if (locale !== 'en' && (doc.title as unknown as Partial<Record<Locale, string>>)?.[locale]) {
+      pages[locale] = translated(locale)
+    }
+  }
+  return pages
+}
+
+export async function listDeveloperDocs(): Promise<DeveloperLink[]> {
+  const client = await cms()
+  if (!client) return []
+  try {
+    const { docs } = await client.find({
+      collection: 'pages',
+      locale: 'all',
+      depth: 0,
+      draft: false,
+      pagination: false,
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { section: { equals: 'developer' } },
+        ],
+      },
+      select: { slug: true, title: true },
+    })
+    return docs.map((doc) => {
+      const titles = (doc.title && typeof doc.title === 'object' ? doc.title : {}) as Partial<Record<Locale, string>>
+      const en = titles.en || titles['zh-CN'] || doc.slug
+      return {
+        href: '/developers/' + encodeURIComponent(doc.slug),
+        label: { en, zh: titles['zh-CN'] || en },
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
+export async function readDeveloperDoc(slug: string): Promise<DeveloperDocResult | null> {
+  const client = await cms()
+  if (!client) return null
+  try {
+    const { docs: [doc] } = await client.find({
+      collection: 'pages',
+      locale: 'all',
+      depth: 2,
+      limit: 1,
+      draft: false,
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          { section: { equals: 'developer' } },
+          { _status: { equals: 'published' } },
+        ],
+      },
+    })
+    if (!doc) return null
+    const extra = doc as unknown as { authors?: unknown; author?: string | null }
+    return {
+      page: mapPageTranslations(doc),
+      authors: mapAuthors(extra.authors),
+      author: extra.author || undefined,
+    }
+  } catch {
+    return null
+  }
+}
 
 const LEGACY_FEEDS_INTRO = {
   en: 'Read posts and releases without an account. Examples use the default local port. Substitute your deployed origin.',
@@ -56,4 +166,27 @@ export async function readPresetPage(key: string): Promise<Translations> {
     if (locale !== 'en' && (doc.title as unknown as Partial<Record<Locale,string>>)[locale]) pages[locale] = translated(locale)
   }
   return pages
+}
+
+export async function readPresetGuide(key: string): Promise<DeveloperDocResult & { extraDocs: DeveloperLink[] }> {
+  const [page, extraDocs] = await Promise.all([readPresetPage(key), listDeveloperDocs()])
+  const client = demo && await cms()
+  if (!client) return { page, authors: [], extraDocs }
+  try {
+    const slug = pageData(key, 0).slug
+    const { docs: [doc] } = await client.find({
+      collection: 'pages', depth: 2, limit: 1, draft: false,
+      where: { slug: { equals: slug } },
+      select: { authors: true, author: true } as never,
+    })
+    const extra = doc as unknown as { authors?: unknown; author?: string | null } | undefined
+    return {
+      page,
+      authors: mapAuthors(extra?.authors),
+      author: extra?.author || undefined,
+      extraDocs,
+    }
+  } catch {
+    return { page, authors: [], extraDocs }
+  }
 }

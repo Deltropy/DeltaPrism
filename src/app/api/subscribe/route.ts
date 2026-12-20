@@ -18,8 +18,13 @@ export async function POST(request:Request) {
     const client = await getPayload({config})
     const send = await mailer(client)
     if (!send) return failure('disabled',503)
-    const {docs:[existing]} = await client.find({collection:'subscribers',where:{email:{equals:email}},limit:1})
-    if (existing?.active) return Response.json({ok:true,already:true})
+    const { docs: [existing] } = await client.find({
+      collection: 'subscribers',
+      where: { email: { equals: email } },
+      limit: 1,
+      overrideAccess: true,
+    })
+    if (existing?.active) return failure('already_subscribed', 409)
     const collection = 'subscribers'
     const data = {email,locale,active:true,token:null,requested:new Date().toISOString()}
     const subscriber = existing

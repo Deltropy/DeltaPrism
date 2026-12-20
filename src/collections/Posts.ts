@@ -3,10 +3,11 @@ import { notifyWebhooks } from '../lib/webhooks'
 import { siteUrl } from '../lib/preset'
 import { isStaffUser, staff } from '../lib/access'
 import { estimateReadingMinutes } from '../lib/reading-time'
+import { isPostLive, visiblePosts } from '../lib/posts-visibility'
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
-  if (doc._status !== 'published' || previousDoc?._status === 'published' || context.seed) return
+  if (!isPostLive(doc) || previousDoc?._status === 'published' || context.seed) return
   const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0 })
   const title = typeof doc.title === 'string' ? doc.title : ''
   await notifyWebhooks(req.payload, {
@@ -44,7 +45,7 @@ export const Posts: CollectionConfig = {
     drafts: true,
   },
   access: {
-    read: ({ req }) => isStaffUser(req.user) ? true : { _status: { equals: 'published' } },
+    read: ({ req }) => isStaffUser(req.user) ? true : visiblePosts(),
     create: staff,
     update: staff,
     delete: staff,
@@ -137,6 +138,10 @@ export const Posts: CollectionConfig = {
       type: 'date',
       admin: {
         position: 'sidebar',
+        description: {
+          zh: '留空立即上线；填写未来时间可定时发布。',
+          en: 'Leave blank to publish immediately, or pick a future date to schedule.',
+        },
       },
     },
     {

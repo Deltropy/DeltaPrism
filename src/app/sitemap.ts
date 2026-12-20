@@ -11,8 +11,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = staticPaths().map(path => ({
     url: base + path, lastModified: now, changeFrequency: path === '/' ? 'daily' : 'weekly', priority: path === '/' ? 1 : 0.7,
   }))
+  const seenTags = new Set<string>()
   for (const post of await articles()) {
     entries.push({ url: `${base}/news/${post.slug}`, lastModified: post.updated || post.issued, changeFrequency: 'weekly', priority: 0.6 })
+    for (const tag of post.tags) {
+      const key = tag.toLowerCase()
+      if (seenTags.has(key)) continue
+      seenTags.add(key)
+      entries.push({ url: `${base}/news/tag/${encodeURIComponent(tag)}`, lastModified: now, changeFrequency: 'weekly', priority: 0.4 })
+    }
   }
   for (const page of await pages()) {
     if (page.path) continue

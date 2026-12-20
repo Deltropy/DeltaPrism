@@ -6,12 +6,11 @@ import { PublicOptions } from '@/components/site-options'
 import type { Metadata, Viewport } from 'next'
 import { brand } from '@/config/brand'
 import { demo, siteUrl } from '@/lib/preset'
-import React, { Suspense } from 'react'
+import React from 'react'
 import { SiteProvider } from '@/components/theme-provider'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SmoothScroll } from '@/components/smooth-scroll'
-import { NavProgress } from '@/components/nav-progress'
 import { PwaRegister } from '@/components/pwa-register'
 import './globals.css'
 
@@ -77,7 +76,6 @@ export default async function FrontendLayout({ children }: { children: React.Rea
               darkIcon={s.darkIcon || s.icon || (demo ? brand.darkIcon : undefined)} />
             <SmoothScroll />
             <PwaRegister />
-            <Suspense fallback={null}><NavProgress /></Suspense>
             {demo ? <SiteHeader /> : <PlainHeader/>}
             {children}
             {demo ? <SiteFooter /> : <footer className="mx-auto max-w-6xl px-6 py-10">{s.copyright || s.organization} {s.email && <a href={'mailto:'+s.email}>{s.email}</a>}</footer>}

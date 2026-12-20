@@ -13,11 +13,14 @@ type PanelMode = null | 'authors' | 'category' | 'tags' | 'role'
 const SUPPORTED = new Set<string>([
   'posts',
   'pages',
+  'studies',
   'announcements',
   'members',
   'subscribers',
   'users',
   'webhooks',
+  'redirects',
+  'links',
   'media',
 ])
 
@@ -184,7 +187,7 @@ export function BulkActions(props: { collectionSlug?: string }) {
               </>
             )}
 
-            {slug === 'pages' && (
+            {(slug === 'pages' || slug === 'studies') && (
               <>
                 <button type="button" className="dp-bulk-btn" disabled={busy} onClick={() => runBulk('update', { status: 'published' })}>
                   <Check size={14} />
@@ -196,7 +199,7 @@ export function BulkActions(props: { collectionSlug?: string }) {
               </>
             )}
 
-            {(slug === 'announcements' || slug === 'subscribers' || slug === 'webhooks') && (
+            {(slug === 'announcements' || slug === 'subscribers' || slug === 'webhooks' || slug === 'redirects' || slug === 'links') && (
               <>
                 <button type="button" className="dp-bulk-btn" disabled={busy} onClick={() => runBulk('update', { active: true })}>
                   <Check size={14} />

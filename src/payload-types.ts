@@ -73,9 +73,12 @@ export interface Config {
     media: Media;
     posts: Post;
     pages: Page;
+    studies: Study;
     announcements: Announcement;
     subscribers: Subscriber;
     webhooks: Webhook;
+    redirects: Redirect;
+    links: Link;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -89,9 +92,12 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    studies: StudiesSelect<false> | StudiesSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     webhooks: WebhooksSelect<false> | WebhooksSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    links: LinksSelect<false> | LinksSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -277,6 +283,9 @@ export interface Post {
   vaultPath?: string | null;
   aliases?: string[] | null;
   cover?: (number | null) | Media;
+  /**
+   * Leave blank to publish immediately, or pick a future date to schedule.
+   */
   publishedAt?: string | null;
   featured?: boolean | null;
   /**
@@ -303,7 +312,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Custom pages live at /p/slug. Preset pages keep their original URLs; unpublish to hide.
+ * Published pages are available at /p/slug.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -312,6 +321,12 @@ export interface Page {
   id: number;
   title: string;
   slug: string;
+  /**
+   * Choose Developer Doc to serve at /developers/<slug> and list in the docs sidebar.
+   */
+  section?: ('general' | 'developer') | null;
+  authors?: (number | Member)[] | null;
+  author?: string | null;
   description?: string | null;
   layout?:
     | (
@@ -358,6 +373,51 @@ export interface Page {
           }
       )[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Studies render at /experiments/<slug> with animated metric bars, analysis tables, and full reports.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studies".
+ */
+export interface Study {
+  id: number;
+  code: string;
+  slug: string;
+  order?: number | null;
+  title: string;
+  authors?: (number | Member)[] | null;
+  author?: string | null;
+  reportUrl?: string | null;
+  method?: string | null;
+  finding?: string | null;
+  limit?: string | null;
+  metricsUnit?: string | null;
+  metrics?:
+    | {
+        label: string;
+        value: number;
+        max: number;
+        suffix?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Format: {"headers":["Metric","Value"],"rows":[["A","99%"]]}
+   */
+  analysis?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  paperHtml?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -414,6 +474,43 @@ export interface Webhook {
   createdAt: string;
 }
 /**
+ * Redirect legacy paths or short links to a new destination (applies to unmatched routes).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * Site path starting with /, e.g. /old-blog.
+   */
+  from: string;
+  to: string;
+  code: '308' | '301' | '307' | '302';
+  active?: boolean | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage partner and friend links with grouping and sort order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links".
+ */
+export interface Link {
+  id: number;
+  name: string;
+  url: string;
+  description?: string | null;
+  logo?: (number | null) | Media;
+  group?: string | null;
+  order?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -462,6 +559,10 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'studies';
+        value: number | Study;
+      } | null)
+    | ({
         relationTo: 'announcements';
         value: number | Announcement;
       } | null)
@@ -472,6 +573,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'webhooks';
         value: number | Webhook;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'links';
+        value: number | Link;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -634,6 +743,9 @@ export interface PostsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  section?: T;
+  authors?: T;
+  author?: T;
   description?: T;
   layout?:
     | T
@@ -675,6 +787,37 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studies_select".
+ */
+export interface StudiesSelect<T extends boolean = true> {
+  code?: T;
+  slug?: T;
+  order?: T;
+  title?: T;
+  authors?: T;
+  author?: T;
+  reportUrl?: T;
+  method?: T;
+  finding?: T;
+  limit?: T;
+  metricsUnit?: T;
+  metrics?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        max?: T;
+        suffix?: T;
+        id?: T;
+      };
+  analysis?: T;
+  paperHtml?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcements_select".
  */
 export interface AnnouncementsSelect<T extends boolean = true> {
@@ -709,6 +852,34 @@ export interface WebhooksSelect<T extends boolean = true> {
   url?: T;
   active?: T;
   events?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  code?: T;
+  active?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links_select".
+ */
+export interface LinksSelect<T extends boolean = true> {
+  name?: T;
+  url?: T;
+  description?: T;
+  logo?: T;
+  group?: T;
+  order?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -904,6 +1075,16 @@ export interface SiteSetting {
    * New accounts start as Pending until an admin changes their status to Approved under Users.
    */
   requireRegistrationApproval?: boolean | null;
+  /**
+   * Optionally embed an external comments widget on articles. Zero overhead when disabled.
+   */
+  commentsProvider?: ('none' | 'giscus' | 'waline' | 'twikoo') | null;
+  giscusRepo?: string | null;
+  giscusRepoId?: string | null;
+  giscusCategory?: string | null;
+  giscusCategoryId?: string | null;
+  walineServerUrl?: string | null;
+  twikooEnvId?: string | null;
   email?: string | null;
   repository?: string | null;
   footer?: string | null;
@@ -1053,6 +1234,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   requireRegistrationInvite?: T;
   registrationInviteCode?: T;
   requireRegistrationApproval?: T;
+  commentsProvider?: T;
+  giscusRepo?: T;
+  giscusRepoId?: T;
+  giscusCategory?: T;
+  giscusCategoryId?: T;
+  walineServerUrl?: T;
+  twikooEnvId?: T;
   email?: T;
   repository?: T;
   footer?: T;

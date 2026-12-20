@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Clock, Rss } from 'lucide-react'
+import { ArrowUpRight, Calendar, Clock, Rss } from 'lucide-react'
 import { useOptions } from '@/components/site-options'
 import { useSite } from '@/components/theme-provider'
 import { ENABLED_BLOG_CATEGORIES, type BlogCategorySlug } from '@/config/site'
@@ -49,6 +49,13 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/news/archive"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--panel)]"
+          >
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{lang === 'zh' ? '归档' : 'Archive'}</span>
+          </Link>
           <a
             href={lang === 'zh' ? '/rss.xml?lang=zh' : '/rss.xml'}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--panel)]"

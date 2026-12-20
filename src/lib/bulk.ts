@@ -7,17 +7,20 @@ import { presetPath } from '@/config/preset-pages'
 export const BULK_COLLECTIONS = [
   'posts',
   'pages',
+  'studies',
   'announcements',
   'members',
   'subscribers',
   'users',
   'webhooks',
+  'redirects',
+  'links',
   'media',
 ] as const
 
 export type BulkCollection = (typeof BULK_COLLECTIONS)[number]
 
-const ADMIN_ONLY_COLLECTIONS = new Set<BulkCollection>(['members', 'users', 'webhooks'])
+const ADMIN_ONLY_COLLECTIONS = new Set<BulkCollection>(['members', 'users', 'webhooks', 'redirects'])
 const CATEGORIES = ['product', 'organization', 'science', 'research', 'publication'] as const
 const COVER_STYLES = ['auto', 'mist', 'sunrise', 'ocean', 'dusk'] as const
 
@@ -184,13 +187,13 @@ export async function executeBulkOperation(
         continue
       }
 
-      if (request.collection === 'pages') {
+      if (request.collection === 'pages' || request.collection === 'studies') {
         if (patch.status === undefined) {
           result.skipped++
           continue
         }
         await payload.update({
-          collection: 'pages',
+          collection: request.collection,
           id,
           draft: patch.status !== 'published',
           data: { _status: patch.status } as never,
@@ -200,7 +203,7 @@ export async function executeBulkOperation(
         continue
       }
 
-      if (request.collection === 'announcements' || request.collection === 'subscribers' || request.collection === 'webhooks') {
+      if (request.collection === 'announcements' || request.collection === 'subscribers' || request.collection === 'webhooks' || request.collection === 'redirects' || request.collection === 'links') {
         if (patch.active === undefined) {
           result.skipped++
           continue

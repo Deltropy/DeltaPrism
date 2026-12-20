@@ -6,6 +6,7 @@ import { presetPath } from '@/config/preset-pages'
 import { announcementHref } from '@/lib/announcements'
 import { validWebhookUrl } from '@/lib/webhooks'
 import { BULK_COLLECTIONS, bulkUpdateDataSchema, executeBulkOperation } from '@/lib/bulk'
+import { normalizeRedirectFrom, validRedirectTarget } from '@/collections/Redirects'
 
 const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'de', 'fr', 'es'] as const
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -677,6 +678,270 @@ export function registerExtraMcpTools(server: McpServer, payload: Payload) {
         { bypassAuthCheck: true },
       )
       return ok(res)
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  // 9. Redirects
+  server.registerTool('redirects_list', {
+    title: 'List redirect rules',
+    description: 'List configured URL redirect rules (from, to, code, active, note).',
+    inputSchema: {
+      active: z.boolean().optional(),
+      limit: z.number().int().min(1).max(100).default(50),
+    },
+    annotations: { readOnlyHint: true },
+  }, async (args) => {
+    try {
+      const where: Where = {}
+      if (args.active !== undefined) where.active = { equals: args.active }
+      const res = await payload.find({ collection: 'redirects', depth: 0, where, limit: args.limit, sort: '-updatedAt' })
+      return ok({ totalDocs: res.totalDocs, docs: res.docs })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('redirects_create', {
+    title: 'Create redirect rule',
+    description: 'Create a 301/302/307/308 URL redirect from a site path to a target path or URL.',
+    inputSchema: {
+      from: z.string().min(2).max(300),
+      to: z.string().min(1).max(500),
+      code: z.enum(['308', '301', '307', '302']).default('308'),
+      active: z.boolean().default(true),
+      note: z.string().max(200).optional(),
+    },
+  }, async (args) => {
+    try {
+      const from = normalizeRedirectFrom(args.from)
+      if (!from || from === '/' || from.startsWith('/admin') || from.startsWith('/api')) {
+        return fail('Invalid source path.')
+      }
+      if (!validRedirectTarget(args.to)) return fail('Target must be a site path or HTTP/HTTPS URL.')
+      const created = await payload.create({
+        collection: 'redirects',
+        data: { from, to: args.to.trim(), code: args.code, active: args.active, ...(args.note ? { note: args.note } : {}) } as never,
+      })
+      return ok({ created: true, doc: created })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('redirects_delete', {
+    title: 'Delete redirect rule',
+    description: 'Permanently delete a redirect rule by id.',
+    inputSchema: { id: z.number().int().positive() },
+    annotations: { destructiveHint: true },
+  }, async (args) => {
+    try {
+      await payload.delete({ collection: 'redirects', id: args.id })
+      return ok({ deleted: true, id: args.id })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  // 10. Studies (Experiment Reports)
+  server.registerTool('studies_list', {
+    title: 'List studies',
+    description: 'List CMS experiment studies with code, slug, order, title, status, and timestamps.',
+    inputSchema: {
+      status: z.enum(['all', 'draft', 'published']).default('all'),
+      locale: z.enum([...LOCALES, 'all']).default('all'),
+      limit: z.number().int().min(1).max(50).default(20),
+    },
+    annotations: { readOnlyHint: true },
+  }, async (args) => {
+    try {
+      const where: Where = {}
+      if (args.status !== 'all') where._status = { equals: args.status }
+      const res = await payload.find({
+        collection: 'studies', locale: args.locale as never, draft: true, depth: 0,
+        where, limit: args.limit, sort: 'order',
+      })
+      return ok({ totalDocs: res.totalDocs, docs: res.docs })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('studies_get', {
+    title: 'Get study',
+    description: 'Read a single experiment study by id or slug.',
+    inputSchema: {
+      id: z.number().int().positive().optional(),
+      slug: z.string().min(1).optional(),
+      locale: z.enum([...LOCALES, 'all']).default('all'),
+    },
+    annotations: { readOnlyHint: true },
+  }, async (args) => {
+    try {
+      if (!args.id && !args.slug) return fail('Provide either id or slug.')
+      const doc = args.id
+        ? await payload.findByID({ collection: 'studies', id: args.id, draft: true, locale: args.locale as never, depth: 1 })
+        : (await payload.find({ collection: 'studies', where: { slug: { equals: args.slug } }, limit: 1, draft: true, locale: args.locale as never, depth: 1 })).docs[0]
+      if (!doc) return fail('Study not found.')
+      return ok(doc)
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('studies_create', {
+    title: 'Create study',
+    description: 'Create an experiment study rendered at /experiments/<slug> with animated metric bars and full report body.',
+    inputSchema: {
+      code: z.string().min(1).max(40),
+      slug: z.string().regex(SLUG),
+      title: z.string().min(1).max(300),
+      locale: z.enum(LOCALES).default('en'),
+      order: z.number().int().default(11),
+      author: z.string().max(120).optional(),
+      reportUrl: z.string().url().optional(),
+      method: z.string().optional(),
+      finding: z.string().optional(),
+      limit: z.string().optional(),
+      metricsUnit: z.string().optional(),
+      metrics: z.array(z.object({
+        label: z.string().min(1),
+        value: z.number(),
+        max: z.number().positive(),
+        suffix: z.string().default(''),
+      })).optional(),
+      paperHtml: z.string().optional(),
+      status: z.enum(['draft', 'published']).default('draft'),
+    },
+  }, async (args) => {
+    try {
+      const { locale, status, ...rest } = args
+      const created = await payload.create({
+        collection: 'studies',
+        locale: locale as never,
+        draft: status === 'draft',
+        data: { ...rest, _status: status } as never,
+      })
+      return ok({ created: true, id: created.id, slug: created.slug, status })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('studies_update', {
+    title: 'Update study',
+    description: 'Update an experiment study by id or slug.',
+    inputSchema: {
+      id: z.number().int().positive().optional(),
+      slug: z.string().min(1).optional(),
+      locale: z.enum(LOCALES).default('en'),
+      title: z.string().min(1).max(300).optional(),
+      method: z.string().optional(),
+      finding: z.string().optional(),
+      limit: z.string().optional(),
+      paperHtml: z.string().optional(),
+      status: z.enum(['draft', 'published']).optional(),
+    },
+  }, async (args) => {
+    try {
+      if (!args.id && !args.slug) return fail('Provide either id or slug.')
+      const existing = args.id
+        ? await payload.findByID({ collection: 'studies', id: args.id, draft: true, depth: 0 })
+        : (await payload.find({ collection: 'studies', where: { slug: { equals: args.slug } }, limit: 1, draft: true, depth: 0 })).docs[0]
+      if (!existing) return fail('Study not found.')
+      const targetStatus = args.status || (existing._status === 'published' ? 'published' : 'draft')
+      const data: Record<string, unknown> = { _status: targetStatus }
+      for (const k of ['title', 'method', 'finding', 'limit', 'paperHtml'] as const) {
+        if (args[k] !== undefined) data[k] = args[k]
+      }
+      const updated = await payload.update({
+        collection: 'studies', id: existing.id, locale: args.locale as never,
+        draft: targetStatus !== 'published', data: data as never,
+      })
+      return ok({ updated: true, id: updated.id, status: targetStatus })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('studies_delete', {
+    title: 'Delete study',
+    description: 'Permanently delete a CMS study by id or slug.',
+    inputSchema: {
+      id: z.number().int().positive().optional(),
+      slug: z.string().min(1).optional(),
+    },
+    annotations: { destructiveHint: true },
+  }, async (args) => {
+    try {
+      if (!args.id && !args.slug) return fail('Provide either id or slug.')
+      const existing = args.id
+        ? await payload.findByID({ collection: 'studies', id: args.id, draft: true, depth: 0 })
+        : (await payload.find({ collection: 'studies', where: { slug: { equals: args.slug } }, limit: 1, draft: true, depth: 0 })).docs[0]
+      if (!existing) return fail('Study not found.')
+      await payload.delete({ collection: 'studies', id: existing.id })
+      return ok({ deleted: true, id: existing.id })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  // 11. Links (Friends / Partners)
+  server.registerTool('links_list', {
+    title: 'List friend/partner links',
+    description: 'List configured friend or partner links (name, url, description, group, order, active).',
+    inputSchema: {
+      active: z.boolean().optional(),
+      limit: z.number().int().min(1).max(100).default(50),
+    },
+    annotations: { readOnlyHint: true },
+  }, async (args) => {
+    try {
+      const where: Where = {}
+      if (args.active !== undefined) where.active = { equals: args.active }
+      const res = await payload.find({ collection: 'links' as never, locale: 'all', depth: 0, where, limit: args.limit, sort: ['order', 'name'] })
+      return ok({ totalDocs: res.totalDocs, docs: res.docs })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('links_create', {
+    title: 'Create friend/partner link',
+    description: 'Add a friend or partner link entry.',
+    inputSchema: {
+      name: z.string().min(1).max(120),
+      url: z.string().url(),
+      description: z.string().max(500).optional(),
+      locale: z.enum(LOCALES).default('en'),
+      group: z.string().max(60).default('Friends'),
+      order: z.number().int().default(0),
+      active: z.boolean().default(true),
+    },
+  }, async (args) => {
+    try {
+      const { locale, ...rest } = args
+      const created = await payload.create({
+        collection: 'links' as never,
+        locale: locale as never,
+        data: rest as never,
+      })
+      return ok({ created: true, doc: created })
+    } catch (error) {
+      return fail(errorMessage(error))
+    }
+  })
+
+  server.registerTool('links_delete', {
+    title: 'Delete friend/partner link',
+    description: 'Permanently delete a link by id.',
+    inputSchema: { id: z.number().int().positive() },
+    annotations: { destructiveHint: true },
+  }, async (args) => {
+    try {
+      await payload.delete({ collection: 'links' as never, id: args.id })
+      return ok({ deleted: true, id: args.id })
     } catch (error) {
       return fail(errorMessage(error))
     }

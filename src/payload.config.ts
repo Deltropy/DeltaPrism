@@ -19,6 +19,9 @@ import { Pages } from './collections/Pages'
 import { Announcements } from './collections/Announcements'
 import { Subscribers } from './collections/Subscribers'
 import { Webhooks } from './collections/Webhooks'
+import { Redirects } from './collections/Redirects'
+import { Studies } from './collections/Studies'
+import { Links } from './collections/Links'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -48,7 +51,7 @@ export default buildConfig({
     },
   },
   globals: [SiteSettings, MailSettings],
-  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Announcements, Subscribers, Webhooks],
+  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Studies, Announcements, Subscribers, Webhooks, Redirects, Links],
   editor: lexicalEditor(),
   i18n: {
     supportedLanguages: { zh, en },

@@ -14,11 +14,12 @@ import {
   type EditorialPost,
 } from '@/lib/content/posts'
 import { SubscribeBand } from '@/components/subscribe-band'
-import { ArticleBodySkeleton } from '@/components/pending'
+import { NewsSkeleton } from '@/components/pending'
+import { ArticleComments } from './comments'
 
 const MarkdownArticle = dynamic(
   () => import('./markdown').then(mod => mod.MarkdownArticle),
-  { loading: () => <ArticleBodySkeleton /> },
+  { loading: () => <NewsSkeleton article /> },
 )
 
 export function ArticleReader({
@@ -39,9 +40,9 @@ export function ArticleReader({
   const markdown = post.markdown?.[key]?.trim()
 
   return (
-    <main className="mx-auto grid max-w-6xl items-start gap-8 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16 lg:py-20">
-      <ArticleSidebar content={content} post={post} zh={lang === 'zh'}/>
-      <article className="min-w-0 lg:col-start-1 lg:row-start-1">
+    <main className="mx-auto grid max-w-6xl items-start gap-8 px-5 pt-12 pb-24 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14 lg:pt-20 lg:pb-28">
+      <ArticleSidebar content={content} post={post} zh={lang === 'zh'} />
+      <article className="min-w-0 overflow-x-clip">
       <Link
         href="/news"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--dim)] transition-colors hover:text-[var(--accent)]"
@@ -74,12 +75,13 @@ export function ArticleReader({
 
           <div className="flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
-              <span
+              <Link
                 key={tag}
-                className="rounded-full bg-[var(--panel)] px-2.5 py-1 text-xs text-[var(--dim)]"
+                href={`/news/tag/${encodeURIComponent(tag)}`}
+                className="rounded-full bg-[var(--panel)] px-2.5 py-1 text-xs text-[var(--dim)] transition-colors hover:text-[var(--accent)]"
               >
                 {tag}
-              </span>
+              </Link>
             ))}
           </div>
         </div>
@@ -177,6 +179,8 @@ export function ArticleReader({
           </div>
         </div>
       )}
+
+      <ArticleComments slug={post.slug} />
 
       <div className="mt-14">
         <SubscribeBand />

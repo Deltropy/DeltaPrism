@@ -23,6 +23,14 @@ export const Subscribers: CollectionConfig = {
     update: staff,
     delete: staff,
   },
+  hooks: {
+    beforeValidate: [({ data }) => {
+      if (data && typeof data.email === 'string') {
+        data.email = data.email.trim().toLowerCase()
+      }
+      return data
+    }],
+  },
   fields: [
     { name: 'token', type: 'text', hidden: true, index: true, access: { read: () => false } },
     { name: 'requested', type: 'date', label: { zh: '提交时间', en: 'Subscribed At' }, admin: { readOnly: true } },

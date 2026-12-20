@@ -1,6 +1,6 @@
 # DeltaPrism
 
-当前版本 `v0.1.6`。
+当前版本 `v0.1.7`。
 
 DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次运行初始化容器只建立表结构。进入 `/admin` 创建首个账户，在站点设置中填写组织名称、首页文案和导航，在 Posts 发布文章。自定义页面地址为 `/p/页面标识`。
 
@@ -68,8 +68,8 @@ Cover art does not carry a text label in the corner. The header uses the [Deltro
 - 在“成员”中控制成员注册：允许新成员注册、注册需要邀请码（可填写多个邀请码）与管理员审批注册请求；开启审批后，在“后台账号”中把新成员的“审批状态”改为“已通过”即可允许登录。后台登录页勾选“保持登录状态”可将登录有效期延长到 30 天。
 - 未知地址与缺失文章显示品牌化 404 页面；前台运行时异常显示 500 错误页，可重试或返回首页；Nginx 网关错误（500/502/503/504）使用 `public/` 下的静态错误页，配置见 [Nginx 示例](deploy/nginx/deltarag.org.conf)。
 - 在“内容与订阅”中添加自定义段落，按页面分别填写中英文标题、正文和链接。Deltropy 预设的开发者指南（`deltropy-studio`、`deltropy-cli`、`deltropy-seed`、`deltropy-prism`、`deltropy-feeds`）与组织页（`deltropy-organization`）初始化后写入 Pages，可在后台编辑各语言标题、简介和富文本区块（独立成段的等宽文本渲染为代码片段）。预设页继续使用 `/developers/*` 与 `/organization` 原网址，`/p/deltropy-*` 会 308 跳转到原网址；取消发布后页面下线，但预设页的 slug 不可修改且不能删除。尚未写入预设页的旧库继续显示内置指南内容，运行一次 `pnpm seed` 即可在后台编辑。普通页面发布后通过 `/p/slug` 访问。
-- 媒体库列表上方支持拖放或一次选择多个文件上传，失败项可单独重试；支持图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件，可执行文件、HTML 与脚本会被拒绝；替代文本留空时自动使用去掉扩展名的文件名。后台支持简体中文与英文切换（`/admin/account`），右上角自动显示当前账号关联成员的头像；工作台提供实时统计与全集合快捷入口，各集合列表均支持勾选后批量管理（包括批量设置文章作者、分类、标签、发布状态与删除，批量审批账号等，对应 `POST /api/admin/bulk`）。前台与后台均已支持 PWA（`/manifest.webmanifest`、Service Worker 与移动端安全区适配）。
-- 页脚默认显示 `Powered by DeltaPrism v0.1.6`，其中 `DeltaPrism v0.1.6` 是蓝色链接，点击打开 GitHub 仓库，版本号取自当前构建的 `package.json`。在站点设置中将「底部署名」改为其他内容则按原样显示。
+- 媒体库列表上方支持拖放或一次选择多个文件上传，失败项可单独重试；支持图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件，可执行文件、HTML 与脚本会被拒绝；替代文本留空时自动使用去掉扩展名的文件名。后台支持简体中文与英文切换（`/admin/account`），右上角自动显示当前账号关联成员的头像；工作台提供实时统计、一键导出整站 JSON 备份（`/api/admin/export`）与全集合快捷入口，各集合列表均支持勾选后批量管理（包括批量设置文章作者、分类、标签、发布状态与删除，批量审批账号等，对应 `POST /api/admin/bulk`）。常规文章、开发者文档（`Pages` 中分区选「开发者文档」）与实验报告（`Studies` 集合）均支持后台全量 CRUD，并在前台统一使用左侧「作者 + 目录」边栏；文章支持定时发布、`/news/archive` 归档与 `/news/tag/[tag]` 标签页，站点设置支持按需开启 Giscus / Waline / Twikoo 评论与站内 301/308 重定向规则管理。前台与后台均已支持 PWA。
+- 页脚默认显示 `Powered by DeltaPrism v0.1.7`，其中 `DeltaPrism v0.1.7` 是蓝色链接，点击打开 GitHub 仓库，版本号取自当前构建的 `package.json`。在站点设置中将「底部署名」改为其他内容则按原样显示。
 - 配置数据库后，公开文章来自 Posts 中已发布的记录。取消发布后，文章会从资讯、搜索和订阅源移除。未配置数据库时，只有 Deltropy 预设会展示随项目附带的文章。
 - 现有生产数据库升级前请先备份并在测试库审阅和应用 Payload 迁移。新增站点设置和文章元数据需要对应的数据表和字段。开发模式自动同步表结构。
 
@@ -82,7 +82,7 @@ Cover art does not carry a text label in the corner. The header uses the [Deltro
 
 鉴权使用管理员账号的 API Key：打开 `/admin/account`（或「后台账号」中编辑管理员账号），在 API Key 区域生成并复制密钥，请求时发送 `Authorization: Bearer <API Key>`（也支持 `X-API-Key` 或 `users API-Key`）。只有管理员角色的 Key 可以通过鉴权，编辑者或成员账号的 Key 返回 403。
 
-可用工具共 34 个，涵盖文章读写与批量编辑/删除（`posts_*`、`posts_bulk_update`、`posts_bulk_delete`）、页面（`pages_*`）、首页通知（`announcements_*`）、成员与账号审批（`members_*`、`users_list`、`users_approve`）、订阅列表（`subscribers_*`）、媒体库（`media_*`）、Webhook（`webhooks_*`）、站点与邮件设置（`site_settings_*`、`mail_settings_*`）、实时统计（`site_stats`）以及跨集合批量操作（`collection_bulk_action`）。后台侧栏与工作台内置「MCP 接入」弹窗，支持一键复制端点与客户端配置并在线测试连通性。已有数据库升级需应用 [MCP API Key 升级脚本](deploy/mcp-api-keys.sql)。
+可用工具共 45 个，涵盖文章读写与批量编辑/删除（`posts_*`、`posts_bulk_update`、`posts_bulk_delete`）、页面（`pages_*`）、实验报告（`studies_*`）、首页通知（`announcements_*`）、成员与账号审批（`members_*`、`users_list`、`users_approve`）、订阅列表（`subscribers_*`）、友情链接（`links_*`）、媒体库（`media_*`）、Webhook（`webhooks_*`）、重定向规则（`redirects_*`）、站点与邮件设置（`site_settings_*`、`mail_settings_*`）、实时统计（`site_stats`）以及跨集合批量操作（`collection_bulk_action`）。后台侧栏与工作台内置「MCP 接入」弹窗，支持一键复制端点与客户端配置并在线测试连通性。已有数据库升级需应用 [MCP API Key 升级脚本](deploy/mcp-api-keys.sql)。
 
 ## Local development
 

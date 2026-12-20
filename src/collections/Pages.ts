@@ -13,7 +13,9 @@ export const Pages: CollectionConfig = {
     group: { zh: '内容', en: 'Content' },
     components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'title',
-    preview: doc => typeof doc.slug !== 'string' || doc._status !== 'published' ? null : (demo && presetPath(doc.slug)) || '/p/' + encodeURIComponent(doc.slug),
+    preview: doc => typeof doc.slug !== 'string' || doc._status !== 'published'
+      ? null
+      : (demo && presetPath(doc.slug)) || (doc.section === 'developer' ? '/developers/' + encodeURIComponent(doc.slug) : '/p/' + encodeURIComponent(doc.slug)),
     description: demo
       ? {
           zh: '普通页面访问路径为 /p/slug；预设页面保留原路径，取消发布即可下线。',
@@ -52,6 +54,37 @@ export const Pages: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+    },
+    {
+      name: 'section',
+      label: { zh: '页面分区', en: 'Section' },
+      type: 'select',
+      defaultValue: 'general',
+      admin: {
+        position: 'sidebar',
+        description: {
+          zh: '选择「开发者文档」后可通过 /developers/<slug> 访问并自动出现在文档侧栏。',
+          en: 'Choose Developer Doc to serve at /developers/<slug> and list in the docs sidebar.',
+        },
+      },
+      options: [
+        { label: { zh: '普通页面 (/p/slug)', en: 'General (/p/slug)' }, value: 'general' },
+        { label: { zh: '开发者文档 (/developers/slug)', en: 'Developer Doc (/developers/slug)' }, value: 'developer' },
+      ],
+    },
+    {
+      name: 'authors',
+      type: 'relationship',
+      relationTo: 'members',
+      hasMany: true,
+      label: { zh: '作者', en: 'Authors' },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'author',
+      type: 'text',
+      label: { zh: '备用署名', en: 'Fallback Author' },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'description',

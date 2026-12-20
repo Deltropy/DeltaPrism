@@ -107,6 +107,7 @@ body {
 }
 
 :root[data-scrolled="true"] .dp-header::before {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   border-bottom-color: color-mix(in srgb, var(--line) 85%, transparent);
 }
 
