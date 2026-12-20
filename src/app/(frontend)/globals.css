@@ -72,6 +72,9 @@ body {
     letter-spacing: -0.012em;
     overflow-wrap: anywhere;
   }
+  #changelog :is(p, li, code, a) {
+    overflow-wrap: anywhere;
+  }
 }
 
 .dp-header {

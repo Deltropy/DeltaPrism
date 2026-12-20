@@ -3,11 +3,15 @@ import React, { Suspense } from 'react'
 import { articles } from '@/lib/public-content'
 import { NewsIndex } from '@/components/news/news-index'
 
-export default async function NewsPage() {
+async function NewsList() {
   const posts = await articles()
+  return <NewsIndex posts={posts} />
+}
+
+export default function NewsPage() {
   return (
-    <Suspense fallback={<NewsSkeleton/>}>
-      <NewsIndex posts={posts} />
+    <Suspense fallback={<NewsSkeleton />}>
+      <NewsList />
     </Suspense>
   )
 }

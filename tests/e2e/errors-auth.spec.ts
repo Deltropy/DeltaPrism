@@ -43,7 +43,7 @@ test('admin login offers a 30-day stay signed in option', async ({ page, request
   const remember = page.locator('input[name=remember]')
   await expect(remember).toBeVisible()
   await expect(remember).not.toBeChecked()
-  await expect(page.getByText('保持登录状态（30 天）')).toBeVisible()
+  await expect(page.getByText(/Keep me signed in \(30 days\)|保持登录（30 天）/)).toBeVisible()
   await expect(page.locator('button[type=submit]')).toBeVisible()
 })
 
