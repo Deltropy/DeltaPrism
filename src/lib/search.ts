@@ -5,7 +5,7 @@ import { getSnapshotChangelog } from './changelog'
 import { announcementHref, announcementTitle } from './announcements'
 import { NAV_GROUPS } from '@/config/site'
 
-export type SearchHitType = 'study' | 'news' | 'changelog' | 'page' | 'member' | 'announcement' | 'product'
+export type SearchHitType = 'study' | 'news' | 'changelog' | 'page' | 'member' | 'announcement' | 'product' | 'graph'
 
 export interface SearchHit {
   type: SearchHitType
@@ -57,7 +57,15 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
     }
   }
 
-  if (!demo) return hits.slice(0, 16)
+  if (!demo) return hits.slice(0, 24)
+
+  const graphTitle = isZh ? '知识图谱 · 引用关系网络' : 'Knowledge Graph · Citation Network'
+  const graphSub = isZh
+    ? '以力导向图谱浏览文章、实验报告与反向链接关系'
+    : 'Explore interactive links and backlinks across articles and research studies'
+  if (matches(`knowledge graph 知识图谱 graph backlinks wikilinks ${graphTitle} ${graphSub}`, q)) {
+    hits.push({ type: 'graph', title: graphTitle, subtitle: graphSub, href: '/organization/graph' })
+  }
 
   for (const group of NAV_GROUPS.filter(item => item.id === 'products' || item.id === 'developers')) {
     for (const item of group.items) {
@@ -90,5 +98,5 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
     }
   }
 
-  return hits.slice(0, 16)
+  return hits.slice(0, 24)
 }

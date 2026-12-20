@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 import { Guide } from '../guide'
 import { listDeveloperDocs, readDeveloperDoc } from '@/lib/preset-pages'
 import { settings } from '@/lib/public-content'
-import { homeTitle } from '@/lib/site-metadata'
+import { homeTitle, siteTitle } from '@/lib/site-metadata'
+import { ogImageUrl } from '@/lib/og'
 import { demo } from '@/lib/preset'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -12,10 +13,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const [doc, siteSettings] = await Promise.all([readDeveloperDoc(slug), settings()])
   if (!doc) return {}
   const site = homeTitle(siteSettings, 'en', demo)
+  const siteName = siteTitle(siteSettings, 'en', demo)
+  const title = doc.page.en.title
+  const description = doc.page.en.description || undefined
+  const og = ogImageUrl({
+    title,
+    category: 'Developer Guide',
+    author: doc.author || siteName,
+    site: siteName,
+    accent: siteSettings.darkAccent || undefined,
+  })
   return {
-    title: `${doc.page.en.title} — ${site}`,
-    description: doc.page.en.description || undefined,
+    title: `${title} — ${site}`,
+    description,
     alternates: { canonical: '/developers/' + encodeURIComponent(slug) },
+    openGraph: {
+      title,
+      description,
+      url: '/developers/' + encodeURIComponent(slug),
+      type: 'article',
+      images: [{ url: og, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [og] },
   }
 }
 

@@ -26,7 +26,7 @@ export const config = {
   matcher: [
     '/logo.svg', '/logo-dark.svg', '/deltropy.svg', '/deltropy-dark.svg', '/deltropy-ocean.webp',
     '/favicon.svg', '/favicon-dark.svg', '/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png',
-    '/deltarag.svg', '/deltarag-touch.png', '/poster.jpg', '/promo/:path*', '/marine.webp', '/ocean-clear.webp',
+    '/argus-cover.png', '/deltarag.svg', '/deltarag-touch.png', '/poster.jpg', '/promo/:path*', '/marine.webp', '/ocean-clear.webp',
     '/product/:path*', '/products/:path*', '/organization/:path*',
     '/changelog/:path*', '/experiments/:path*', '/developers/:path*', '/p/:path*',
   ],

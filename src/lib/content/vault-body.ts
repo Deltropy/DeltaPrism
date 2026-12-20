@@ -77,3 +77,48 @@ export async function vaultBody(client:Payload, slug:string, posts:EditorialPost
     })),
   }
 }
+
+export function presetVaultBody(slug: string, posts: EditorialPost[]) {
+  const entries = posts.map(post => ({
+    slug: post.slug,
+    path: post.slug + '.md',
+    url: '/news/' + encodeURIComponent(post.slug),
+    aliases: [post.slug, post.title.en, post.title.zh].filter(Boolean),
+  }))
+  const lookup = vaultIndex(entries)
+  const mentions = new Map<string, Mention>()
+  const outgoing = new Set<string>()
+  const markdown: TextMap = {}
+
+  for (const [i, post] of posts.entries()) {
+    const texts = (post.markdown || {}) as TextMap
+    if (post.slug !== slug) {
+      for (const locale of Object.keys(texts) as Locale[]) {
+        const source = texts[locale]
+        if (!source || !/\[\[|\]\((?!https?:)/.test(source)) continue
+        for (const ref of references(source, { rootRelative: true })) {
+          const item = lookup(entries[i].path, ref.target)
+          if (item?.slug !== slug) continue
+          const entry = mentions.get(post.slug) || { en: '', zh: '' }
+          const key = locale === 'zh-CN' ? 'zh' : 'en'
+          if (!entry[key]) entry[key] = mention(source, ref.from, ref.to)
+          mentions.set(post.slug, entry)
+        }
+      }
+      continue
+    }
+    for (const locale of Object.keys(texts) as Locale[]) {
+      const source = texts[locale]
+      if (!source) continue
+      markdown[locale] = resolveMarkdown(source, entries[i].path, lookup, (item) => {
+        if (item.slug && item.slug !== slug) outgoing.add(item.slug)
+      })
+    }
+  }
+
+  return {
+    markdown,
+    links: posts.filter(p => p.slug !== slug && outgoing.has(p.slug)).map(({ slug: s, title }) => ({ slug: s, title })),
+    backlinks: posts.filter(p => mentions.has(p.slug)).map(({ slug: s, title }) => ({ slug: s, title, excerpt: mentions.get(s) })),
+  }
+}

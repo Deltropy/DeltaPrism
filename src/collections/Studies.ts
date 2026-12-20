@@ -135,5 +135,16 @@ export const Studies: CollectionConfig = {
       localized: true,
       admin: { rows: 16 },
     },
+    {
+      name: 'views',
+      label: { zh: '阅读次数', en: 'Views' },
+      type: 'number',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
   ],
 }

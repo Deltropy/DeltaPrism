@@ -322,6 +322,70 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      label: { zh: 'SEO 与统计', en: 'SEO & Analytics' },
+      fields: [
+        {
+          name: 'enableViewCounts',
+          type: 'checkbox',
+          label: { zh: '开启无 Cookie 阅读统计', en: 'Enable Cookie-Free View Counts' },
+          defaultValue: false,
+          admin: {
+            description: {
+              zh: '统计文章与实验报告的阅读次数（不写 Cookie、不引入第三方脚本），并在后台展示热门排行。',
+              en: 'Count views for posts and studies without cookies or third-party trackers, and display top content in the dashboard.',
+            },
+          },
+        },
+        {
+          name: 'googleVerification',
+          type: 'text',
+          label: { zh: 'Google 站长验证 (google-site-verification)', en: 'Google Site Verification' },
+          maxLength: 160,
+          admin: { placeholder: 'google-site-verification token' },
+        },
+        {
+          name: 'bingVerification',
+          type: 'text',
+          label: { zh: 'Bing 站长验证 (msvalidate.01)', en: 'Bing Site Verification (msvalidate.01)' },
+          maxLength: 160,
+        },
+        {
+          name: 'analyticsProvider',
+          type: 'select',
+          label: { zh: '隐私统计脚本', en: 'Privacy Analytics' },
+          defaultValue: 'none',
+          options: [
+            { label: { zh: '关闭', en: 'Disabled' }, value: 'none' },
+            { label: 'Umami', value: 'umami' },
+            { label: 'Plausible', value: 'plausible' },
+          ],
+        },
+        {
+          name: 'analyticsScriptUrl',
+          type: 'text',
+          label: { zh: '统计脚本地址 (HTTPS)', en: 'Analytics Script URL (HTTPS)' },
+          admin: {
+            condition: (data) => data?.analyticsProvider && data.analyticsProvider !== 'none',
+            placeholder: 'https://analytics.example.com/script.js',
+          },
+          validate: (v: string | null | undefined) => !v || /^https:\/\/[^\s]+$/.test(v.trim()) || '请输入 HTTPS 地址',
+        },
+        {
+          name: 'analyticsWebsiteId',
+          type: 'text',
+          label: { zh: '站点 ID / Domain', en: 'Website ID / Domain' },
+          maxLength: 160,
+          admin: {
+            condition: (data) => data?.analyticsProvider && data.analyticsProvider !== 'none',
+            description: {
+              zh: 'Umami 填写 Website ID，Plausible 填写域名（如 deltropy.com）。',
+              en: 'Website ID for Umami, or data-domain for Plausible (e.g. deltropy.com).',
+            },
+          },
+        },
+      ],
+    },
+    {
       label: { zh: '页脚与联系', en: 'Footer & Contact' },
       fields: [
         { type: 'email', name: 'email', label: { zh: '联系邮箱', en: 'Contact Email' }, defaultValue: demo ? SITE_CONFIG.email : undefined },

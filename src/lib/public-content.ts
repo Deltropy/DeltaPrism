@@ -2,7 +2,7 @@ import { presetPath } from '../config/preset-pages'
 import { visibleAnnouncements, type PublicAnnouncement } from './announcements'
 import { visiblePosts } from './posts-visibility'
 import { demo } from './preset'
-import { vaultBody } from './content/vault-body'
+import { presetVaultBody, vaultBody } from './content/vault-body'
 import { reports, reportIndex } from './content/reports'
 import { cache } from 'react'
 import { getPayload } from 'payload'
@@ -85,7 +85,7 @@ export const articles = cache(async (): Promise<EditorialPost[]> => {
       author: doc.author || sample?.author || org, featured: !!doc.featured,
       tags: doc.tags ?? sample?.tags ?? [], accentHue: sample?.accentHue ?? 210,
       readingMinutes: doc.readingMinutes ?? sample?.readingMinutes ?? 1, relatedStudy: sample?.relatedStudy,
-      sections: [], coverStyle: doc.coverStyle, cover: typeof doc.cover === 'object' ? doc.cover?.url : null,
+      sections: [], coverStyle: doc.coverStyle ?? sample?.coverStyle, cover: (typeof doc.cover === 'object' ? doc.cover?.url : null) ?? sample?.cover ?? null,
     }
   })
 })
@@ -116,7 +116,10 @@ export const articleMeta = cache(async (slug: string) => {
 export async function articleBody(slug: string, preloadedPosts?: EditorialPost[]) {
   const client = await cms()
   if (!client && !demo) return {}
-  if (!client) return { markdown: reports.find(p => p.slug === slug)?.markdown }
+  if (!client) {
+    const all = [...getAllEditorialPosts(), ...reports]
+    return presetVaultBody(slug, all)
+  }
   const [{ docs: [doc] }, vault] = await Promise.all([
     client.find({
       collection: 'posts', locale: 'all', depth: 2, limit: 1, draft: false,

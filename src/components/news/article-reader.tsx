@@ -16,6 +16,7 @@ import {
 import { SubscribeBand } from '@/components/subscribe-band'
 import { NewsSkeleton } from '@/components/pending'
 import { ArticleComments } from './comments'
+import { ViewCounter } from '@/components/view-counter'
 
 const MarkdownArticle = dynamic(
   () => import('./markdown').then(mod => mod.MarkdownArticle),
@@ -41,6 +42,7 @@ export function ArticleReader({
 
   return (
     <main className="mx-auto grid max-w-6xl items-start gap-8 px-5 pt-12 pb-24 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14 lg:pt-20 lg:pb-28">
+      <ViewCounter kind="post" slug={post.slug} />
       <ArticleSidebar content={content} post={post} zh={lang === 'zh'} />
       <article className="min-w-0 overflow-x-clip">
       <Link
@@ -90,7 +92,7 @@ export function ArticleReader({
       <PostCover post={post} className="mt-10 aspect-[2/1] w-full rounded-2xl" />
       <div ref={content} className="dp-paper mt-10">
         {markdown ? <MarkdownArticle source={markdown} embeds={post.embeds} /> : body && <RichText data={body} />}
-        {post.sections.map((section, idx) => (
+        {!markdown && !body && post.sections.map((section, idx) => (
           <section key={idx} className="mb-10">
             <h2>{section.heading[lang]}</h2>
             {section.paragraphs[lang].map((para, pIdx) => (

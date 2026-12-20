@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.7-0750ff?style=flat-square" alt="Release v0.1.7" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.8-0750ff?style=flat-square" alt="Release v0.1.8" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-45%20tools-6366f1?style=flat-square" alt="MCP 45 Tools" /></a>
@@ -39,7 +39,8 @@
 - **Unified Reading Experience** — Articles (`/news/[slug]`), developer guides (`/developers/[slug]`), and interactive research studies (`/experiments/[slug]`) share a consistent left sidebar (author attribution + live table of contents), automatic reading-time estimation, KaTeX math, Mermaid diagrams, and one-click code copy.
 - **Full Content CRUD & Organization** — Manage Posts, Pages (General & Developer Docs), Studies, Announcements, Members, Links, Media, Subscribers, Webhooks, and 301/308 Redirects from `/admin`. Supports scheduled publishing, `/news/archive` timelines, `/news/tag/[tag]` indices, and optional external comments (`Giscus` / `Waline` / `Twikoo`).
 - **Obsidian Vault & Knowledge Graph** — Sync Markdown notes from local folders, ZIP archives, or public/private GitHub & GitLab repositories (manual or scheduled). Supports `[[wikilinks]]`, block/heading embeds, context-rich backlinks, file preview cards (PDF / UTF-8 text), full Vault export, and an interactive force-directed Knowledge Graph (`/organization/graph`).
-- **Bilingual Admin Console & Bulk Management** — Simplified Chinese and English `/admin` interface with live dashboard metrics, drag-and-drop multi-file uploads, one-click full-site JSON backup export (`/api/admin/export`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
+- **Bilingual Admin Console, Backup & Bulk Management** — Simplified Chinese and English `/admin` interface with live dashboard metrics, Top Content ranking, drag-and-drop multi-file uploads, one-click full-site JSON backup export & restore (`/api/admin/export`, `/api/admin/import`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
+- **SEO, Dynamic OG Cards & Enhanced `⌘K` Search** — Built-in 1200×630 dynamic Open Graph image generator (`/api/og`), Google/Bing verification tags, optional Umami/Plausible privacy scripts, optional cookie-free view counts (`/api/views`), and unified `⌘K` search with category filters, keyword highlighting, and Knowledge Graph results.
 - **Native MCP Server (45 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus an interactive **MCP Center** modal in `/admin` for snippet generation and live connection testing.
 - **Feeds, Subscriptions & Branded Emails** — Built-in `/rss.xml`, `/atom.xml`, `/feed.json`, `/sitemap.xml`, and `/robots.txt`. SMTP subscription delivery with duplicate-email protection, light/dark-mode HTML email templates, and one-click unsubscribe.
 - **7-Language Frontend & Light/Dark Themes** — Interface copy in English, Simplified Chinese, Traditional Chinese, Japanese, German, French, and Spanish, with theme-aware favicons and brand presets.

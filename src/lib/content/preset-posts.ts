@@ -1,7 +1,9 @@
 import type { EditorialPost } from './posts'
 import { BLOG_CATEGORIES } from '@/config/site'
+import { ARGUS_PRESET_EXPANSIONS, ARGUS_PRESET_POSTS } from './argus-posts'
 
 const PRESET_POSTS: EditorialPost[] = [
+  ...ARGUS_PRESET_POSTS,
   {
     slug: 'introducing-deltropy-and-deltaprism',
     category: 'organization',
@@ -212,6 +214,7 @@ const PRESET_POSTS: EditorialPost[] = [
 ]
 
 interface PresetExpansion {
+  bodyMarkdown?: { en: string; zh: string }
   heading: { en: string; zh: string }
   body: { en: string; zh: string }
   links: Array<{ slug: string; en: string; zh: string }>
@@ -220,6 +223,7 @@ interface PresetExpansion {
 // Curated Markdown expansions with [[wikilinks]] so the Deltropy preset ships
 // with a connected citation graph and working backlinks out of the box.
 const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
+  ...ARGUS_PRESET_EXPANSIONS,
   'introducing-deltropy-and-deltaprism': {
     heading: { en: 'From notes to a living knowledge graph', zh: '从笔记到活的知识图谱' },
     body: {
@@ -227,6 +231,7 @@ const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
       zh: '在 DeltaPrism 中，每篇文章都可以像 Obsidian 笔记一样用 `[[笔记名]]` 引用其他文章与附件。被引用的文章会在文末自动列出带上下文的反向链接，完整的引用网络也可以在「组织 → 知识图谱」中以交互图谱查看。你还可以把全部文章导出为 Obsidian Vault，在本地写作后通过 Git 定时同步自动拉取并发布。',
     },
     links: [
+      { slug: 'introducing-argus', en: 'Introducing Argus: Keeping Long-Running Research Alive', zh: 'Deltropy 推出 Argus：让长期调研持续跑下去' },
       { slug: 'deltarag-studio-and-cli', en: 'Working with DeltaRAG Studio and DeltaRAG-CLI', zh: '用 DeltaRAG Studio 审阅文档，用 DeltaRAG-CLI 自动同步' },
       { slug: 'citation-drift-across-revisions', en: '96.44% Citation Drift across revisions', zh: '96.44% 的引用漂移：文档修订后旧索引为何失效' },
       { slug: 'point-in-time-retrieval-snapshots', en: 'Bi-temporal knowledge and point-in-time retrieval', zh: '双时态知识检索：在指定日期精准回溯' },
@@ -293,9 +298,11 @@ const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
 
 function buildPresetMarkdown(post: EditorialPost, expansion: PresetExpansion): Partial<Record<'en' | 'zh-CN', string>> {
   const build = (lang: 'en' | 'zh') => {
-    const sections = post.sections
-      .map(section => `## ${section.heading[lang]}\n\n${section.paragraphs[lang].join('\n\n')}`)
-      .join('\n\n')
+    const sections = expansion.bodyMarkdown
+      ? expansion.bodyMarkdown[lang].trim()
+      : post.sections
+          .map(section => `## ${section.heading[lang]}\n\n${section.paragraphs[lang].join('\n\n')}`)
+          .join('\n\n')
     const relatedHeading = lang === 'zh' ? '相关阅读' : 'Related reading'
     const links = expansion.links.map(link => `- [[${link.slug}|${link[lang]}]]`).join('\n')
     return `${sections}\n\n## ${expansion.heading[lang]}\n\n${expansion.body[lang]}\n\n## ${relatedHeading}\n\n${links}\n`

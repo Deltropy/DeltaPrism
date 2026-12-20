@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { useOptions } from '@/components/site-options'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -88,6 +89,41 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
             </div>
           </div>
         </div>
+        <Link
+          href="/product/argus"
+          className="group mt-5 grid overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] lg:grid-cols-12"
+        >
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#070d18] lg:col-span-5 lg:aspect-auto lg:min-h-[220px]">
+            <Image
+              src="/argus-cover.png"
+              alt=""
+              fill
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+            <div>
+              <div className="text-xs font-medium text-[var(--accent)]">
+                Argus · {isZh ? '自适应研究采集与编排引擎' : 'Adaptive Research Acquisition'}
+              </div>
+              <h3 className="mt-2 text-2xl font-medium leading-snug dp-title transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
+                {isZh
+                  ? '从一个调研问题出发，持续追踪信源变化'
+                  : 'Turn a research question into verifiable, ongoing monitoring'}
+              </h3>
+              <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
+                {isZh
+                  ? '自动侦察信源、生成并验证确定性采集脚本，在快环以零 LLM 成本持续运行，信源改版时通过慢环工单自愈并交付可溯源 V2 观测流。'
+                  : 'Scout sources, generate and verify deterministic fetchers, run scheduled checks at zero LLM cost, and self-heal broken sources with verifiable V2 observation streams.'}
+              </p>
+            </div>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)]">
+              <span>{isZh ? '探索 Argus' : 'Explore Argus'}</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </div>
+        </Link>
       </section>
   )
 }

@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from 'next'
 import { brand } from '@/config/brand'
 import { demo, siteUrl } from '@/lib/preset'
 import React from 'react'
+import Script from 'next/script'
 import { SiteProvider } from '@/components/theme-provider'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
@@ -32,8 +33,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = homeTitle(s, "en", demo)
   const description = searchDescription(s, demo)
   const base = siteUrl(s)
+  const raw = s as Record<string, unknown>
+  const googleVer = typeof raw.googleVerification === 'string' ? raw.googleVerification.trim() : ''
+  const bingVer = typeof raw.bingVerification === 'string' ? raw.bingVerification.trim() : ''
   return {
     metadataBase: new URL(base),
+    ...(googleVer || bingVer
+      ? {
+          verification: {
+            ...(googleVer ? { google: googleVer } : {}),
+            ...(bingVer ? { other: { 'msvalidate.01': bingVer } } : {}),
+          },
+        }
+      : {}),
     alternates: {
       types: { 'application/rss+xml': '/rss.xml', 'application/atom+xml': '/atom.xml', 'application/feed+json': '/feed.json' },
     },
@@ -59,6 +71,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const s = await settings()
+  const raw = s as Record<string, unknown>
+  const analyticsProvider = typeof raw.analyticsProvider === 'string' ? raw.analyticsProvider : 'none'
+  const analyticsScriptUrl = typeof raw.analyticsScriptUrl === 'string' ? raw.analyticsScriptUrl.trim() : ''
+  const analyticsWebsiteId = typeof raw.analyticsWebsiteId === 'string' ? raw.analyticsWebsiteId.trim() : ''
+  const validAnalytics =
+    (analyticsProvider === 'umami' || analyticsProvider === 'plausible') &&
+    /^https:\/\/[^\s]+$/.test(analyticsScriptUrl) &&
+    Boolean(analyticsWebsiteId)
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning style={{
       '--brand-font': brand.font,
@@ -76,6 +96,20 @@ export default async function FrontendLayout({ children }: { children: React.Rea
               darkIcon={s.darkIcon || s.icon || (demo ? brand.darkIcon : undefined)} />
             <SmoothScroll />
             <PwaRegister />
+            {validAnalytics && analyticsProvider === 'umami' && (
+              <Script
+                src={analyticsScriptUrl}
+                data-website-id={analyticsWebsiteId}
+                strategy="afterInteractive"
+              />
+            )}
+            {validAnalytics && analyticsProvider === 'plausible' && (
+              <Script
+                src={analyticsScriptUrl}
+                data-domain={analyticsWebsiteId}
+                strategy="afterInteractive"
+              />
+            )}
             {demo ? <SiteHeader /> : <PlainHeader/>}
             {children}
             {demo ? <SiteFooter /> : <footer className="mx-auto max-w-6xl px-6 py-10">{s.copyright || s.organization} {s.email && <a href={'mailto:'+s.email}>{s.email}</a>}</footer>}

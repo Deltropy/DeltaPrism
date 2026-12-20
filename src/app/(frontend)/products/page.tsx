@@ -1,8 +1,9 @@
 'use client'
 
+import Image from 'next/image'
 import React from 'react'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Globe, Layers, Monitor, Terminal } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Globe, Radar, Layers, Monitor, Terminal } from 'lucide-react'
 import { useOptions } from '@/components/site-options'
 import { useSite } from '@/components/theme-provider'
 import { SITE_CONFIG } from '@/config/site'
@@ -17,7 +18,7 @@ export default function ProductsPage() {
     slug: string
     name: string
     tag: string
-    variant: ArtVariant
+    variant: ArtVariant | null
     icon: typeof Monitor
     href: string
     secondaryHref: string
@@ -52,6 +53,19 @@ export default function ProductsPage() {
       description: isZh
         ? '将增量入库、版本差分与历史查询无缝融入终端、Agent 与 CI 流水线。'
         : 'Run incremental ingestion, revision diffing, and temporal search from any terminal or CI pipeline.',
+    },
+    {
+      slug: 'argus',
+      name: 'Argus',
+      tag: isZh ? '研究采集与编排' : 'Research acquisition',
+      variant: null,
+      icon: Radar,
+      href: '/product/argus',
+      secondaryHref: '/news/argus-dual-loop',
+      secondaryLabel: isZh ? '技术博客' : 'Engineering blog',
+      description: isZh
+        ? '将长期调研目标拆成可调度的主题，自动侦察信源、生成采集脚本，并在来源变化时按需修复。'
+        : 'Break a research goal into scheduled topics, scout sources and maintain collection scripts as sites change.',
     },
     {
       slug: 'deltaseed',
@@ -91,8 +105,8 @@ export default function ProductsPage() {
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-[var(--dim)] sm:text-xl">
           {copy('catalogIntro') || (isZh
-            ? '从跨版本检索引擎 DeltaRAG Studio 和命令行工具 DeltaRAG-CLI，到面向 Agent 的 SaaS 底座 DeltaSeed，再到驱动本官网的 DeltaPrism。'
-            : 'From version-aware retrieval with DeltaRAG Studio and DeltaRAG-CLI, to the agent-oriented SaaS foundation DeltaSeed, to the open-source web platform DeltaPrism.')}
+            ? '从研究采集引擎 Argus、跨版本检索引擎 DeltaRAG Studio 和命令行工具 DeltaRAG-CLI，到面向 Agent 的 SaaS 底座 DeltaSeed，再到驱动本官网的 DeltaPrism。'
+            : 'From research data collection with Argus and version-aware retrieval with DeltaRAG Studio and DeltaRAG-CLI, to the agent-oriented SaaS foundation DeltaSeed, to the open-source web platform DeltaPrism.')}
         </p>
       </div>
 
@@ -105,14 +119,26 @@ export default function ProductsPage() {
               className="group flex flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]"
             >
               <div>
-                <ArtCanvas variant={item.variant} className="aspect-[16/9] w-full" />
+                {item.variant ? (
+                  <ArtCanvas variant={item.variant} className="aspect-[16/9] w-full" />
+                ) : (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#070d18]">
+                    <Image
+                      src="/argus-cover.png"
+                      alt=""
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
                 <div className="p-7 sm:p-9">
                   <div className="dp-kicker inline-flex items-center gap-2 text-[var(--accent)]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{item.tag}</span>
                   </div>
                   <h2 className="mt-3 text-3xl font-medium dp-title">{item.name}</h2>
-                  <p className="mt-3 text-base leading-relaxed text-[var(--dim)]">{copy(item.slug === 'cli' ? 'cliIntro' : item.slug === 'deltaseed' ? 'seedIntro' : item.slug === 'deltaprism' ? 'prismIntro' : 'studioIntro') || item.description}</p>
+                  <p className="mt-3 text-base leading-relaxed text-[var(--dim)]">{item.slug === 'argus' ? item.description : copy(item.slug === 'cli' ? 'cliIntro' : item.slug === 'deltaseed' ? 'seedIntro' : item.slug === 'deltaprism' ? 'prismIntro' : 'studioIntro') || item.description}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-4 px-7 pb-8 sm:px-9">

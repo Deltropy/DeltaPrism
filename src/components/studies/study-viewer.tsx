@@ -8,6 +8,7 @@ import { useSite } from '@/components/theme-provider'
 import { STUDY_UI_LABELS, type StudyData } from '@/lib/content/studies-meta'
 import { ArticleSidebar, type SidebarAuthor } from '@/components/news/article-sidebar'
 import { ParticleObject } from './particle-object'
+import { ViewCounter } from '@/components/view-counter'
 
 export function StudyViewer({
   study,
@@ -42,6 +43,7 @@ export function StudyViewer({
 
   return (
     <main className="mx-auto grid max-w-6xl items-start gap-8 px-5 pt-12 pb-24 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14 lg:pt-20 lg:pb-28">
+      <ViewCounter kind="study" slug={study.slug} />
       <ArticleSidebar
         content={contentRef}
         slug={study.slug}

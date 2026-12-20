@@ -23,6 +23,7 @@ export const SITE_CONFIG = {
   platform: 'DeltaPrism',
   email: 'ethan@deltarag.org',
   githubOrg: 'https://github.com/Deltropy',
+  argusRepo: 'https://github.com/Deltropy/DeltaArgus',
   seedRepo: 'https://github.com/Deltropy/DeltaSeed',
   githubRepo: 'https://github.com/Deltropy/DeltaPrism',
   deltaragRepo: 'https://github.com/Deltropy/DeltaRAG-Studio',
@@ -107,6 +108,14 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         },
       },
       {
+        href: '/product/argus',
+        label: { en: 'Argus', zh: 'Argus' },
+        description: {
+          en: 'Turn research goals into recurring collection tasks.',
+          zh: '拆解长期调研目标，侦察信源并持续采集。',
+        },
+      },
+      {
         href: '/product/deltaseed',
         label: { en: 'DeltaSeed', zh: 'DeltaSeed' },
         description: {
@@ -126,7 +135,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         href: '/products',
         label: { en: 'All Products', zh: '全部产品矩阵' },
         description: {
-          en: 'Explore DeltaRAG Studio, DeltaRAG-CLI, DeltaSeed, and DeltaPrism.',
+          en: 'Explore DeltaRAG Studio, DeltaRAG-CLI, Argus, DeltaSeed, and DeltaPrism.',
           zh: `浏览 ${brand.name} 全部开源产品与工具。`,
         },
       },
@@ -258,6 +267,7 @@ export function repositoryFor(path: string, configured?: string | null) {
   const routes: Record<string, string> = {
     '/product/deltarag': deltaragRepo, '/products/cli': deltaragRepo,
     '/developers/studio': deltaragRepo, '/developers/cli': deltaragRepo,
+    '/product/argus': SITE_CONFIG.argusRepo,
     '/product/deltaseed': seedRepo, '/developers/seed': seedRepo,
     '/product/deltaprism': githubRepo, '/developers/prism': githubRepo, '/developers/feeds': githubRepo,
     '/changelog': deltaragRepo,

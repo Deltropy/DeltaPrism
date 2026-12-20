@@ -288,6 +288,7 @@ export interface Post {
    */
   publishedAt?: string | null;
   featured?: boolean | null;
+  views?: number | null;
   /**
    * Rendered first when present; falls back to rich text below. Supports [[wikilinks]], ![[embeds]], tables, Mermaid, and KaTeX.
    */
@@ -312,7 +313,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Published pages are available at /p/slug.
+ * Custom pages live at /p/slug. Preset pages keep their original URLs; unpublish to hide.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -418,6 +419,7 @@ export interface Study {
     | boolean
     | null;
   paperHtml?: string | null;
+  views?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -730,6 +732,7 @@ export interface PostsSelect<T extends boolean = true> {
   cover?: T;
   publishedAt?: T;
   featured?: T;
+  views?: T;
   markdown?: T;
   body?: T;
   updatedAt?: T;
@@ -812,6 +815,7 @@ export interface StudiesSelect<T extends boolean = true> {
       };
   analysis?: T;
   paperHtml?: T;
+  views?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1085,6 +1089,18 @@ export interface SiteSetting {
   giscusCategoryId?: string | null;
   walineServerUrl?: string | null;
   twikooEnvId?: string | null;
+  /**
+   * Count views for posts and studies without cookies or third-party trackers, and display top content in the dashboard.
+   */
+  enableViewCounts?: boolean | null;
+  googleVerification?: string | null;
+  bingVerification?: string | null;
+  analyticsProvider?: ('none' | 'umami' | 'plausible') | null;
+  analyticsScriptUrl?: string | null;
+  /**
+   * Website ID for Umami, or data-domain for Plausible (e.g. deltropy.com).
+   */
+  analyticsWebsiteId?: string | null;
   email?: string | null;
   repository?: string | null;
   footer?: string | null;
@@ -1241,6 +1257,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   giscusCategoryId?: T;
   walineServerUrl?: T;
   twikooEnvId?: T;
+  enableViewCounts?: T;
+  googleVerification?: T;
+  bingVerification?: T;
+  analyticsProvider?: T;
+  analyticsScriptUrl?: T;
+  analyticsWebsiteId?: T;
   email?: T;
   repository?: T;
   footer?: T;

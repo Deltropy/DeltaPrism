@@ -154,6 +154,17 @@ export const Posts: CollectionConfig = {
       },
     },
     {
+      name: 'views',
+      label: { zh: '阅读次数', en: 'Views' },
+      type: 'number',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
       name: 'markdown',
       label: { zh: 'Markdown 正文', en: 'Markdown' },
       type: 'textarea',

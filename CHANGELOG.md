@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.8 — 2026-12-21
+
+### Added
+
+- **Argus product showcase in the Deltropy preset**:
+  - Added `/product/argus` with an orbital particle Hero canvas, interactive web-logo cursor sweep animation (`ArgusScanDemo`), Apple-style `240vh` sticky 3D particle scroll narrative (`ArgusScrollStage`), L0a–L3 routing ladder, 4-state raw-artifact provenance inspector, and quickstart commands.
+  - Added bilingual Argus product announcement (`/news/introducing-argus`) and dual-loop architecture blog (`/news/argus-dual-loop`) with Mermaid flowcharts, GFM tables, KaTeX math, and bidirectional `[[wikilinks]]`.
+  - Integrated Argus across the homepage product showcase, `/products` catalog, navigation, SEO metadata, sitemap, and static asset proxy.
+- **Dynamic Open Graph share cards (`/api/og`)**: Added an `ImageResponse`-powered 1200×630 OG image generator wired into articles (`/news/[slug]`), experiment studies (`/experiments/[slug]`), and developer docs (`/developers/[slug]`).
+- **Enhanced `⌘K` Command Search**: Added Knowledge Graph node indexing, category filter pills (`All`, `News`, `Products & Docs`, `Studies`, `Graph`, `Pages`), `<mark>` keyword highlighting, and keyboard shortcut hints.
+- **Controlled `<head>` SEO verification & privacy analytics**: Added an `SEO & Analytics` tab in Site Settings supporting Google (`google-site-verification`) and Bing (`msvalidate.01`) verification tags plus HTTPS-validated Umami and Plausible scripts.
+- **Optional cookie-free view counts**: Added `enableViewCounts` in Site Settings, read-only `views` counters on `Posts` and `Studies`, rate-limited `POST /api/views` (no cookies or third-party trackers), client `<ViewCounter>` beacon, and a **Top Content** ranking strip in the `/admin` dashboard.
+- **One-click full-site backup restore (`POST /api/admin/import`)**: Added admin-only JSON backup validation and restoration (`skip` or `overwrite` conflict strategies, optional `SiteSettings` restore) with a **Restore Backup** modal directly beside Export Backup in `/admin`.
+
+### Fixed
+
+- **No-database `[[wikilinks]]` resolution**: Added `presetVaultBody()` so preset Markdown articles resolve `[[slug|label]]` links, outgoing links, and backlinks cleanly even when running without a live PostgreSQL connection, and fall back to preset cover art when no custom media cover is uploaded.
+- **Turbopack dynamic filesystem tracing warning**: Added `/*turbopackIgnore: true*/` in `src/lib/vault/storage.ts` to eliminate the Next.js production build warning.
+
+### Deployment
+
+- Existing PostgreSQL databases upgrading from `v0.1.7` will add the new `views` column on `posts`/`studies` and the new `SEO & Analytics` columns on `site_settings`; back up the database before upgrading.
+
 ## v0.1.7 — 2026-12-20
 
 ### Added

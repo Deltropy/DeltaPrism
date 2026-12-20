@@ -9,6 +9,7 @@ test('site titles use current language and configured values', () => {
   expect(homeTitle({}, 'en', false)).toBe('My Site')
   expect(pageTitle('/news', {}, 'fr')).toBe('Actualités')
   expect(pageTitle('/product/deltarag', {}, 'zh-CN')).toBe('DeltaRAG Studio')
+  expect(pageTitle('/product/argus', {}, 'zh-CN')).toBe('Argus')
   expect(pageTitle('/news', {newsTitleZh:'动态'}, 'zh-CN')).toBe('动态')
 })
 

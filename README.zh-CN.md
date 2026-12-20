@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.7-0750ff?style=flat-square" alt="Release v0.1.7" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.8-0750ff?style=flat-square" alt="Release v0.1.8" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-45%20tools-6366f1?style=flat-square" alt="MCP 45 Tools" /></a>
@@ -39,7 +39,8 @@
 - **统一阅读体验** — 常规文章（`/news/[slug]`）、开发者文档（`/developers/[slug]`）与交互式实验报告（`/experiments/[slug]`）统一采用左侧「作者 + 实时目录」边栏，支持自动阅读时长估算、KaTeX 数学公式、Mermaid 图表与代码块一键复制。
 - **全量内容管理与组织** — 在 `/admin` 统一管理文章、页面（普通页 / 开发者文档）、实验报告（`Studies`）、首页通知、成员、友情链接、媒体库、订阅者、Webhook 与 301/308 重定向规则；支持文章定时发布、`/news/archive` 时间线归档、`/news/tag/[tag]` 标签聚合以及按需接入 `Giscus` / `Waline` / `Twikoo` 评论区。
 - **Obsidian Vault 与知识图谱** — 支持从本地目录、ZIP 压缩包或 GitHub / GitLab 公开与私有仓库手动/定时同步笔记，支持 `[[双向链接]]`、标题/块引用、带上下文摘要的反向链接、非多媒体文件卡片预览（PDF / UTF-8 文本）、Vault 全量导出，以及交互式力导向知识图谱（`/organization/graph`）。
-- **中英双语后台与批量管理** — 后台支持简体中文与英文切换，配备实时统计仪表盘、多文件拖放上传、一键整站 JSON 备份导出（`/api/admin/export`）、右上角关联成员头像、PWA 适配，以及全集合批量管理（`POST /api/admin/bulk`）。
+- **中英双语后台、备份恢复与批量管理** — 后台支持简体中文与英文切换，配备实时统计仪表盘、热门阅读排行、多文件拖放上传、一键整站 JSON 备份导出与恢复（`/api/admin/export`、`/api/admin/import`）、右上角关联成员头像、PWA 适配，以及全集合批量管理（`POST /api/admin/bulk`）。
+- **SEO、动态 OG 卡片与增强 `⌘K` 检索** — 内置 1200×630 动态 Open Graph 分享图（`/api/og`）、Google/Bing 站长验证、Umami/Plausible 隐私统计、可选无 Cookie 阅读统计（`/api/views`），以及支持分类筛选、关键词高亮与知识图谱直达的 `⌘K` 全站搜索面板。
 - **原生 MCP 服务（45 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，后台提供「MCP 接入」交互式弹窗，支持一键复制客户端配置并在线测试连通性。
 - **订阅源与品牌化邮件** — 原生提供 `/rss.xml`、`/atom.xml`、`/feed.json`、`/sitemap.xml` 与 `/robots.txt`；支持 SMTP 订阅通知、严格防重复订阅（`409 Conflict`）、适配亮暗模式的 HTML 邮件模板与一键退订。
 - **七语言前台与主题系统** — 前台界面内置英、简中、繁中、日、德、法、西七种语言，支持亮/深色主题切换与跟随主题的 favicon。

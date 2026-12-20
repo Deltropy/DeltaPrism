@@ -23,6 +23,7 @@ import type { Payload } from 'payload'
 import { demo } from '@/lib/preset'
 import { McpInfo } from './mcp-info'
 import { VaultManager } from './vault-manager'
+import { BackupRestore } from './backup-restore'
 import './dashboard.css'
 
 type Counts = {
@@ -81,8 +82,53 @@ async function loadCounts(payload?: Payload): Promise<Counts | null> {
   }
 }
 
+type TopItem = { title: string; href: string; views: number; kind: 'post' | 'study' }
+
+async function loadTopContent(payload?: Payload): Promise<TopItem[]> {
+  if (!payload) return []
+  try {
+    const [posts, studies] = await Promise.all([
+      payload.find({
+        collection: 'posts',
+        where: { views: { greater_than: 0 } },
+        sort: '-views',
+        limit: 5,
+        depth: 0,
+        overrideAccess: true,
+        select: { slug: true, title: true, views: true },
+      }),
+      payload.find({
+        collection: 'studies',
+        where: { views: { greater_than: 0 } },
+        sort: '-views',
+        limit: 5,
+        depth: 0,
+        overrideAccess: true,
+        select: { slug: true, title: true, code: true, views: true },
+      }),
+    ])
+    const items: TopItem[] = [
+      ...posts.docs.map((d) => ({
+        title: String((d as { title?: unknown }).title || d.slug),
+        href: `/news/${d.slug}`,
+        views: Number((d as { views?: number }).views || 0),
+        kind: 'post' as const,
+      })),
+      ...studies.docs.map((d) => ({
+        title: `${(d as { code?: string }).code || ''} ${String((d as { title?: unknown }).title || d.slug)}`.trim(),
+        href: `/experiments/${d.slug}`,
+        views: Number((d as { views?: number }).views || 0),
+        kind: 'study' as const,
+      })),
+    ]
+    return items.sort((a, b) => b.views - a.views).slice(0, 6)
+  } catch {
+    return []
+  }
+}
+
 export async function Dashboard(props: { payload?: Payload; i18n?: { language?: string } }) {
-  const stats = await loadCounts(props?.payload)
+  const [stats, topContent] = await Promise.all([loadCounts(props?.payload), loadTopContent(props?.payload)])
   const zh = (props?.i18n?.language || 'zh').startsWith('zh')
   const t = (cn: string, en: string) => (zh ? cn : en)
 
@@ -215,6 +261,7 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
             <Download size={15} />
             <span>{t('导出备份', 'Export Backup')}</span>
           </a>
+          <BackupRestore zh={zh} />
           <a href="/" target="_blank" rel="noopener noreferrer" className="dp-btn">
             <span>{t('访问网站', 'View Site')}</span>
             <ArrowUpRight size={15} />
@@ -273,6 +320,23 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
           </div>
         ))}
       </div>
+
+      {topContent.length > 0 && (
+        <div style={{ marginTop: 20 }}>
+          <h3 className="dp-group-title">{t('热门阅读（无 Cookie 统计）', 'Top Content (Cookie-Free Views)')}</h3>
+          <div className="dp-desk-grid">
+            {topContent.map((item) => (
+              <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className="dp-card">
+                <div className="dp-card-top">
+                  <span className="dp-card-count">{item.views}</span>
+                </div>
+                <strong>{item.title}</strong>
+                <small>{item.kind === 'post' ? t('文章', 'Post') : t('实验报告', 'Study')}</small>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       <McpInfo />
 

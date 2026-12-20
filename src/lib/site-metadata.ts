@@ -2,7 +2,7 @@ import { heroText } from '@/config/hero'
 import type { Locale } from './i18n'
 import type { SiteSetting } from '@/payload-types'
 
-export const DELTROPY_SEARCH_DESCRIPTION = 'Deltropy builds open-source tools for evolving knowledge. Explore DeltaRAG Studio, DeltaRAG-CLI, DeltaPrism, DeltaSeed, and our research and updates.'
+export const DELTROPY_SEARCH_DESCRIPTION = 'Deltropy builds open-source tools for evolving knowledge. Explore Argus, DeltaRAG Studio, DeltaRAG-CLI, DeltaPrism, DeltaSeed, and our research and updates.'
 
 export function searchDescription(settings: Partial<SiteSetting>, demo: boolean) {
   return settings.description?.trim() || (demo ? DELTROPY_SEARCH_DESCRIPTION : 'Blog')
@@ -42,7 +42,7 @@ const paths: Record<string, Labels> = {
 }
 const productNames: Record<string,string> = {
   '/product/deltarag': 'DeltaRAG Studio', '/products/studio':'DeltaRAG Studio',
-  '/products/cli':'DeltaRAG-CLI', '/product/deltaprism':'DeltaPrism', '/product/deltaseed':'DeltaSeed',
+  '/product/argus':'Argus', '/products/cli':'DeltaRAG-CLI', '/product/deltaprism':'DeltaPrism', '/product/deltaseed':'DeltaSeed',
 }
 const localeOrder: Locale[] = ['en','zh-CN','zh-TW','ja','de','fr','es']
 
