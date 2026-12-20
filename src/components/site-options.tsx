@@ -31,6 +31,13 @@ export function useOptions() {
       const filtered = items.filter(i =>
         (!newsroom || !['/news','/news?category=organization'].includes(i.href)) &&
         (!s.hideAdminEntry || !isAdminLink(i.href)))
+      if (group.id === 'products' && preset) {
+        const argus = { href: '/product/argus', label: { en: 'Argus', zh: 'Argus' }, description: { en: '', zh: '' } }
+        if (!s.links?.some(item => item.href === argus.href) && !filtered.some(item => item.href === argus.href)) {
+          const cliAt = filtered.findIndex(item => item.href === '/products/cli')
+          filtered.splice(cliAt >= 0 ? cliAt + 1 : Math.min(2, filtered.length), 0, argus)
+        }
+      }
       if (group.id === 'organization') {
         const shortcuts = [
           { href: '/organization/members', label: { en: 'Members', zh: '成员' }, description: { en: '', zh: '' } },
