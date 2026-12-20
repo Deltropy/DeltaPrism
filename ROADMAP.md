@@ -1,58 +1,51 @@
-# Deltropy 官网路线图
+# DeltaPrism 路线图
 
-DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.7**。
+DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.7**。
 
-产品边界保持不变：做好可自托管的官网、资讯、研究档案和订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
+产品边界保持不变：做好可自托管的官网、资讯、开发者文档、研究档案与订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
 ## 当前状态
 
 | 项目 | 状态 |
 | --- | --- |
-| 生产版本 | `v0.1.4`，镜像 `ghcr.io/deltropy/deltaprism:v0.1.4`，amd64 与 arm64；待升级到 `v0.1.5` |
-| 远程 CI | `main` 与 `v0.1.5` 标签的 verify / image / release 均已通过 |
-| 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由 |
-| 首页与资讯 | 海洋首屏、资讯、产品、研究、订阅可用 |
-| 研究档案 | Stage 0 至 Exp 10 可阅读 |
-| 更新日志页 | 浏览器会拉取 DeltaRAG Studio 的 GitHub `CHANGELOG.md`，当前可见 `v0.3.8` |
-| 成员目录 | 页面可用；成员资料 1:1 绑定后台账号，注册入口由站点设置「允许新成员注册」控制，生产库尚无公开成员 |
-| 仓库版本 | `v0.1.5` 已发布；知识图谱、双向链接、附件卡片预览、订阅与注册增强、MCP 服务、Vault 自动发布与错误页 |
+| 当前发布版本 | `v0.1.7`，多架构镜像 `ghcr.io/deltropy/deltaprism:v0.1.7`（`linux/amd64`、`linux/arm64`） |
+| 远程 CI/CD | `main` 与 `v0.1.7` 标签的 `verify` / `image` / `release` 流水线均已通过 |
+| 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由；支持后台 `Redirects` 规则扩展 |
+| 首页与阅读体验 | 海洋首屏、七语言界面、亮暗主题、统一左侧「作者 + 目录」阅读边栏、PWA 支持 |
+| 内容与研究档案 | 常规文章、开发者文档（`/developers/*`）与 Stage 0–Exp 10 实验报告（`/experiments/*`）均支持全量 CRUD |
+| 更新日志页 | 实时拉取 DeltaRAG Studio、DeltaSeed 与 DeltaPrism 的 GitHub `CHANGELOG.md`，离线回退本地快照 |
+| 成员与权限 | 成员资料 1:1 绑定后台账号，支持邀请码注册、管理员审批、30 天登录与右上角成员头像 |
+| 自动化与 AI 接入 | 内置 45 个 MCP 工具（Streamable HTTP / SSE）、Obsidian Vault 双向同步、Webhook 与全集合批量管理 |
 
-## 已完成
+---
 
-### 建站与发布
+## 后续规划
 
-- [x] Next.js 16、Payload CMS 3、PostgreSQL 16 与 Docker Compose 自托管。
-- [x] Deltropy 海洋首屏、开门滚动叙事、七语言界面与亮色/深色主题。
-- [x] 产品页、开发者指南、研究档案、资讯、搜索与 RSS / Atom / JSON Feed。
-- [x] `blank` 与 `deltropy` 预设隔离，默认安装为空白站。
-- [x] 成员目录、多作者署名、加载骨架、主题图标与本地化标题。
-- [x] 成员资料绑定后台账号（1:1 唯一关联），站点设置控制是否开放新成员注册并自动创建绑定资料；`member` 角色与后台员工权限隔离。
-- [x] SMTP 订阅确认、文章发布通知、退订链接、可配置发件人名称；邮件使用品牌化 HTML 模板并保留纯文本回退。
-- [x] Obsidian Vault 导入、预览、冲突处理和定时同步。
-- [x] `v0.1.0` 与 `v0.1.1` 发布，生产库按增量 SQL 升级并保留原数据卷。
-- [x] `v0.1.2` 代码、文档与发布材料收口。
-- [x] `v0.1.3` 发布：成员账号绑定、注册开关、SMTP 发件人名称、品牌化 HTML 邮件与 DeltaPrism 产品页更新日志。
-- [x] `v0.1.4` 发布：可编辑 Deltropy 预设页面、后台任务仪表盘、媒体库拖放上传、首页通知浮条刷新与页脚版本链接。
-- [x] `v0.1.5` 发布：知识图谱、双向链接与带摘要反向链接、非多媒体文件卡片预览、Deltropy 预设互链内容、订阅即生效与邮件品牌化、注册邀请码与审批、30 天登录、错误页、Vault 全量导出与自动发布、MCP 服务与媒体上传修复。
+### v0.2.0 — 运营洞察、SEO 增强与检索体验
 
-### 发布验收
+聚焦站长日常运营、社交传播与内容检索效率，保持轻量、隐私友好且零不必要依赖：
 
-- [x] 远程 CI 通过，并核对已发布镜像同时包含 `linux/amd64` 与 `linux/arm64`。
-- [x] 生产环境旧 HTML 路由完成一跳重定向。`legacy/` 仍留在仓库中，供对照，不进入运行镜像路径。
+- [ ] **轻量隐私友好阅读统计**：可选开启文章与实验报告阅读次数统计（无 Cookie、不引入第三方追踪脚本），在后台仪表盘展示热门内容排行。
+- [ ] **自定义 `<head>` 与站点验证标签**：在站点设置提供受控的 `<head>` 元标签与隐私分析脚本配置位（支持 Google / Bing 站长验证、Umami / Plausible 等）。
+- [ ] **动态 Open Graph 分享卡片（OG Image）**：为文章、开发者文档与实验报告自动生成带标题、分类、作者与品牌配色的社交分享预览图。
+- [ ] **全站搜索增强与快捷键面板（`⌘K`）**：统一检索文章、开发者文档、实验报告、页面与知识图谱节点，支持关键词高亮与键盘直达。
+- [ ] **一键整站备份恢复（Import / Restore）**：与 `v0.1.7` 整站 JSON 备份配套，支持结构校验、冲突策略选择与一键恢复。
 
-## v0.1.6 — 加载体验、后台重构、批量管理与 PWA
+### v0.3.0 — 发布生态与可扩展架构
 
-- [x] 后台右上角自动显示当前登录账号关联成员的头像（未设置时回退首字母徽章）。
+面向团队协作、高媒体负载与长期可维护性：
 
-- [x] 前台路由补全 `loading.tsx` 与双栏文章骨架屏、顶部即时跳转进度条，并并行化 `/news/[slug]` 元数据与正文/双链查询。
-- [x] 重构 `/admin` 视觉主题与工作台：展示实时统计、补全成员 / SMTP / Webhook / 订阅源入口，新增交互式 MCP 接入中心（端点复制、客户端配置生成、在线连接测试、分类工具目录）。
-- [x] 补全 `/admin` 简体中文与英文双语 i18n，精简后台与站点设置文案（如将「新闻独立为一级菜单」调整为「显示新闻」）。
-- [x] 前台与后台 PWA 及移动端优化：动态 Web App Manifest、安全区 `env(safe-area-inset-*)` 适配、轻量离线 Service Worker、修复媒体批量拖入上传错位与 Vault 悬停样式。
-- [x] 全集合批量管理：新增 `POST /api/admin/bulk`、后台全集合列表批量操作条（支持批量修改文章作者/分类/标签/发布/置顶/删除，批量审批账号、批量启停通知/订阅/Webhook/成员等），并同步到 MCP（`posts_bulk_update`、`posts_bulk_delete`、`collection_bulk_action`，MCP 工具扩展至 34 个）。
-- [x] 引入 Halo / 现代出版平台高频体验：文章保存时自动计算中英文阅读时长、文章代码块一键复制。
-- [x] Deltropy 预设文章与研究页移除论文写作段落，统一 DeltaRAG Studio 在线地址为 `https://studio.deltropy.com`，统一项目 GitHub 链接为 `https://github.com/Deltropy/*`。
+- [ ] **Newsletter 简报编排与发送记录**：支持多篇文章合集推送、邮件投递历史与失败重试，以及订阅者分组管理。
+- [ ] **媒体库高级治理与对象存储**：图片自动 WebP / AVIF 转换、未引用孤立附件扫描清理，以及可选 S3 / Cloudflare R2 存储适配。
+- [ ] **Webhook 投递日志与重放中心**：在后台记录每次 Webhook 推送的状态码、耗时与响应体，支持一键重放失败事件。
+- [ ] **内容版本 Diff 与审校工作流**：基于 Payload 版本历史提供可视化正文差异对比，以及编辑提交 → 管理员审校发布流程。
+- [ ] **主题配色与首页区块预设**：后台可视化切换品牌强调色、字体组合与首页模块编排，无需改代码即可定制站点视觉。
 
-## v0.1.7 — 内容组织、统一阅读体验、全量 CRUD 与邮件重构
+---
+
+## 已发布版本
+
+### v0.1.7 — 统一阅读体验、全量 CRUD、内容组织与邮件重构
 
 参考 Halo、Ghost 等成熟开源建站平台的招牌能力，聚焦内容组织、统一阅读体验与后台运维：
 
@@ -65,14 +58,18 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 - [x] **防重复订阅与邮件视觉重构**：严格禁止同一邮箱重复订阅（大小写归一 + HTTP 409），重构欢迎信、新文章通知与 SMTP 测试邮件的 HTML 样式。
 - [x] **友情链接与一键整站备份**：新增 `Links` 集合与管理员一键导出整站 JSON 备份（`/api/admin/export`），MCP 工具扩展至 45 个。
 
-## v0.2.0 — 运维与生态（后续规划）
+### v0.1.6 — 加载体验、后台重构、批量管理与 PWA
 
-- [ ] **轻量隐私友好阅读统计**：可选开启文章阅读次数统计（无 Cookie、不引入第三方追踪脚本）。
-- [ ] **自定义 Head 与验证标签**：在站点设置提供受控的 `<head>` 元标签 / 分析脚本配置位，方便接入站长验证与隐私分析工具。
+- [x] 后台右上角自动显示当前登录账号关联成员的头像（未设置时回退首字母徽章）。
+- [x] 沿用原有 `PageLoader` / `NewsSkeleton` 视觉风格，以 `<Suspense>` 补全 `/news` 列表与详情加载骨架并保持真实 HTTP 404 状态，同时并行化元数据与正文/双链查询。
+- [x] 重构 `/admin` 视觉主题与工作台：展示实时统计、补全成员 / SMTP / Webhook / 订阅源入口，新增交互式 MCP 接入中心（端点复制、客户端配置生成、在线连接测试、分类工具目录）。
+- [x] 补全 `/admin` 简体中文与英文双语 i18n，精简后台与站点设置文案（如将「新闻独立为一级菜单」调整为「显示新闻」）。
+- [x] 前台与后台 PWA 及移动端优化：动态 Web App Manifest、安全区 `env(safe-area-inset-*)` 适配、轻量离线 Service Worker、修复媒体批量拖入上传错位与 Vault 悬停样式。
+- [x] 全集合批量管理：新增 `POST /api/admin/bulk`、后台全集合列表批量操作条（支持批量修改文章作者/分类/标签/发布/置顶/删除，批量审批账号、批量启停通知/订阅/Webhook/成员等），并同步到 MCP（`posts_bulk_update`、`posts_bulk_delete`、`collection_bulk_action`）。
+- [x] 引入 Halo / 现代出版平台高频体验：文章保存时自动计算中英文阅读时长、文章代码块一键复制。
+- [x] Deltropy 预设文章与研究页移除论文写作段落，统一 DeltaRAG Studio 在线地址为 `https://studio.deltropy.com`，统一项目 GitHub 链接为 `https://github.com/Deltropy/*`。
 
-## v0.1.5 — 知识图谱与订阅体验
-
-这一版把博客、Obsidian Vault 与知识图谱连成一体，并补齐订阅、注册、登录、错误页与 MCP 能力。
+### v0.1.5 — 知识图谱与订阅体验
 
 - [x] 组织菜单新增 `/organization/graph` 知识图谱：力导向交互画布，支持拖动、缩放、搜索、分类筛选、附件开关、全屏与节点详情侧栏。
 - [x] 文章支持 Obsidian 风格双向链接，文末展示「本文引用」与带上下文摘要的「反向链接」。
@@ -82,64 +79,45 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 - [x] 注册邀请码与管理员审批、`/admin` 保持登录 30 天、404/500/502/503/504 错误页。
 - [x] Vault 导出全部文章（含草稿与富文本转换）、Git 定时同步自动发布、MCP 服务（HTTP/SSE + 管理员 API Key）、媒体上传权限修复与非多媒体上传支持。
 
-## v0.1.4 — 后台与预设优化
-
-这一版让 Deltropy 预设的固定内容可以在后台维护，并补齐后台日常运营体验。
+### v0.1.4 — 后台与预设优化
 
 - [x] 开发者指南与组织页初始化写入 Pages（`deltropy-*`），保留原网址，`/p/deltropy-*` 308 跳转，slug 与删除受保护；站点设置补齐 Deltropy 默认值。
 - [x] 后台首页任务仪表盘，提供站点设置、页面、文章、媒体库、通知与 Obsidian Vault 快捷入口。
 - [x] 媒体库支持拖放与多选上传、失败重试，替代文本留空时自动使用文件名。
 - [x] 首页通知改为紧凑浮条，30 秒轮询并在切回页面时刷新，支持长标题与多条通知展开。
-- [x] 页脚 `Powered by DeltaPrism v0.1.4` 显示当前版本号，`DeltaPrism v0.1.4` 为指向 GitHub 仓库的蓝色链接。
+- [x] 页脚 `Powered by DeltaPrism` 显示当前版本号并指向 GitHub 仓库。
 - [x] 预设页的搜索、站点地图与页面标题适配；修复首个公开注册账号在空库被提升为管理员的问题。
-- [x] 新增预设页与媒体上传单测、预设页路由与页脚链接浏览器测试，更新 README、CHANGELOG 与部署文档。
 
-## v0.1.3 — 成员账号与邮件体验
-
-这一版补齐成员账号治理和发信体验，并在产品页展示自身更新日志。
+### v0.1.3 — 成员账号与邮件体验
 
 - [x] 成员资料 1:1 绑定后台账号，`member` 角色与后台员工权限隔离。
 - [x] 站点设置「允许新成员注册」控制公开注册入口，开启后自动创建绑定资料。
 - [x] SMTP 设置新增「发件人名称」，订阅确认、文章通知与测试邮件统一使用品牌化 HTML 模板并保留纯文本回退。
 - [x] DeltaPrism 产品页新增更新日志区块，展示最新版本并实时拉取 GitHub `CHANGELOG.md`，离线回退到内置快照。
-- [x] 新增 `deploy/member-accounts.sql` 与 `deploy/sender-name.sql` 增量升级脚本及回归测试。
 
-## v0.1.2 — 运营收口
+### v0.1.0 – v0.1.2 — 建站基础与运营收口
 
-这一版只处理已经暴露的运营缺口，不扩展新的站点类型。
+- [x] Next.js 16、Payload CMS 3、PostgreSQL 16 与 Docker Compose 自托管底座。
+- [x] Deltropy 海洋首屏、开门滚动叙事、七语言界面与亮色/深色主题。
+- [x] `blank` 与 `deltropy` 预设隔离，默认安装为空白站；支持 RSS / Atom / JSON Feed、`/sitemap.xml` 与 `/robots.txt`。
+- [x] 首页公告通知与定时生效 Webhook、站点公网 URL 配置、SMTP 测试邮件、多作者署名与加载骨架。
+- [x] Obsidian Vault 本地/ZIP/Git 导入、冲突合并与定时同步。
 
-- [x] 两套预设的首页展示已启用且到达发布时间的通知。
-- [x] SMTP 授权码可重新输入，保存后的值不回显。
-- [x] 站点设置可填写公网 URL，邮件和订阅源优先使用该地址。
-- [x] 文章首次发布、通知首次生效时，向已启用且订阅了对应事件的 Webhook 发送通知。
-- [x] 把仓库内的 DeltaRAG Studio 更新日志快照同步到 `v0.3.8`，让 RSS、搜索和离线回退与更新日志页一致。
-- [x] 为通知可见性、链接校验、公网 URL 和 Webhook 地址补上单测。
-- [x] 公开接口只返回已发布页面和已列出成员；Webhook 仅管理员可读写。
-- [x] 提供 `/sitemap.xml` 与 `/robots.txt`，并用公网 URL 生成 metadataBase 与 Open Graph。
-- [x] 搜索覆盖产品、开发者指南、CMS 页面、成员和通知；空白预设也可搜索。
-- [x] 定时通知到期后补发 Webhook，后台可发送 SMTP 测试邮件。
-- [x] 发布前跑通 typecheck、单测和首页通知的浏览器检查。
+---
 
-### 上线后需要人工处理的内容
+## 运维推进顺序
 
-这些不是代码缺陷，但会直接影响访客看到的结果：
+按顺序推进，前一项收口后再打开下一阶段：
 
-- 若重新启用首页通知，链接应指向 `/product/deltaprism`，并补上英文标题。当前生产接口未返回启用中的通知。
-- `/organization/members` 仍是空目录。有可公开的成员资料后再录入。
-- `deltropy.com` 的订阅源目前仍输出 `deltarag.org` 链接。在站点设置写入对应公网 URL 后才会分开。
-
-## 下一步
-
-按这个顺序推进，前一项没有收口之前不打开后面的产品面：
-
-1. **上线 v0.1.5**：备份生产库与媒体卷，应用 `deploy/registration-settings.sql`、`deploy/mcp-api-keys.sql`、`deploy/vault-autopublish.sql` 并同步 Nginx 错误页配置，将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.5` 后重建 Web 容器；如需升级未修改的 Deltropy 预设文章与报告，再按部署指南运行一次 `pnpm seed`。检查知识图谱、文章反向链接与附件预览、后台仪表盘与 MCP 接口。
-2. **内容运营**：补成员资料、通知的中英文标题，以及需要对外发布的组织公告。
-3. **快照同步**：每次 DeltaRAG Studio 发版更新 `content/changelog/snapshot.md`；每次 DeltaPrism 发版前运行 `pnpm changelog:sync` 更新 `content/changelog/deltaprism.md`。页面可以即时拉取 GitHub，RSS 和搜索仍读快照。
-4. **归档清理**：确认一段时间没有旧链接流量后，再删除 `legacy/`。
+1. **生产升级到 `v0.1.7`**：备份生产库与媒体卷，在恢复副本验证数据库结构同步后，将镜像切换至 `ghcr.io/deltropy/deltaprism:v0.1.7` 并重建容器；Deltropy 站点按需执行 `SITE_PRESET=deltropy pnpm seed` 同步预设实验报告与页面。
+2. **内容与站点运营**：在后台完善成员资料、中英文公告、`deltropy.com` 与 `deltarag.org` 各自的公网 URL，以及按需开启评论区与重定向规则。
+3. **快照维护**：每次 DeltaRAG Studio 发版更新 `content/changelog/snapshot.md`；每次 DeltaPrism 发版前运行 `pnpm changelog:sync` 更新 `content/changelog/deltaprism.md`。
+4. **启动 `v0.2.0`**：依次落地无 Cookie 阅读统计、自定义 `<head>` 验证标签、动态 OG 分享图、全站 `⌘K` 检索与一键备份恢复。
+5. **归档清理**：确认一段时间没有旧链接流量后，再移除 `legacy/` 目录。
 
 ## 明确不做
 
 - 不把官网做成 DeltaRAG Studio 或 DeltaSeed 的控制台。
-- 不在官网里重做检索、评测或账号体系。
+- 不在官网里重做检索、评测或复杂业务账号体系。
 - 不为空白预设默认灌入 Deltropy 示例内容。
-- 不在未备份、未在副本验证的情况下改生产库结构。
+- 不在未备份、未在副本验证的情况下直接修改生产库结构。

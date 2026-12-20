@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" width="1600" height="640" role="img" aria-label="DeltaPrism — Conceptual Optical Prism Cover Art">
+  <defs>
+    <!-- Rounded banner clip -->
+    <clipPath id="bannerClip">
+      <rect width="1600" height="640" rx="24"/>
+    </clipPath>
+
+    <!-- Background atmosphere -->
+    <linearGradient id="bgSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040712"/>
+      <stop offset="45%" stop-color="#081230"/>
+      <stop offset="100%" stop-color="#050b1d"/>
+    </linearGradient>
+
+    <radialGradient id="ambientGlowCenter" cx="46%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#0750ff" stop-opacity="0.34"/>
+      <stop offset="42%" stop-color="#1e40af" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#040712" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="ambientGlowRight" cx="78%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#6366f1" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#040712" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Ocean horizon reflection -->
+    <linearGradient id="oceanPlane" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071029" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#050b1f" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#030612" stop-opacity="1"/>
+    </linearGradient>
+
+    <radialGradient id="oceanReflection" cx="56%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+      <stop offset="40%" stop-color="#0750ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#040712" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Incident white light beam -->
+    <linearGradient id="incidentBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <!-- Refracted spectral ribbons -->
+    <linearGradient id="ray1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
+      <stop offset="18%" stop-color="#bae6fd" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ray2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
+      <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#0750ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0750ff" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ray3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.82"/>
+      <stop offset="25%" stop-color="#0750ff" stop-opacity="0.68"/>
+      <stop offset="72%" stop-color="#4f46e5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ray4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.65"/>
+      <stop offset="30%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#312e81" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#312e81" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="rayPearl" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.52"/>
+      <stop offset="25%" stop-color="#fde68a" stop-opacity="0.24"/>
+      <stop offset="75%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Prism glass surfaces -->
+    <linearGradient id="prismFaceMain" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="35%" stop-color="#93c5fd" stop-opacity="0.11"/>
+      <stop offset="75%" stop-color="#0750ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0b1536" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <linearGradient id="prismFaceLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <linearGradient id="prismFaceBottom" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#0750ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <linearGradient id="prismInternalBeam" x1="0%" y1="55%" x2="100%" y2="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.60"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.72"/>
+    </linearGradient>
+
+    <linearGradient id="prismEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#93c5fd" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Subtle grid pattern -->
+    <pattern id="swissGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#93c5fd" stroke-width="0.6" stroke-opacity="0.065"/>
+    </pattern>
+
+    <!-- Soft optical blurs -->
+    <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="glowWide" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+
+    <filter id="glowTight" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Subtle editorial film grain -->
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.028"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#bannerClip)">
+    <!-- Deep sky & ambient glow -->
+    <rect width="1600" height="640" fill="url(#bgSky)"/>
+    <rect width="1600" height="640" fill="url(#swissGrid)"/>
+    <rect width="1600" height="640" fill="url(#ambientGlowCenter)"/>
+    <rect width="1600" height="640" fill="url(#ambientGlowRight)"/>
+
+    <!-- Concentric architectural calibration rings -->
+    <g fill="none" stroke="#93c5fd" stroke-opacity="0.09" stroke-width="1">
+      <circle cx="720" cy="306" r="190"/>
+      <circle cx="720" cy="306" r="300" stroke-dasharray="3 9"/>
+      <circle cx="720" cy="306" r="430" stroke-opacity="0.055"/>
+    </g>
+
+    <!-- Subtle diagonal guide lines -->
+    <g stroke="#bae6fd" stroke-opacity="0.055" stroke-width="1">
+      <line x1="0" y1="504" x2="1600" y2="504"/>
+      <line x1="720" y1="0" x2="720" y2="504" stroke-dasharray="2 8"/>
+    </g>
+
+    <!-- Volumetric dispersed light aura behind ribbons -->
+    <g filter="url(#glowWide)" opacity="0.65">
+      <polygon points="798,274 1600,110 1600,340 818,324" fill="#38bdf8" opacity="0.28"/>
+      <polygon points="810,295 1600,260 1600,480 826,348" fill="#0750ff" opacity="0.34"/>
+    </g>
+
+    <!-- Dispersed spectral ribbons exiting right facet -->
+    <g style="mix-blend-mode: screen;">
+      <!-- Upper warm-pearl hairline -->
+      <polygon points="798,274 1600,124 1600,162 802,283" fill="url(#rayPearl)"/>
+      <!-- Cyan-white top ribbon -->
+      <polygon points="801,280 1600,158 1600,236 811,298" fill="url(#ray1)"/>
+      <!-- Electric cobalt core ribbon -->
+      <polygon points="809,294 1600,226 1600,334 820,318" fill="url(#ray2)"/>
+      <!-- Deep sapphire lower ribbon -->
+      <polygon points="818,314 1600,322 1600,432 829,336" fill="url(#ray3)"/>
+      <!-- Indigo tail ribbon -->
+      <polygon points="827,332 1600,420 1600,504 836,350" fill="url(#ray4)"/>
+
+      <!-- Crisp laser-like optical filaments -->
+      <line x1="802" y1="282" x2="1600" y2="176" stroke="#e0f2fe" stroke-width="1.4" stroke-opacity="0.58"/>
+      <line x1="812" y1="300" x2="1600" y2="262" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.62"/>
+      <line x1="822" y1="320" x2="1600" y2="362" stroke="#60a5fa" stroke-width="1.3" stroke-opacity="0.48"/>
+      <line x1="831" y1="338" x2="1600" y2="454" stroke="#818cf8" stroke-width="1.1" stroke-opacity="0.36"/>
+    </g>
+
+    <!-- Knowledge-graph constellation emerging inside the refracted light (right side) -->
+    <g>
+      <!-- Constellation links -->
+      <g stroke="#bae6fd" stroke-opacity="0.24" stroke-width="1">
+        <line x1="985" y1="264" x2="1095" y2="218"/>
+        <line x1="1095" y1="218" x2="1220" y2="246"/>
+        <line x1="1095" y1="218" x2="1172" y2="314"/>
+        <line x1="985" y1="264" x2="1076" y2="338"/>
+        <line x1="1076" y1="338" x2="1172" y2="314"/>
+        <line x1="1172" y1="314" x2="1298" y2="296"/>
+        <line x1="1220" y1="246" x2="1298" y2="296"/>
+        <line x1="1220" y1="246" x2="1365" y2="204"/>
+        <line x1="1298" y1="296" x2="1418" y2="342"/>
+        <line x1="1172" y1="314" x2="1256" y2="394"/>
+        <line x1="1256" y1="394" x2="1418" y2="342"/>
+        <line x1="1365" y1="204" x2="1474" y2="252"/>
+      </g>
+      <!-- Constellation nodes -->
+      <g filter="url(#glowTight)">
+        <circle cx="985" cy="264" r="3.5" fill="#ffffff"/>
+        <circle cx="1095" cy="218" r="4.5" fill="#bae6fd"/>
+        <circle cx="1220" cy="246" r="5" fill="#38bdf8"/>
+        <circle cx="1172" cy="314" r="4" fill="#ffffff"/>
+        <circle cx="1076" cy="338" r="3.2" fill="#93c5fd"/>
+        <circle cx="1298" cy="296" r="5.5" fill="#e0f2fe"/>
+        <circle cx="1365" cy="204" r="3.5" fill="#7dd3fc"/>
+        <circle cx="1418" cy="342" r="4.2" fill="#60a5fa"/>
+        <circle cx="1256" cy="394" r="3.2" fill="#818cf8"/>
+        <circle cx="1474" cy="252" r="2.8" fill="#bae6fd"/>
+      </g>
+      <!-- Subtle halo rings on key graph nodes -->
+      <g fill="none" stroke="#bae6fd" stroke-opacity="0.32" stroke-width="1">
+        <circle cx="1220" cy="246" r="12"/>
+        <circle cx="1298" cy="296" r="14"/>
+        <circle cx="1095" cy="218" r="10"/>
+      </g>
+    </g>
+
+    <!-- Incident pure white light beam (left side -> prism left edge) -->
+    <g>
+      <!-- Wide soft beam glow -->
+      <polygon points="0,378 632,296 632,318 0,414" fill="url(#incidentBeam)" opacity="0.22" filter="url(#glowSoft)"/>
+      <!-- Sharp core beam -->
+      <polygon points="0,390 634,302 634,310 0,398" fill="url(#incidentBeam)"/>
+      <line x1="0" y1="394" x2="634" y2="306" stroke="#ffffff" stroke-width="2.2" stroke-opacity="0.95"/>
+    </g>
+
+    <!-- Sculptural 3D Glass Triangular Prism -->
+    <g>
+      <!-- Back depth face (subtle extruded right bevel for 3D solidity) -->
+      <polygon points="720,108 872,418 898,404 746,96" fill="#38bdf8" fill-opacity="0.09" stroke="#93c5fd" stroke-opacity="0.22" stroke-width="1"/>
+      <polygon points="720,108 746,96 588,406 568,418" fill="#ffffff" fill-opacity="0.05"/>
+
+      <!-- Main front glass body -->
+      <polygon points="720,108 872,418 568,418" fill="url(#prismFaceMain)"/>
+
+      <!-- Left bevel highlight facet -->
+      <polygon points="720,108 656,418 568,418" fill="url(#prismFaceLeft)"/>
+
+      <!-- Bottom base caustic facet -->
+      <polygon points="568,418 872,418 720,376" fill="url(#prismFaceBottom)"/>
+
+      <!-- Internal refracted light beam traversing inside the glass -->
+      <polygon points="628,296 798,274 834,344 624,314" fill="url(#prismInternalBeam)" opacity="0.58" filter="url(#glowTight)"/>
+      <line x1="628" y1="305" x2="808" y2="294" stroke="#ffffff" stroke-width="1.8" stroke-opacity="0.88"/>
+
+      <!-- Internal glass reflection shards -->
+      <polygon points="720,108 758,282 678,294" fill="#ffffff" fill-opacity="0.08"/>
+      <polygon points="720,108 720,376 656,418" fill="#bae6fd" fill-opacity="0.05"/>
+
+      <!-- Crisp glass outer edges -->
+      <polygon points="720,108 872,418 568,418" fill="none" stroke="url(#prismEdge)" stroke-width="1.75" stroke-linejoin="round"/>
+      <!-- Inner facet ridge -->
+      <line x1="720" y1="108" x2="720" y2="376" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+      <line x1="568" y1="418" x2="720" y2="376" stroke="#bae6fd" stroke-opacity="0.25" stroke-width="1"/>
+      <line x1="872" y1="418" x2="720" y2="376" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1"/>
+
+      <!-- Bright refraction entry & exit flares -->
+      <circle cx="628" cy="306" r="5" fill="#ffffff" filter="url(#glowSoft)"/>
+      <circle cx="628" cy="306" r="2.2" fill="#ffffff"/>
+      <ellipse cx="812" cy="304" rx="10" ry="26" transform="rotate(-24 812 304)" fill="#bae6fd" opacity="0.52" filter="url(#glowSoft)"/>
+      <!-- Apex glint -->
+      <circle cx="720" cy="108" r="3" fill="#ffffff" filter="url(#glowTight)"/>
+    </g>
+
+    <!-- Abyssal ocean reflection plane at bottom -->
+    <g>
+      <rect x="0" y="504" width="1600" height="136" fill="url(#oceanPlane)"/>
+      <rect x="0" y="504" width="1600" height="136" fill="url(#oceanReflection)"/>
+      <!-- Inverted blurred prism reflection in water -->
+      <polygon points="568,506 872,506 720,632" fill="#0750ff" opacity="0.16" filter="url(#glowSoft)"/>
+      <!-- Horizon luminous line -->
+      <line x1="0" y1="504" x2="1600" y2="504" stroke="#93c5fd" stroke-opacity="0.28" stroke-width="1"/>
+      <line x1="480" y1="504" x2="1180" y2="504" stroke="#bae6fd" stroke-opacity="0.55" stroke-width="1.2" filter="url(#glowTight)"/>
+      <!-- Subtle water ripple shimmer lines -->
+      <g stroke="#bae6fd" stroke-linecap="round">
+        <line x1="635" y1="522" x2="805" y2="522" stroke-opacity="0.28" stroke-width="1.2"/>
+        <line x1="660" y1="538" x2="880" y2="538" stroke-opacity="0.18" stroke-width="1"/>
+        <line x1="590" y1="556" x2="770" y2="556" stroke-opacity="0.14" stroke-width="1"/>
+        <line x1="820" y1="556" x2="1040" y2="556" stroke-opacity="0.16" stroke-width="1"/>
+        <line x1="690" y1="578" x2="960" y2="578" stroke-opacity="0.11" stroke-width="1"/>
+        <line x1="740" y1="602" x2="1120" y2="602" stroke-opacity="0.08" stroke-width="1"/>
+      </g>
+    </g>
+
+    <!-- Subtle Deltropy dot-matrix accent on far left (whisper-quiet brand nod) -->
+    <g fill="#38bdf8" opacity="0.26">
+      <circle cx="92" cy="116" r="2.2"/>
+      <circle cx="114" cy="116" r="2.2"/>
+      <circle cx="136" cy="116" r="2.2"/>
+      <circle cx="92" cy="138" r="2.2"/>
+      <circle cx="114" cy="138" r="3" fill="#0750ff" opacity="0.9"/>
+      <circle cx="92" cy="160" r="2.2"/>
+    </g>
+
+    <!-- Editorial subtle grain & inner crisp border -->
+    <rect width="1600" height="640" filter="url(#grain)" pointer-events="none"/>
+    <rect x="0.75" y="0.75" width="1598.5" height="638.5" rx="23.25" fill="none" stroke="#93c5fd" stroke-opacity="0.18" stroke-width="1.5"/>
+  </g>
+</svg>
