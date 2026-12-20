@@ -26,7 +26,7 @@ export const SITE_CONFIG = {
   seedRepo: 'https://github.com/Deltropy/DeltaSeed',
   githubRepo: 'https://github.com/Deltropy/DeltaPrism',
   deltaragRepo: 'https://github.com/Deltropy/DeltaRAG-Studio',
-  studioAppUrl: 'https://app.deltarag.org',
+  studioAppUrl: 'https://studio.deltropy.com',
 } as const
 
 export const NAV_GROUPS: NavGroupConfig[] = [

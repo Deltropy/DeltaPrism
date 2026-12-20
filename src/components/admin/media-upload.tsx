@@ -1,7 +1,7 @@
 'use client'
 
-import { TextField, useLocale } from '@payloadcms/ui'
-import { UploadCloud } from 'lucide-react'
+import { TextField, useLocale, useTranslation } from '@payloadcms/ui'
+import { CheckCircle2, Loader2, UploadCloud, XCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type ComponentProps } from 'react'
 import { uploadError } from '@/lib/media-upload'
@@ -11,10 +11,20 @@ export function MediaAlt(props: ComponentProps<typeof TextField>) {
   return <TextField {...props} field={{ ...props.field, required: false }} />
 }
 
-type Row = { file: File; state: '等待' | '上传中' | '完成' | '失败'; error?: string; id?: number }
+type RowState = 'pending' | 'uploading' | 'done' | 'failed'
+type Row = { file: File; state: RowState; error?: string; id?: number }
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 export function MediaUpload() {
   const { code } = useLocale()
+  const { i18n } = useTranslation()
+  const zh = (i18n?.language || 'zh').startsWith('zh')
+  const t = (cn: string, en: string) => (zh ? cn : en)
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
   const [rows, setRows] = useState<Row[]>([])
@@ -29,22 +39,26 @@ export function MediaUpload() {
     let changed = false
     // Serialize writes so same-name files use Payload's collision handling.
     for (const [i, row] of batch.entries()) {
-      if (row.state !== '等待') continue
+      if (row.state !== 'pending') continue
       const file = row.file
-      next[i] = { file, state: '上传中' }
+      next[i] = { file, state: 'uploading' }
       setRows([...next])
       try {
-        if (!file.size) throw Error('空文件或文件夹，请选择有内容的文件')
+        if (!file.size) throw Error(t('空文件或文件夹，请选择有内容的文件', 'Empty file or folder'))
         const body = new FormData()
         body.set('file', file)
         body.set('_payload', '{}')
         const res = await fetch('/api/media?locale=' + encodeURIComponent(code), { method: 'POST', body })
         const result = await res.json().catch(() => null)
         if (!res.ok || !result?.doc?.id) throw Error(uploadError(res.status, result))
-        next[i] = { file, state: '完成', id: result.doc.id }
+        next[i] = { file, state: 'done', id: result.doc.id }
         changed = true
       } catch (e) {
-        next[i] = { file, state: '失败', error: e instanceof TypeError ? '网络异常，请检查连接' : (e as Error).message }
+        next[i] = {
+          file,
+          state: 'failed',
+          error: e instanceof TypeError ? t('网络异常，请检查连接', 'Network error') : (e as Error).message,
+        }
       }
       setRows([...next])
     }
@@ -54,32 +68,98 @@ export function MediaUpload() {
 
   function add(files: FileList | null) {
     if (!files?.length) return
-    void run([...rows.filter(r => r.state === '失败'), ...Array.from(files, file => ({ file, state: '等待' as const }))])
+    void run([...rows.filter(r => r.state === 'failed'), ...Array.from(files, file => ({ file, state: 'pending' as const }))])
   }
 
-  return <section className="dp-media" aria-label="媒体上传">
-    <input hidden ref={input} type="file" multiple
-      onChange={event => { add(event.target.files); event.target.value = '' }}/>
-    <button type="button" className="dp-drop" data-drag={drag} aria-disabled={busy}
-      onClick={() => { if (!busy) input.current?.click() }}
-      onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = busy ? 'none' : 'copy'; setDrag(!busy) }}
-      onDragLeave={() => setDrag(false)}
-      onDrop={e => { e.preventDefault(); e.stopPropagation(); setDrag(false); add(e.dataTransfer.files) }}>
-      <UploadCloud size={24}/>
-      <strong>{busy ? '正在上传…' : '拖入文件，或点击选择多个文件'}</strong>
-      <small>图片、音视频、文档、压缩包等任意文件（不含可执行文件与网页脚本）· 上传后公开可访问</small>
-    </button>
-    {!!rows.length && <>
-      <div className="dp-queue">
-        <span role="status">已完成 {rows.filter(r => r.id).length} / {rows.length}</span>
-        {!busy && <button type="button" onClick={() => setRows([])}>清空列表</button>}
-      </div>
-      <ul>{rows.map((row, i) => <li key={i}>
-        <span>{row.file.name}</span>
-        {row.id ? <a href={'/admin/collections/media/' + row.id + '?locale=' + code}>编辑</a> : row.error || row.state}
-        {row.state === '失败' && !busy && <button type="button"
-          onClick={() => run(rows.map(r => r === row ? { file: r.file, state: '等待' } : r))}>重试</button>}
-      </li>)}</ul>
-    </>}
-  </section>
+  const stateLabel = (state: RowState) => {
+    if (state === 'pending') return t('等待中', 'Pending')
+    if (state === 'uploading') return t('上传中…', 'Uploading…')
+    if (state === 'done') return t('已完成', 'Done')
+    return t('失败', 'Failed')
+  }
+
+  return (
+    <section className="dp-media" aria-label={t('批量上传媒体', 'Batch media upload')}>
+      <input
+        hidden
+        ref={input}
+        type="file"
+        multiple
+        onChange={event => {
+          add(event.target.files)
+          event.target.value = ''
+        }}
+      />
+      <button
+        type="button"
+        className="dp-drop"
+        data-drag={drag ? 'true' : 'false'}
+        aria-disabled={busy}
+        onClick={() => { if (!busy) input.current?.click() }}
+        onDragOver={e => {
+          e.preventDefault()
+          e.dataTransfer.dropEffect = busy ? 'none' : 'copy'
+          setDrag(!busy)
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={e => {
+          e.preventDefault()
+          e.stopPropagation()
+          setDrag(false)
+          add(e.dataTransfer.files)
+        }}
+      >
+        <span className="dp-drop-icon" aria-hidden="true">
+          {busy ? <Loader2 size={20} className="dp-spin" /> : <UploadCloud size={20} />}
+        </span>
+        <div className="dp-drop-copy">
+          <strong>{busy ? t('正在上传文件…', 'Uploading files…') : t('拖入文件到此处，或点击批量选择', 'Drop files here or click to browse')}</strong>
+          <small>{t('支持图片、音视频、PDF、文档与压缩包（上传后公开可访问）', 'Images, media, PDFs, documents, and archives (publicly accessible)')}</small>
+        </div>
+      </button>
+
+      {!!rows.length && (
+        <div className="dp-queue-box">
+          <div className="dp-queue">
+            <span role="status">
+              {t(`已完成 ${rows.filter(r => r.id).length} / ${rows.length}`, `Uploaded ${rows.filter(r => r.id).length} / ${rows.length}`)}
+            </span>
+            {!busy && (
+              <button type="button" className="dp-queue-clear" onClick={() => setRows([])}>
+                {t('清空', 'Clear')}
+              </button>
+            )}
+          </div>
+          <ul>
+            {rows.map((row, i) => (
+              <li key={i} data-state={row.state}>
+                <span className="dp-file-meta">
+                  <strong className="dp-file-name">{row.file.name}</strong>
+                  <small>{formatBytes(row.file.size)}</small>
+                </span>
+                <span className="dp-file-status">
+                  {row.state === 'done' && <CheckCircle2 size={14} />}
+                  {row.state === 'failed' && <XCircle size={14} />}
+                  {row.state === 'uploading' && <Loader2 size={14} className="dp-spin" />}
+                  {row.id ? (
+                    <a href={'/admin/collections/media/' + row.id + '?locale=' + code}>{t('编辑', 'Edit')}</a>
+                  ) : (
+                    <span>{row.error || stateLabel(row.state)}</span>
+                  )}
+                  {row.state === 'failed' && !busy && (
+                    <button
+                      type="button"
+                      onClick={() => run(rows.map(r => (r === row ? { file: r.file, state: 'pending' } : r)))}
+                    >
+                      {t('重试', 'Retry')}
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
 }

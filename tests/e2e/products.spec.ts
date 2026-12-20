@@ -54,7 +54,7 @@ test('DeltaPrism product page shows the latest release notes', async ({page}) =>
   const changelog = page.locator('#changelog')
   await expect(changelog).toBeVisible()
   await expect(changelog.getByRole('heading', {level: 2, name: 'Changelog', exact: true})).toBeVisible()
-  await expect(changelog).toContainText('v0.1.5')
+  await expect(changelog).toContainText('v0.1.6')
   await expect(changelog).toContainText('Knowledge graph page at /organization/graph')
   await expect(changelog.getByRole('link', {name: 'View all versions'})).toHaveAttribute(
     'href',

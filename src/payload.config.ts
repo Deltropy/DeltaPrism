@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { en } from '@payloadcms/translations/languages/en'
+import { zh } from '@payloadcms/translations/languages/zh'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
@@ -25,8 +27,14 @@ export default buildConfig({
   cookiePrefix: demo ? 'payload' : 'prism',
   admin: {
     user: Users.slug,
+    avatar: {
+      Component: '/components/admin/user-avatar#AdminUserAvatar',
+    },
     components: {
-      beforeNavLinks: ['/components/admin/vault-manager#VaultManager'],
+      beforeNavLinks: [
+        '/components/admin/vault-manager#VaultManager',
+        '/components/admin/mcp-info#McpCenter',
+      ],
       beforeDashboard: ['/components/admin/dashboard#Dashboard'],
       views: {
         login: { Component: '/components/admin/login-view#AdminLoginView' },
@@ -42,6 +50,10 @@ export default buildConfig({
   globals: [SiteSettings, MailSettings],
   collections: [Users, Members, VaultJobs, Media, Posts, Pages, Announcements, Subscribers, Webhooks],
   editor: lexicalEditor(),
+  i18n: {
+    supportedLanguages: { zh, en },
+    fallbackLanguage: 'zh',
+  },
   localization: {
     locales: [
       { label: 'English', code: 'en' },

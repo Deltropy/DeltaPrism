@@ -1,6 +1,6 @@
 # Deltropy 官网路线图
 
-DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.5**（生产环境仍运行 `v0.1.4`，待升级）。
+DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.6**。
 
 产品边界保持不变：做好可自托管的官网、资讯、研究档案和订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
@@ -39,6 +39,34 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 
 - [x] 远程 CI 通过，并核对已发布镜像同时包含 `linux/amd64` 与 `linux/arm64`。
 - [x] 生产环境旧 HTML 路由完成一跳重定向。`legacy/` 仍留在仓库中，供对照，不进入运行镜像路径。
+
+## v0.1.6 — 加载体验、后台重构、批量管理与 PWA
+
+- [x] 后台右上角自动显示当前登录账号关联成员的头像（未设置时回退首字母徽章）。
+
+- [x] 前台路由补全 `loading.tsx` 与双栏文章骨架屏、顶部即时跳转进度条，并并行化 `/news/[slug]` 元数据与正文/双链查询。
+- [x] 重构 `/admin` 视觉主题与工作台：展示实时统计、补全成员 / SMTP / Webhook / 订阅源入口，新增交互式 MCP 接入中心（端点复制、客户端配置生成、在线连接测试、分类工具目录）。
+- [x] 补全 `/admin` 简体中文与英文双语 i18n，精简后台与站点设置文案（如将「新闻独立为一级菜单」调整为「显示新闻」）。
+- [x] 前台与后台 PWA 及移动端优化：动态 Web App Manifest、安全区 `env(safe-area-inset-*)` 适配、轻量离线 Service Worker、修复媒体批量拖入上传错位与 Vault 悬停样式。
+- [x] 全集合批量管理：新增 `POST /api/admin/bulk`、后台全集合列表批量操作条（支持批量修改文章作者/分类/标签/发布/置顶/删除，批量审批账号、批量启停通知/订阅/Webhook/成员等），并同步到 MCP（`posts_bulk_update`、`posts_bulk_delete`、`collection_bulk_action`，MCP 工具扩展至 34 个）。
+- [x] 引入 Halo / 现代出版平台高频体验：文章保存时自动计算中英文阅读时长、文章代码块一键复制。
+- [x] Deltropy 预设文章与研究页移除论文写作段落，统一 DeltaRAG Studio 在线地址为 `https://studio.deltropy.com`，统一项目 GitHub 链接为 `https://github.com/Deltropy/*`。
+
+## v0.1.7 — 内容组织与阅读体验（借鉴 Halo）
+
+参考 Halo、Ghost 等成熟开源建站平台的招牌能力，聚焦内容组织与读者的长期阅读体验：
+
+- [ ] **文章归档与标签聚合页**：新增 `/news/archive` 按年/月时间线归档页，以及 `/news/tag/[tag]` 标签聚合页，并纳入站点地图与搜索。
+- [ ] **文章定时发布**：支持为文章设置未来 `publishedAt` 自动上线，并在上线时触发订阅推送与 Webhook。
+- [ ] **站内重定向规则管理**：后台新增 `Redirects` 集合，可视化配置 301/308 旧链接跳转规则，替代手写 Nginx 规则。
+- [ ] **可选独立评论区接入**：在站点设置提供 Giscus / Waline / Twikoo 评论组件开关与参数配置，按需开启、零自建评论库负担。
+
+## v0.2.0 — 运维与生态（借鉴 Halo）
+
+- [ ] **友情链接 / 合作伙伴模块**：新增 `Links` 集合与公开展示区块，支持分组与排序。
+- [ ] **一键整站备份与导出**：后台一键打包文章、页面、站点设置与媒体清单（JSON/ZIP），便于迁移与容灾。
+- [ ] **轻量隐私友好阅读统计**：可选开启文章阅读次数统计（无 Cookie、不引入第三方追踪脚本）。
+- [ ] **自定义 Head 与验证标签**：在站点设置提供受控的 `<head>` 元标签 / 分析脚本配置位，方便接入站长验证与隐私分析工具。
 
 ## v0.1.5 — 知识图谱与订阅体验
 

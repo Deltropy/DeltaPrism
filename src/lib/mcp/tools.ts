@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { Field, Payload, Where } from 'payload'
 import { APP_VERSION } from '@/config/version'
+import { registerExtraMcpTools } from './extra-tools'
 
 const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'de', 'fr', 'es'] as const
 const CATEGORIES = ['product', 'organization', 'science', 'research', 'publication'] as const
@@ -91,7 +92,7 @@ export function createMcpServer(payload: Payload) {
   const server = new McpServer(
     { name: 'deltaprism', version: APP_VERSION },
     {
-      instructions: 'Manage posts and site settings of this DeltaPrism instance. Content fields (title, excerpt, markdown) are localized: pass locale on create/update and call get with locale "all" to read every language. Publishing may notify subscribers and webhooks.',
+      instructions: 'Manage posts, pages, announcements, members, users, subscribers, media, webhooks, and site/mail settings of this DeltaPrism instance. Content fields (title, excerpt, markdown) are localized: pass locale on create/update and call get with locale "all" to read every language. Publishing may notify subscribers and webhooks.',
     },
   )
 
@@ -415,6 +416,8 @@ export function createMcpServer(payload: Payload) {
       return fail(errorMessage(error))
     }
   })
+
+  registerExtraMcpTools(server, payload)
 
   return server
 }

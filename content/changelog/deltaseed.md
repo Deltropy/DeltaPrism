@@ -155,7 +155,7 @@ operations layers, with the retrieval stack removed.
   `deltaseed`, the CLI is `deltaseed-api`, environment variables use the `DELTASEED_*`
   prefix, admin and bootstrap headers are `X-DeltaSeed-*`, API keys use the `ds_`
   prefix, and the logo, deployment files and config filename (`deltaseed.yaml`) follow
-  the new name. The repository lives at https://github.com/DeltaRAG-Studio/DeltaSeed.
+  the new name. The repository lives at https://github.com/Deltropy/DeltaSeed.
 - Added the new DeltaSeed brand logo — a delta triangle with an emerald sprout on a
   light tile — and applied it to the app shell, README, offline page, PWA manifest and
   all generated app icons.

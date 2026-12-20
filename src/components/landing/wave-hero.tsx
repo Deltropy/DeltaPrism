@@ -43,7 +43,7 @@ export function WaveHero() {
           className="flex flex-wrap items-center justify-center gap-4"
         >
           <a
-            href={s.studioUrl || "https://app.deltarag.org"}
+            href={s.studioUrl || "https://studio.deltropy.com"}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--ink)] px-6 py-3 text-[15px] font-medium text-[var(--surface)] transition-opacity hover:opacity-80"

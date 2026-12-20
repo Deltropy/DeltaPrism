@@ -5,10 +5,19 @@ import type { CollectionConfig } from 'payload'
 
 export const Announcements: CollectionConfig = {
   slug: 'announcements',
+  labels: {
+    singular: { zh: '通知', en: 'Announcement' },
+    plural: { zh: '通知', en: 'Announcements' },
+  },
   admin: {
+    group: { zh: '内容', en: 'Content' },
+    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'title',
     preview: () => '/',
-    description: '启用后在首页显示。发布日期留空立即展示，未来日期到期后展示；取消启用即可下线。通知首次对访客可见时会触发已订阅的 Webhook。',
+    description: {
+      zh: '启用后显示在首页顶部。留空发布日期立即展示，填写未来日期则定时展示。',
+      en: 'Shown on the homepage when active. Leave the publish date blank to show immediately, or schedule a future time.',
+    },
     defaultColumns: ['title', 'active', 'publishedAt'],
   },
   access: {
@@ -26,17 +35,20 @@ export const Announcements: CollectionConfig = {
   fields: [
     {
       name: 'title',
+      label: { zh: '标题', en: 'Title' },
       type: 'text',
       required: true,
       localized: true,
     },
     {
       name: 'href',
+      label: { zh: '跳转链接', en: 'Link' },
       type: 'text',
       validate: (value: string | null | undefined) => !value || !!announcementHref(value) || '请输入站内路径或 HTTP/HTTPS 链接',
     },
     {
       name: 'active',
+      label: { zh: '启用', en: 'Active' },
       type: 'checkbox',
       defaultValue: true,
       admin: {
@@ -45,6 +57,7 @@ export const Announcements: CollectionConfig = {
     },
     {
       name: 'publishedAt',
+      label: { zh: '展示时间', en: 'Publish At' },
       type: 'date',
       admin: {
         position: 'sidebar',
@@ -52,11 +65,15 @@ export const Announcements: CollectionConfig = {
     },
     {
       name: 'notifiedAt',
+      label: { zh: 'Webhook 推送时间', en: 'Webhook Sent At' },
       type: 'date',
       admin: {
         readOnly: true,
         position: 'sidebar',
-        description: '首次对访客可见并完成 Webhook 通知的时间。',
+        description: {
+          zh: '首次对外展示并触发 Webhook 的时间。',
+          en: 'Recorded when the webhook notification was sent.',
+        },
       },
       access: { update: () => false },
     },

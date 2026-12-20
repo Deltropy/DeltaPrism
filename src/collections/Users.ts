@@ -9,11 +9,20 @@ const createUser: Access = async ({ req }) => {
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: {
+    singular: { zh: '账号', en: 'User' },
+    plural: { zh: '账号', en: 'Users' },
+  },
   auth: { useAPIKey: true },
   admin: {
+    group: { zh: '组织', en: 'Organization' },
+    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role', 'approvalStatus'],
-    description: '开启“管理员审批注册请求”后，新注册成员会以“待审批”状态出现；将审批状态改为“已通过”即可允许登录。需要连接 MCP 服务时，在管理员账号的编辑页生成 API Key（仅管理员角色的 Key 可通过 MCP 鉴权）。',
+    description: {
+      zh: '管理角色、成员注册审批与管理员 MCP API Key。',
+      en: 'Manage user roles, registration approvals, and admin API keys for MCP.',
+    },
   },
   access: {
     admin: ({ req }) => isStaffUser(req.user),
@@ -35,7 +44,6 @@ export const Users: CollectionConfig = {
     beforeChange: [async ({ data, req, operation }) => {
       if (operation !== 'create' || isAdminUser(req.user)) return data
       const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true })
-      // A fresh installation can start at a sequence value other than 1.
       if (totalDocs === 0 && data.role !== 'member') return { ...data, role: 'admin' }
       return { ...data, role: 'member' }
     }],
@@ -69,33 +77,38 @@ export const Users: CollectionConfig = {
   fields: [
     {
       name: 'name',
+      label: { zh: '姓名', en: 'Name' },
       type: 'text',
     },
     {
       name: 'role',
+      label: { zh: '角色', en: 'Role' },
       type: 'select',
       defaultValue: 'editor',
       access: { update: ({ req }) => isAdminUser(req.user) },
       options: [
-        { label: 'Admin', value: 'admin' },
-        { label: 'Editor', value: 'editor' },
-        { label: 'Member', value: 'member' },
+        { label: { zh: '管理员', en: 'Admin' }, value: 'admin' },
+        { label: { zh: '编辑', en: 'Editor' }, value: 'editor' },
+        { label: { zh: '成员', en: 'Member' }, value: 'member' },
       ],
     },
     {
       name: 'approvalStatus',
       type: 'select',
-      label: '注册审批状态',
+      label: { zh: '审批状态', en: 'Approval Status' },
       defaultValue: 'approved',
       access: { update: ({ req }) => isAdminUser(req.user) },
       options: [
-        { label: '待审批', value: 'pending' },
-        { label: '已通过', value: 'approved' },
-        { label: '已拒绝', value: 'rejected' },
+        { label: { zh: '待审批', en: 'Pending' }, value: 'pending' },
+        { label: { zh: '已通过', en: 'Approved' }, value: 'approved' },
+        { label: { zh: '已拒绝', en: 'Rejected' }, value: 'rejected' },
       ],
       admin: {
         position: 'sidebar',
-        description: '仅“已通过”的账号可以登录；待审批账号不会生成公开成员资料。',
+        description: {
+          zh: '仅「已通过」账号可登录并生成公开成员资料。',
+          en: 'Only approved accounts can sign in and receive a public member profile.',
+        },
       },
     },
   ],

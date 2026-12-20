@@ -1,10 +1,22 @@
 import '@payloadcms/next/css'
+import './admin-theme.css'
+import type { Viewport } from 'next'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
 import config from '@payload-config'
 import { importMap } from './admin/importMap.js'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#141414' },
+  ],
+}
 
 type Args = {
   children: React.ReactNode

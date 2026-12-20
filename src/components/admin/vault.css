@@ -13,9 +13,9 @@
 .vault-body fieldset { margin:0; padding:0; min-width:0; border:0; }
 .vault-modal button { padding:8px 13px; border-radius:7px; background:var(--theme-elevation-50); }
 .vault-modal button:disabled { opacity:.58; cursor:default; }
-.vault-modal button:hover:enabled { background:var(--theme-elevation-150); }
+.vault-modal button:hover:enabled { background:var(--theme-elevation-150); color:var(--theme-text); }
 .vault-modal button[aria-pressed=true],.vault-modal .vault-bottom button,.vault-input button { background:var(--theme-text); color:var(--theme-bg); }
-.vault-modal button:hover:enabled { color:var(--theme-text); }
+.vault-modal button[aria-pressed=true]:hover:enabled,.vault-modal .vault-bottom button:hover:enabled,.vault-input button:hover:enabled { background:var(--theme-text); color:var(--theme-bg); opacity:.86; }
 .vault-input { margin:14px 0 7px; }
 .vault-input input:not([type=checkbox]) { min-width:0; max-width:100%; flex:1 1 150px; padding:10px; border-radius:7px; border:1px solid var(--theme-elevation-200); background:var(--theme-bg); color:inherit; }
 .vault-input input[type=url] { flex-grow:2; }
@@ -40,11 +40,12 @@
 .vault-asset { flex-wrap:nowrap; overflow-wrap:anywhere; padding:10px 0; border-bottom:1px solid var(--theme-elevation-100); }
 .vault-asset img { width:54px; height:40px; object-fit:cover; border-radius:4px; }
 @media(max-width:680px) {
-  .vault-top,.vault-bottom,.vault-body { padding:12px; font-size:13px; }
-  .vault-top h2 { font-size:17px; }
-  .vault-modal button { padding:6px; }
+  .vault-modal { width:calc(100vw - 16px); max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px); border-radius:12px; }
+  .vault-top,.vault-bottom,.vault-body { padding:12px 14px; font-size:13px; }
+  .vault-top h2 { font-size:16px; }
+  .vault-modal button { min-height:38px; padding:7px 11px; }
   .vault-columns { grid-template-columns:1fr; }
-  .vault-list { height:115px; border-bottom:1px solid var(--theme-elevation-150); }
+  .vault-list { height:130px; border-right:0; border-bottom:1px solid var(--theme-elevation-150); }
   .vault-note { padding:12px; }
 }
 .vault-asset button { margin-left:auto; flex:none; }

@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.1.6 — 2026-12-20
+
+### Added
+
+- **Frontend loading skeletons & instant navigation progress**: Added route-level `loading.tsx` skeletons across `(frontend)`, `/news`, `/news/[slug]`, `/experiments`, `/experiments/[slug]`, and `/p/[slug]`, a top navigation progress bar (`NavProgress`) triggered immediately on internal link clicks, and a skeleton fallback for the dynamically loaded Markdown article renderer.
+- **Redesigned `/admin` workspace & interactive MCP Center**: Added a custom admin theme (`admin-theme.css`), redesigned the dashboard with live collection metrics (published/draft posts, members, subscribers, pending user approvals with highlight, active webhooks), grouped navigation cards covering all collections and globals (including Members, Email/SMTP, Webhooks, and public feeds), and an interactive MCP Center modal & sidebar trigger with one-click endpoint copy, Claude/Cursor/SSE/cURL config snippets, live JSON-RPC connection test, and categorized tool browser.
+- **Admin UI i18n (Simplified Chinese & English)**: Configured `@payloadcms/translations` (`zh` and `en`, defaulting to `zh`) and localized all collections, globals, field labels, descriptions, login form, SMTP tools, media uploader, bulk actions bar, dashboard, and MCP Center.
+- **Full-collection bulk management (Admin UI + REST API + MCP)**: Added `POST /api/admin/bulk` and an inline `BulkActions` toolbar across Posts, Pages, Media, Announcements, Members, Subscribers, Users, and Webhooks. Supports batch updating post authors (replace/add/remove members or set fallback byline), category, tags, featured flag, publish/draft status, bulk approving/rejecting users, bulk toggling announcements/subscribers/webhooks/members, and protected bulk deletion (automatically skipping preset pages and preventing bulk user deletion).
+- **Expanded MCP server (9 → 34 tools)**: Added `site_stats`, `pages_*`, `announcements_*`, `members_list`/`members_update`, `users_list`/`users_approve`, `subscribers_list`/`subscribers_delete`, `media_list`/`media_delete`, `webhooks_*`, plus bulk tools `posts_bulk_update`, `posts_bulk_delete`, and `collection_bulk_action`.
+- **PWA & mobile optimization**: Added dynamic Web App Manifest (`/manifest.webmanifest`), offline-safe Service Worker (`/sw.js`) for public pages/assets (bypassing `/api/*` and `/admin*`), `viewportFit: 'cover'` + light/dark `themeColor` metadata, safe-area inset support, mobile-friendly touch targets, and responsive admin tables/modals.
+- **Halo-inspired reading & authoring polish**: Automatic CJK + Latin reading time estimation when saving posts without an explicit `readingMinutes`, and one-click copy buttons on Markdown fenced code blocks.
+- **Admin header user avatar**: Added `AdminUserAvatar` wired to Payload's `admin.avatar` to display the current user's linked `members.avatar` photo in the top-right corner of `/admin`, with a clean initial badge fallback.
+
+### Changed
+
+- Parallelized `/news/[slug]` server queries (`articleMeta`, `articles`, `articleBody`, and `vaultBody`) to cut article navigation latency.
+- Refined admin and Site Settings copy to be concise and user-oriented (including renaming「新闻独立为一级菜单」to「显示新闻」/ `Show News`).
+- Updated Deltropy preset data: removed paper-writing sections from preset experiment reports and studies, unified DeltaRAG Studio's hosted URL to `https://studio.deltropy.com` (with automatic migration of legacy `https://app.deltarag.org` values on read), and unified all project GitHub links under `https://github.com/Deltropy/*`.
+
+### Fixed
+
+- Fixed the media library batch drag-and-drop uploader overflowing/misaligning by moving it from `beforeList` (outside Payload's `<Gutter>`) to `beforeListTable` and fixing container sizing and responsive layout.
+- Fixed active/primary buttons in the Obsidian Vault modal becoming unreadable on hover due to a conflicting text color rule.
+- Removed the unreachable hidden `vault-jobs` card from the admin dashboard (Git sync remains managed inside the Obsidian Vault modal).
+
+### Deployment
+
+- No database schema migration is required when upgrading from `v0.1.5`. Rebuild/pull the `v0.1.6` image and restart the web container.
+
 ## v0.1.5 — 2026-12-20
 
 ### Added

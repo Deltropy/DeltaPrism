@@ -3,17 +3,29 @@ import { homeTitle, searchDescription, siteTitle } from '@/lib/site-metadata'
 import { PlainHeader } from '@/components/plain-site'
 import { settings } from '@/lib/public-content'
 import { PublicOptions } from '@/components/site-options'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { brand } from '@/config/brand'
 import { demo, siteUrl } from '@/lib/preset'
-import React from 'react'
+import React, { Suspense } from 'react'
 import { SiteProvider } from '@/components/theme-provider'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SmoothScroll } from '@/components/smooth-scroll'
+import { NavProgress } from '@/components/nav-progress'
+import { PwaRegister } from '@/components/pwa-register'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c0e13' },
+  ],
+}
 export async function generateMetadata(): Promise<Metadata> {
   const s = await settings()
   const lightIcon = s.icon || s.darkIcon || (demo ? brand.icon : undefined)
@@ -28,6 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     title,
     description,
+    manifest: '/manifest.webmanifest',
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: siteTitle(s, 'en', demo),
+    },
     openGraph: { title, description, url: base, siteName: siteTitle(s, 'en', demo), type: 'website' },
     twitter: { card: 'summary', title, description },
     icons: {
@@ -58,6 +76,8 @@ export default async function FrontendLayout({ children }: { children: React.Rea
             <SiteHead demo={demo} lightIcon={s.icon || s.darkIcon || (demo ? brand.icon : undefined)}
               darkIcon={s.darkIcon || s.icon || (demo ? brand.darkIcon : undefined)} />
             <SmoothScroll />
+            <PwaRegister />
+            <Suspense fallback={null}><NavProgress /></Suspense>
             {demo ? <SiteHeader /> : <PlainHeader/>}
             {children}
             {demo ? <SiteFooter /> : <footer className="mx-auto max-w-6xl px-6 py-10">{s.copyright || s.organization} {s.email && <a href={'mailto:'+s.email}>{s.email}</a>}</footer>}

@@ -89,14 +89,42 @@ export const articles = cache(async (): Promise<EditorialPost[]> => {
   })
 })
 
-export async function articleBody(slug: string) {
+export const articleMeta = cache(async (slug: string) => {
+  const client = await cms()
+  if (!client && !demo) return null
+  if (!client) {
+    const sample = getEditorialPost(slug) ?? reportIndex.find(p => p.slug === slug)
+    return sample ? { title: sample.title, excerpt: sample.excerpt } : null
+  }
+  const { docs: [doc] } = await client.find({
+    collection: 'posts', locale: 'all', depth: 0, limit: 1, draft: false,
+    select: { title: true, excerpt: true, slug: true },
+    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+  })
+  if (!doc) return null
+  const title = localized(doc.title)
+  const summary = localized(doc.excerpt)
+  const en = title.en || title['zh-CN'] || doc.slug
+  const excerpt = summary.en || summary['zh-CN'] || ''
+  return {
+    title: { en, zh: title['zh-CN'] || en },
+    excerpt: { en: excerpt, zh: summary['zh-CN'] || excerpt },
+  }
+})
+
+export async function articleBody(slug: string, preloadedPosts?: EditorialPost[]) {
   const client = await cms()
   if (!client && !demo) return {}
   if (!client) return { markdown: reports.find(p => p.slug === slug)?.markdown }
-  const { docs: [doc] } = await client.find({ collection: 'posts', locale: 'all', depth: 2, limit: 1,
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] } })
+  const [{ docs: [doc] }, vault] = await Promise.all([
+    client.find({
+      collection: 'posts', locale: 'all', depth: 2, limit: 1, draft: false,
+      where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    }),
+    (preloadedPosts ? Promise.resolve(preloadedPosts) : articles()).then(posts => vaultBody(client, slug, posts)),
+  ])
   const authors = doc?.authors?.flatMap(person => typeof person === 'object' && person ? [profile(person)] : [])
-  return { authors, body: localized<Post['body']>(doc?.body), ...await vaultBody(client, slug, await articles()) }
+  return { authors, body: localized<Post['body']>(doc?.body), ...vault }
 }
 
 export const announcements = cache(async (): Promise<PublicAnnouncement[]> => {

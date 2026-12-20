@@ -78,10 +78,10 @@ const PRESET_POSTS: EditorialPost[] = [
         },
         paragraphs: {
           en: [
-            'DeltaRAG Studio ships as a self-hosted Docker container (and hosted preview at app.deltarag.org), giving teams an immediate workspace to ingest revised PDFs, inspect page/region citations, and query historical snapshots.',
+            'DeltaRAG Studio ships as a self-hosted Docker container (and hosted preview at studio.deltropy.com), giving teams an immediate workspace to ingest revised PDFs, inspect page/region citations, and query historical snapshots.',
           ],
           zh: [
-            'DeltaRAG Studio 提供开箱即用的 Docker 自托管镜像与在线预览（app.deltarag.org），让团队直观完成多版本 PDF 入库、精确区域引文核对与历史日期回溯查询。',
+            'DeltaRAG Studio 提供开箱即用的 Docker 自托管镜像与在线预览（studio.deltropy.com），让团队直观完成多版本 PDF 入库、精确区域引文核对与历史日期回溯查询。',
           ],
         },
       },

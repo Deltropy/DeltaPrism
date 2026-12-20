@@ -2,6 +2,7 @@ import { announce } from '../lib/mailer'
 import { notifyWebhooks } from '../lib/webhooks'
 import { siteUrl } from '../lib/preset'
 import { isStaffUser, staff } from '../lib/access'
+import { estimateReadingMinutes } from '../lib/reading-time'
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
@@ -19,8 +20,22 @@ const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, co
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
-  hooks: { afterChange: [announce, notifyPost] },
+  labels: {
+    singular: { zh: '文章', en: 'Post' },
+    plural: { zh: '文章', en: 'Posts' },
+  },
+  hooks: {
+    beforeChange: [({ data }) => {
+      if (data && !data.readingMinutes && typeof data.markdown === 'string' && data.markdown.trim()) {
+        data.readingMinutes = estimateReadingMinutes(data.markdown)
+      }
+      return data
+    }],
+    afterChange: [announce, notifyPost],
+  },
   admin: {
+    group: { zh: '内容', en: 'Content' },
+    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'title',
     preview: doc => typeof doc.slug !== 'string' || doc._status !== 'published' ? null : '/news/' + encodeURIComponent(doc.slug),
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
@@ -37,59 +52,88 @@ export const Posts: CollectionConfig = {
   fields: [
     {
       name: 'title',
+      label: { zh: '标题', en: 'Title' },
       type: 'text',
       required: true,
       localized: true,
     },
     {
       name: 'slug',
+      label: { zh: '路径标识 (Slug)', en: 'Slug' },
       type: 'text',
       required: true,
       unique: true,
       index: true,
     },
-    { name: 'authors', type: 'relationship', relationTo: 'members', hasMany: true,
-      label: '作者（按署名顺序选择）', admin: { position: 'sidebar' } },
-    { name: 'author', label: '备用署名（未选择作者时使用）', type: 'text' },
-    { name: 'readingMinutes', label: '阅读时间（分钟）', type: 'number', min: 1 },
-    { name: 'tags', label: '标签', type: 'text', hasMany: true },
+    {
+      name: 'authors',
+      type: 'relationship',
+      relationTo: 'members',
+      hasMany: true,
+      label: { zh: '作者', en: 'Authors' },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'author',
+      label: { zh: '备用署名', en: 'Fallback Author' },
+      type: 'text',
+      admin: {
+        description: { zh: '未选择作者成员时显示。', en: 'Shown when no member authors are selected.' },
+      },
+    },
+    { name: 'readingMinutes', label: { zh: '阅读时长（分钟）', en: 'Reading Time (min)' }, type: 'number', min: 1 },
+    { name: 'tags', label: { zh: '标签', en: 'Tags' }, type: 'text', hasMany: true },
     {
       name: 'category',
+      label: { zh: '分类', en: 'Category' },
       type: 'select',
       defaultValue: 'product',
       options: [
-        { label: 'Product', value: 'product' },
-        { label: 'Organization', value: 'organization' },
-        { label: 'Science', value: 'science' },
-        { label: 'Research', value: 'research' },
-        { label: 'Publication', value: 'publication' },
+        { label: { zh: '产品', en: 'Product' }, value: 'product' },
+        { label: { zh: '组织', en: 'Organization' }, value: 'organization' },
+        { label: { zh: '科学', en: 'Science' }, value: 'science' },
+        { label: { zh: '研究', en: 'Research' }, value: 'research' },
+        { label: { zh: '出版', en: 'Publication' }, value: 'publication' },
       ],
     },
     {
       name: 'excerpt',
+      label: { zh: '摘要', en: 'Excerpt' },
       type: 'textarea',
       localized: true,
     },
     {
-      name: 'coverStyle', type: 'select', label: '自动封面风格',
-      admin: { description: '未上传自定义封面时，依文章主题与标识自动生成。' },
+      name: 'coverStyle',
+      type: 'select',
+      label: { zh: '自动封面风格', en: 'Generated Cover Style' },
+      admin: {
+        description: {
+          zh: '未上传封面图时自动生成。',
+          en: 'Used when no custom cover image is uploaded.',
+        },
+      },
       options: [
-        { label: '自动匹配', value: 'auto' }, { label: '柔雾', value: 'mist' },
-        { label: '晨光', value: 'sunrise' }, { label: '深海', value: 'ocean' },
-        { label: '暮色', value: 'dusk' },
+        { label: { zh: '自动', en: 'Auto' }, value: 'auto' },
+        { label: { zh: '柔雾', en: 'Mist' }, value: 'mist' },
+        { label: { zh: '晨光', en: 'Sunrise' }, value: 'sunrise' },
+        { label: { zh: '深海', en: 'Ocean' }, value: 'ocean' },
+        { label: { zh: '暮色', en: 'Dusk' }, value: 'dusk' },
       ],
     },
-    { name: 'vaultMeta', type: 'textarea', admin: { hidden: true }, access: { read: ({req}) => isStaffUser(req.user) } },
+    { name: 'vaultMeta', type: 'textarea', admin: { hidden: true }, access: { read: ({ req }) => isStaffUser(req.user) } },
     { name: 'vaultHash', type: 'text', admin: { hidden: true } },
-    { name: 'vaultPath', type: 'text', label: 'Vault 内笔记路径', index: true },
-    { name: 'aliases', type: 'text', hasMany: true, label: '笔记别名' },
+    { name: 'vaultPath', type: 'text', label: { zh: 'Vault 路径', en: 'Vault Path' }, index: true },
+    { name: 'aliases', type: 'text', hasMany: true, label: { zh: '别名', en: 'Aliases' } },
     {
-      name: 'cover', label: '自定义封面（优先）', filterOptions: { mimeType: { like: 'image/' } },
+      name: 'cover',
+      label: { zh: '自定义封面', en: 'Custom Cover' },
+      filterOptions: { mimeType: { like: 'image/' } },
       type: 'upload',
       relationTo: 'media',
     },
     {
       name: 'publishedAt',
+      label: { zh: '发布日期', en: 'Published Date' },
       type: 'date',
       admin: {
         position: 'sidebar',
@@ -97,6 +141,7 @@ export const Posts: CollectionConfig = {
     },
     {
       name: 'featured',
+      label: { zh: '置顶推荐', en: 'Featured' },
       type: 'checkbox',
       defaultValue: false,
       admin: {
@@ -104,11 +149,21 @@ export const Posts: CollectionConfig = {
       },
     },
     {
-      name: 'markdown', label: 'Markdown', type: 'textarea', localized: true,
-      admin: { rows: 18, description: '当前语言优先渲染 Markdown，留空使用下方富文本。支持 [[笔记#标题|别名]]、![[附件]]、表格、mermaid 代码块、$行内公式$ 和 $$块公式$$。' },
+      name: 'markdown',
+      label: { zh: 'Markdown 正文', en: 'Markdown' },
+      type: 'textarea',
+      localized: true,
+      admin: {
+        rows: 18,
+        description: {
+          zh: '优先渲染 Markdown，留空使用下方富文本。支持 [[双链]]、![[附件]]、表格、Mermaid 与 KaTeX 公式。',
+          en: 'Rendered first when present; falls back to rich text below. Supports [[wikilinks]], ![[embeds]], tables, Mermaid, and KaTeX.',
+        },
+      },
     },
     {
       name: 'body',
+      label: { zh: '富文本正文', en: 'Rich Text' },
       type: 'richText',
       localized: true,
     },

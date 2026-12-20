@@ -28,7 +28,7 @@ export function deltropySettings(current: Partial<SiteSetting>) {
     studioSummary: 'Compare editions, check which terms applied on a given date and open the cited passage on the original page.',
     studioSummaryZh: '对照不同版本，回到当时生效的条款，在原始页面上核对每一处引用。',
     studioIntro: MESSAGES.en.tag, studioIntroZh: MESSAGES['zh-CN'].tag,
-    studioAction: MESSAGES.en.try, studioActionZh: MESSAGES['zh-CN'].try, studioUrl: 'https://app.deltarag.org',
+    studioAction: MESSAGES.en.try, studioActionZh: MESSAGES['zh-CN'].try, studioUrl: 'https://studio.deltropy.com',
     cliCard: 'Sync, search and compare from the terminal', cliCardZh: '在终端同步、检索与对比文档',
     cliIntro: 'Bring a folder into your terminal workflow. Sync your files, search a passage and trace it back through its history.',
     cliIntroZh: '把文档目录接入终端。同步一次，搜索一句话，再沿着版本记录找到改动。',

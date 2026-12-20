@@ -14,8 +14,12 @@ import {
   type EditorialPost,
 } from '@/lib/content/posts'
 import { SubscribeBand } from '@/components/subscribe-band'
+import { ArticleBodySkeleton } from '@/components/pending'
 
-const MarkdownArticle = dynamic(() => import('./markdown').then(mod => mod.MarkdownArticle))
+const MarkdownArticle = dynamic(
+  () => import('./markdown').then(mod => mod.MarkdownArticle),
+  { loading: () => <ArticleBodySkeleton /> },
+)
 
 export function ArticleReader({
   post,

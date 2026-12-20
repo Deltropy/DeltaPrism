@@ -1,6 +1,6 @@
 {
   "name": "deltaprism",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,6 +25,7 @@
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/translations": "3.97.0",
     "@payloadcms/ui": "3.97.0",
     "@types/mdast": "^4.0.4",
     "@types/nodemailer": "^8.0.2",

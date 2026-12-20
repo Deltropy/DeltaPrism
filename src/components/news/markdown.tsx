@@ -9,6 +9,7 @@ import gfm from 'remark-gfm'
 import math from 'remark-math'
 import katex from 'rehype-katex'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Check, Copy } from 'lucide-react'
 import { useSite } from '../theme-provider'
 import 'katex/dist/katex.min.css'
 import './markdown.css'
@@ -50,6 +51,40 @@ function Diagram({ source }: { source: string }) {
     <code>{source}</code></>
 }
 
+function CodePre({ children }: { children?: ReactNode }) {
+  const { locale } = useSite()
+  const zh = locale.startsWith('zh')
+  const [copied, setCopied] = useState(false)
+  const raw = textOf(children).replace(/\n$/, '')
+  const isMermaid =
+    children &&
+    typeof children === 'object' &&
+    'props' in children &&
+    (children as { props?: { className?: string } }).props?.className === 'language-mermaid'
+
+  if (isMermaid) return <pre>{children}</pre>
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(raw)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // Clipboard API may be unavailable
+    }
+  }
+
+  return (
+    <div className="dp-code-block">
+      <button type="button" className="dp-code-copy" onClick={copy} aria-label={zh ? '复制代码' : 'Copy code'}>
+        {copied ? <Check size={13} /> : <Copy size={13} />}
+        <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
+      </button>
+      <pre>{children}</pre>
+    </div>
+  )
+}
+
 export function MarkdownArticle({ source, embeds }: { source: string; embeds?:EditorialPost['embeds'] }) {
   useEffect(()=>{
     if (!location.hash.startsWith('#note-')) return
@@ -70,6 +105,7 @@ export function MarkdownArticle({ source, embeds }: { source: string; embeds?:Ed
           }
           return <a href={href} {...props}>{children}</a>
         },
+        pre({ children }) { return <CodePre>{children}</CodePre> },
         code({ className, children }) {
           return className === 'language-mermaid'
             ? <Diagram source={String(children).trim()} />

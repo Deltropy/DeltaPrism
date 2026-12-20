@@ -143,7 +143,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * 开启“管理员审批注册请求”后，新注册成员会以“待审批”状态出现；将审批状态改为“已通过”即可允许登录。需要连接 MCP 服务时，在管理员账号的编辑页生成 API Key（仅管理员角色的 Key 可通过 MCP 鉴权）。
+ * Manage user roles, registration approvals, and admin API keys for MCP.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -153,7 +153,7 @@ export interface User {
   name?: string | null;
   role?: ('admin' | 'editor' | 'member') | null;
   /**
-   * 仅“已通过”的账号可以登录；待审批账号不会生成公开成员资料。
+   * Only approved accounts can sign in and receive a public member profile.
    */
   approvalStatus?: ('pending' | 'approved' | 'rejected') | null;
   updatedAt: string;
@@ -181,7 +181,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * 每位成员都必须绑定一个后台账号，一个账号只能对应一位成员。
+ * Each member profile links 1:1 to a user account.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "members".
@@ -189,7 +189,7 @@ export interface User {
 export interface Member {
   id: number;
   /**
-   * 选择后台已有账号；一个账号只能绑定一位成员。
+   * One account can link to only one member profile.
    */
   account: number | User;
   name: string;
@@ -198,7 +198,7 @@ export interface Member {
   bio?: string | null;
   website?: string | null;
   /**
-   * 所有资料均为公开信息。取消展示后仍可作为文章作者署名。
+   * Hidden from the directory when unchecked, while still selectable as a post author.
    */
   listed?: boolean | null;
   priority?: number | null;
@@ -206,7 +206,7 @@ export interface Member {
   createdAt: string;
 }
 /**
- * 支持上传图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件；可执行文件、网页脚本等危险类型会被拒绝。
+ * Supports images, audio, video, PDFs, documents, and archives. Executables and scripts are blocked.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -216,7 +216,7 @@ export interface Media {
   vaultHash?: string | null;
   vaultPath?: string | null;
   /**
-   * 留空自动使用文件名，建议为图片填写具体描述。
+   * Defaults to the filename if left blank.
    */
   alt: string;
   updatedAt: string;
@@ -260,13 +260,16 @@ export interface Post {
   title: string;
   slug: string;
   authors?: (number | Member)[] | null;
+  /**
+   * Shown when no member authors are selected.
+   */
   author?: string | null;
   readingMinutes?: number | null;
   tags?: string[] | null;
   category?: ('product' | 'organization' | 'science' | 'research' | 'publication') | null;
   excerpt?: string | null;
   /**
-   * 未上传自定义封面时，依文章主题与标识自动生成。
+   * Used when no custom cover image is uploaded.
    */
   coverStyle?: ('auto' | 'mist' | 'sunrise' | 'ocean' | 'dusk') | null;
   vaultMeta?: string | null;
@@ -277,7 +280,7 @@ export interface Post {
   publishedAt?: string | null;
   featured?: boolean | null;
   /**
-   * 当前语言优先渲染 Markdown，留空使用下方富文本。支持 [[笔记#标题|别名]]、![[附件]]、表格、mermaid 代码块、$行内公式$ 和 $$块公式$$。
+   * Rendered first when present; falls back to rich text below. Supports [[wikilinks]], ![[embeds]], tables, Mermaid, and KaTeX.
    */
   markdown?: string | null;
   body?: {
@@ -300,7 +303,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * 普通页面地址为 /p/slug。Deltropy 预设页面使用原有网址，预设页需下线时请取消发布，在富文本区块中编辑各语言内容，发布后生效。
+ * Custom pages live at /p/slug. Preset pages keep their original URLs; unpublish to hide.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -360,7 +363,7 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * 启用后在首页显示。发布日期留空立即展示，未来日期到期后展示；取消启用即可下线。通知首次对访客可见时会触发已订阅的 Webhook。
+ * Shown on the homepage when active. Leave the publish date blank to show immediately, or schedule a future time.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcements".
@@ -372,14 +375,14 @@ export interface Announcement {
   active?: boolean | null;
   publishedAt?: string | null;
   /**
-   * 首次对访客可见并完成 Webhook 通知的时间。
+   * Recorded when the webhook notification was sent.
    */
   notifiedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * 所有通过网站提交的订阅邮箱。已订阅的邮箱重复提交不会再次发送邮件。
+ * Email subscribers from the site form. Duplicate sign-ups do not resend emails.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
@@ -395,6 +398,8 @@ export interface Subscriber {
   createdAt: string;
 }
 /**
+ * Send notifications to external channels when posts or announcements are published.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "webhooks".
  */
@@ -748,7 +753,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * 保存后刷新网站查看。可选文案留空沿用内置内容。请勿填写密钥。
+ * Refresh the site after saving. Blank fields fall back to defaults. Never store secrets here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -757,7 +762,7 @@ export interface SiteSetting {
   id: number;
   organization?: string | null;
   /**
-   * 例如 https://example.com。用于邮件确认、退订链接及 RSS、Atom、JSON Feed。留空时使用部署环境的 SITE_URL / NEXT_PUBLIC_SERVER_URL。
+   * e.g. https://example.com. Used in emails and RSS / Atom / JSON feeds. Leave blank to use env defaults.
    */
   publicUrl?: string | null;
   title?: string | null;
@@ -793,7 +798,7 @@ export interface SiteSetting {
   showResearch?: boolean | null;
   showSubscribe?: boolean | null;
   /**
-   * 开启后隐藏公开页面的后台入口，仍可直接访问 /admin 登录。
+   * Hides admin shortcuts on public pages. /admin remains directly accessible.
    */
   hideAdminEntry?: boolean | null;
   nav_research?: boolean | null;
@@ -802,7 +807,7 @@ export interface SiteSetting {
   nav_organization?: boolean | null;
   newsroom?: boolean | null;
   /**
-   * 可拖动排序、修改或增删。清空列表恢复默认。
+   * Drag to reorder, edit, or remove items. Clear the list to restore defaults.
    */
   links?:
     | {
@@ -858,7 +863,7 @@ export interface SiteSetting {
   subscribeActionZh?: string | null;
   showPrinciples?: boolean | null;
   /**
-   * 按页面添加，拖动调整顺序。显示在产品介绍下方或指南末尾。
+   * Appended to the bottom of the selected product or guide page. Drag to reorder.
    */
   sections?:
     | {
@@ -884,19 +889,19 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * 开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。
+   * Shows a sign-up form on the members page and creates a profile automatically. When off, only admins can add members.
    */
   allowMemberRegistration?: boolean | null;
   /**
-   * 开启后，注册成员时必须填写正确的邀请码。
+   * Applicants must enter a valid invite code listed below.
    */
   requireRegistrationInvite?: boolean | null;
   /**
-   * 开启“注册需要邀请码”后生效。可填写一个或多个邀请码，用逗号或换行分隔；留空时无法完成注册。
+   * Separate multiple codes with commas or new lines. Leave blank to block sign-ups when required.
    */
   registrationInviteCode?: string | null;
   /**
-   * 开启后，新注册账号进入待审批状态；管理员在“后台账号”中将审批状态改为“已通过”后才能登录。
+   * New accounts start as Pending until an admin changes their status to Approved under Users.
    */
   requireRegistrationApproval?: boolean | null;
   email?: string | null;
@@ -910,7 +915,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * 保存并启用后发送订阅成功通知与文章推送邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。
+ * Sends welcome and new-post emails once enabled. Set Public Site URL in Site Settings first.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mail-settings".
@@ -926,7 +931,7 @@ export interface MailSetting {
   credential?: string | null;
   sender?: string | null;
   /**
-   * 可选。显示在收件人邮箱中的发件人名称，留空时仅显示发件地址。
+   * Optional display name shown to recipients.
    */
   senderName?: string | null;
   notify?: boolean | null;

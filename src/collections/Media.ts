@@ -5,10 +5,23 @@ import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: {
+    singular: { zh: '媒体', en: 'Media' },
+    plural: { zh: '媒体库', en: 'Media' },
+  },
   admin: {
-    components: { beforeList: ['/components/admin/media-upload#MediaUpload'] },
+    group: { zh: '内容', en: 'Content' },
+    components: {
+      beforeListTable: [
+        '/components/admin/media-upload#MediaUpload',
+        '/components/admin/bulk-actions#BulkActions',
+      ],
+    },
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'createdAt'],
-    description: '支持上传图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件；可执行文件、网页脚本等危险类型会被拒绝。',
+    description: {
+      zh: '支持图片、音视频、PDF、文档与压缩包；可执行文件与脚本会被拒绝。',
+      en: 'Supports images, audio, video, PDFs, documents, and archives. Executables and scripts are blocked.',
+    },
   },
   hooks: {
     beforeValidate: [({ data, req, originalDoc }) => {
@@ -25,22 +38,23 @@ export const Media: CollectionConfig = {
     delete: staff,
   },
   upload: {
-    // No mimeTypes allow-list: Payload's default restrictions still reject
-    // executables, HTML and script files and sanitize SVG uploads.
     staticDir: mediaDirectory,
     bulkUpload: false,
   },
   fields: [
     { name: 'vaultHash', type: 'text', admin: { hidden: true } },
-    { name: 'vaultPath', type: 'text', label: 'Vault 内附件路径', index: true },
+    { name: 'vaultPath', type: 'text', label: { zh: 'Vault 路径', en: 'Vault Path' }, index: true },
     {
       name: 'alt',
       type: 'text',
       localized: true,
       required: true,
-      label: '替代文本',
+      label: { zh: '替代文本', en: 'Alt Text' },
       admin: {
-        description: '留空自动使用文件名，建议为图片填写具体描述。',
+        description: {
+          zh: '留空自动使用文件名。',
+          en: 'Defaults to the filename if left blank.',
+        },
         components: { Field: '/components/admin/media-upload#MediaAlt' },
       },
     },

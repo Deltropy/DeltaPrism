@@ -236,7 +236,7 @@ export function StudyViewer({ study }: { study: StudyData }) {
             </a>
           )}
           <a
-            href="https://app.deltarag.org"
+            href="https://studio.deltropy.com"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm hover:underline"

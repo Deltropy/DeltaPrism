@@ -5,103 +5,272 @@ import { isStaffUser, staff } from '../lib/access'
 import type { Field, GlobalConfig } from 'payload'
 import { ENABLED_NAV_GROUPS, SITE_CONFIG } from '../config/site'
 
-const text = (name: string, label: string, defaultValue?: string): Field =>
+type Bi = { zh: string; en: string }
+const text = (name: string, label: Bi, defaultValue?: string): Field =>
   ({ name, label, type: 'text', defaultValue, maxLength: 300 })
-const pair = (name: string, label: string): Field => ({
-  type: 'row', fields: [text(name, label + ' · EN'), text(name + 'Zh', label + ' · 中文')],
+const pair = (name: string, label: Bi): Field => ({
+  type: 'row',
+  fields: [
+    text(name, { zh: `${label.zh}（EN）`, en: `${label.en} (EN)` }),
+    text(name + 'Zh', { zh: `${label.zh}（中文）`, en: `${label.en} (ZH)` }),
+  ],
 })
-const toggle = (name: string, label: string): Field => ({ name, label, type: 'checkbox', defaultValue: true })
-const link = (name: string, label: string, defaultValue?: string): Field => ({
+const toggle = (name: string, label: Bi): Field => ({ name, label, type: 'checkbox', defaultValue: true })
+const link = (name: string, label: Bi, defaultValue?: string): Field => ({
   name, label, type: 'text', defaultValue,
   validate: (value: string | null | undefined) => !value || (name === 'cliUrl' && /^#[\w-]+$/.test(value)) || /^(https:\/\/[^/]|\/(?!\/))[^\s\\]*$/.test(value) || '请输入站内路径或 HTTPS 地址',
 })
 const productFields = (name: string, label: string): Field => ({
   type: 'collapsible', label, admin: { initCollapsed: true }, fields: [
-    pair(name + 'Card', '首页卡片标题'), pair(name + 'Intro', '产品页简介'),
-    pair(name + 'Action', '主按钮文字'), link(name + 'Url', '主按钮地址'),
+    pair(name + 'Card', { zh: '首页卡片标题', en: 'Home Card Title' }),
+    pair(name + 'Intro', { zh: '产品简介', en: 'Summary' }),
+    pair(name + 'Action', { zh: '主按钮文字', en: 'Primary CTA' }),
+    link(name + 'Url', { zh: '主按钮链接', en: 'Primary URL' }),
   ],
 })
+
 export const SiteSettings: GlobalConfig = {
-  slug: 'site-settings', label: '站点设置 · Site settings',
-  admin: { group: '网站管理', description: '保存后刷新网站查看。可选文案留空沿用内置内容。请勿填写密钥。' },
+  slug: 'site-settings',
+  label: { zh: '站点设置', en: 'Site Settings' },
+  admin: {
+    group: { zh: '设置', en: 'Settings' },
+    description: {
+      zh: '保存后刷新前台生效。留空项沿用默认文案，请勿在此填写密钥。',
+      en: 'Refresh the site after saving. Blank fields fall back to defaults. Never store secrets here.',
+    },
+  },
   hooks: { afterRead: [({ doc, context }) => {
-    if (demo && !context.rawSettings) Object.assign(doc, missingSettings(doc))
-    for (const link of doc.links ?? []) {
-      if (link.href === '/experiments' && /^(实验|研究)中心\s*[（(]00[–—-]10[）)]$/.test(link.zh)) link.zh = '研究中心'
+    if (demo && !context.rawSettings) {
+      if (doc.studioUrl === 'https://app.deltarag.org') doc.studioUrl = 'https://studio.deltropy.com'
+      Object.assign(doc, missingSettings(doc))
+    }
+    for (const item of doc.links ?? []) {
+      if (item.href === '/experiments' && /^(实验|研究)中心\s*[（(]00[–—-]10[）)]$/.test(item.zh)) item.zh = '研究中心'
     }
     return doc
   }] },
   access: { read: () => true, update: staff },
   fields: [{ type: 'tabs', tabs: [
-    { label: '品牌与搜索', fields: [
-      text('organization', '组织名称', demo ? SITE_CONFIG.organization : 'My Site'),
-      { type: 'text', name: 'publicUrl', label: '站点公网 URL',
-        admin: { placeholder: siteUrl(), description: '例如 https://example.com。用于邮件确认、退订链接及 RSS、Atom、JSON Feed。留空时使用部署环境的 SITE_URL / NEXT_PUBLIC_SERVER_URL。' },
-        access: { update: ({req}) => req.user?.role === 'admin' || req.user?.id === 1 },
-        validate: (value: string | null | undefined) => !value?.trim() || validPublicUrl(value.trim()) || '请输入完整的 HTTP 或 HTTPS 站点根地址' },
-      text('title', '网站标题 · EN'), text('titleZh', '网站标题 · 简体中文'),
-      text('titleZhTw', '网站标题 · 繁體中文'), text('titleJa', '网站标题 · 日本語'),
-      text('titleDe', '网站标题 · Deutsch'), text('titleFr', '网站标题 · Français'),
-      text('titleEs', '网站标题 · Español'), text('description', 'SEO 搜索摘要', demo ? DELTROPY_SEARCH_DESCRIPTION : undefined),
-      link('logo', '浅色标志'), link('darkLogo', '深色标志'), link('icon', '亮色标签页图标'), link('darkIcon', '深色标签页图标'),
-      ...['light','dark'].map((mode): Field => ({
-        name: mode + 'Accent', label: mode === 'light' ? '浅色强调色' : '深色强调色', type: 'text',
-        validate: (v: string | null | undefined) => !v || /^#[0-9a-f]{6}$/i.test(v) || '使用 #RRGGBB 格式',
-      })),
-    ] },
-    { label: '首页', fields: [
-      pair('headline', '首屏标题'), pair('tagline', '副标题'), pair('mission', '品牌理念'),
-      link('heroImage', '背景图 · 可填写媒体库路径'), toggle('wildlife', '动态海洋生物'), toggle('lightEffects','水下光效'),
-      pair('briefing', '资讯标题'), pair('scrollLabel', '下滑按钮'),
-      { name: 'postCount', label: '首页文章数', type: 'number', min: 1, max: 12, defaultValue: 4 },
-      toggle('showNews','展示资讯'), toggle('showProducts','展示产品'),
-      toggle('showResearch','展示研究'), toggle('showSubscribe','展示订阅'),
-    ] },
-    { label: '导航', fields: [
-      { name: 'hideAdminEntry', type: 'checkbox', label: '隐藏内容管理后台入口', defaultValue: false,
-        admin: { description: '开启后隐藏公开页面的后台入口，仍可直接访问 /admin 登录。' } },
-      ...ENABLED_NAV_GROUPS.map(g => toggle('nav_' + g.id, '显示' + g.label['zh-CN'])),
-      { type: 'checkbox', name: 'newsroom', label: '新闻独立为一级菜单', defaultValue: true },
-      { type: 'array', name: 'links', label: '菜单条目', admin: { initCollapsed: true, description: '可拖动排序、修改或增删。清空列表恢复默认。' },
-        defaultValue: !demo ? [] : ENABLED_NAV_GROUPS.flatMap(g => g.items.map(i => ({ menu: g.id, en: i.label.en, zh: i.label.zh, href: i.href }))),
-        fields: [
-          { type: 'select', name: 'menu', label: '所属菜单', required: true,
-            options: ENABLED_NAV_GROUPS.map(g => ({ label: g.label['zh-CN'], value: g.id })) },
-          { type: 'text', name: 'en', required: true, label: '英文' }, text('zh', '中文'),
-          link('href','目标地址'), { type: 'checkbox', name: 'hidden', label: '隐藏' },
-        ] },
-    ] },
-    { label: '产品', admin: demo ? {} : { condition: () => false }, fields: [productFields('studio','DeltaRAG Studio'), productFields('cli','DeltaRAG-CLI'),
-      productFields('seed','DeltaSeed'), productFields('prism','DeltaPrism')] },
-    { label: '内容与订阅', fields: [
-      pair('newsTitle','资讯页标题'), pair('catalog','产品总览标题'), pair('catalogIntro','产品总览说明'),
-      pair('studioSummary','首页产品摘要'), pair('subscribeTitle','订阅标题'), pair('subscribeIntro','订阅说明'),
-      pair('subscribeAction','订阅按钮'), toggle('showPrinciples','展示组织理念解读'),
-      { type: 'array', name: 'sections', label: '自定义内容段落', admin: { description: '按页面添加，拖动调整顺序。显示在产品介绍下方或指南末尾。' },
-        fields: [
-          { type: 'select', name: 'target', label: '页面', required: true,
-            options: ['studio','cli','seed','prism','organization','developers/studio','developers/cli','developers/seed','developers/prism','developers/feeds'] },
-          pair('heading','标题'),
-          { type: 'textarea', name: 'body', label: '正文 · EN' },
-          { type: 'textarea', name: 'bodyZh', label: '正文 · 中文' },
-          link('href','链接'), pair('action','链接文字'),
-        ] },
-    ] },
-    { label: '成员', fields: [
-      { name: 'allowMemberRegistration', type: 'checkbox', label: '允许新成员注册', defaultValue: false,
-        admin: { description: '开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。' } },
-      { name: 'requireRegistrationInvite', type: 'checkbox', label: '注册需要邀请码', defaultValue: false,
-        admin: { description: '开启后，注册成员时必须填写正确的邀请码。' } },
-      { name: 'registrationInviteCode', type: 'textarea', label: '注册邀请码', maxLength: 500,
-        access: { read: ({ req }) => isStaffUser(req.user), update: ({ req }) => isStaffUser(req.user) },
-        admin: { description: '开启“注册需要邀请码”后生效。可填写一个或多个邀请码，用逗号或换行分隔；留空时无法完成注册。' } },
-      { name: 'requireRegistrationApproval', type: 'checkbox', label: '管理员审批注册请求', defaultValue: false,
-        admin: { description: '开启后，新注册账号进入待审批状态；管理员在“后台账号”中将审批状态改为“已通过”后才能登录。' } },
-    ] },
-    { label: '页脚与联系', fields: [
-      { type: 'email', name: 'email', label: '联系邮箱', defaultValue: demo ? SITE_CONFIG.email : undefined },
-      link('repository','组织 GitHub 主页', demo ? SITE_CONFIG.githubOrg : undefined), pair('footer','组织介绍'),
-      text('copyright','版权行'), text('powered','技术支持署名'), toggle('showFooterNav','显示页脚导航'),
-    ] },
+    {
+      label: { zh: '品牌与搜索', en: 'Brand & SEO' },
+      fields: [
+        text('organization', { zh: '组织名称', en: 'Organization Name' }, demo ? SITE_CONFIG.organization : 'My Site'),
+        {
+          type: 'text',
+          name: 'publicUrl',
+          label: { zh: '站点公网地址', en: 'Public Site URL' },
+          admin: {
+            placeholder: siteUrl(),
+            description: {
+              zh: '例如 https://example.com，用于邮件链接与 RSS / Atom / JSON Feed。留空使用环境变量。',
+              en: 'e.g. https://example.com. Used in emails and RSS / Atom / JSON feeds. Leave blank to use env defaults.',
+            },
+          },
+          access: { update: ({ req }) => req.user?.role === 'admin' || req.user?.id === 1 },
+          validate: (value: string | null | undefined) => !value?.trim() || validPublicUrl(value.trim()) || '请输入完整的 HTTP 或 HTTPS 站点根地址',
+        },
+        text('title', { zh: '站点标题（EN）', en: 'Site Title (EN)' }),
+        text('titleZh', { zh: '站点标题（简体中文）', en: 'Site Title (zh-CN)' }),
+        text('titleZhTw', { zh: '站点标题（繁體中文）', en: 'Site Title (zh-TW)' }),
+        text('titleJa', { zh: '站点标题（日本語）', en: 'Site Title (ja)' }),
+        text('titleDe', { zh: '站点标题（Deutsch）', en: 'Site Title (de)' }),
+        text('titleFr', { zh: '站点标题（Français）', en: 'Site Title (fr)' }),
+        text('titleEs', { zh: '站点标题（Español）', en: 'Site Title (es)' }),
+        text('description', { zh: '搜索摘要', en: 'Meta Description' }, demo ? DELTROPY_SEARCH_DESCRIPTION : undefined),
+        link('logo', { zh: '浅色 Logo', en: 'Light Logo' }),
+        link('darkLogo', { zh: '深色 Logo', en: 'Dark Logo' }),
+        link('icon', { zh: '浅色网站图标', en: 'Light Favicon' }),
+        link('darkIcon', { zh: '深色网站图标', en: 'Dark Favicon' }),
+        ...(['light', 'dark'] as const).map((mode): Field => ({
+          name: mode + 'Accent',
+          label: mode === 'light'
+            ? { zh: '浅色主题强调色', en: 'Light Accent Color' }
+            : { zh: '深色主题强调色', en: 'Dark Accent Color' },
+          type: 'text',
+          validate: (v: string | null | undefined) => !v || /^#[0-9a-f]{6}$/i.test(v) || '请使用 #RRGGBB 格式',
+        })),
+      ],
+    },
+    {
+      label: { zh: '首页', en: 'Home' },
+      fields: [
+        pair('headline', { zh: '主标题', en: 'Headline' }),
+        pair('tagline', { zh: '副标题', en: 'Tagline' }),
+        pair('mission', { zh: '一句话定位', en: 'Mission' }),
+        link('heroImage', { zh: '首屏背景图', en: 'Hero Background Image' }),
+        toggle('wildlife', { zh: '海洋生物动效', en: 'Marine Wildlife Animation' }),
+        toggle('lightEffects', { zh: '水下光效', en: 'Underwater Lighting' }),
+        pair('briefing', { zh: '资讯区标题', en: 'News Section Title' }),
+        pair('scrollLabel', { zh: '下滑提示', en: 'Scroll Prompt' }),
+        { name: 'postCount', label: { zh: '首页展示文章数', en: 'Homepage Post Count' }, type: 'number', min: 1, max: 12, defaultValue: 4 },
+        toggle('showNews', { zh: '显示资讯区', en: 'Show News Section' }),
+        toggle('showProducts', { zh: '显示产品区', en: 'Show Products Section' }),
+        toggle('showResearch', { zh: '显示研究区', en: 'Show Research Section' }),
+        toggle('showSubscribe', { zh: '显示订阅区', en: 'Show Subscribe Section' }),
+      ],
+    },
+    {
+      label: { zh: '导航', en: 'Navigation' },
+      fields: [
+        {
+          name: 'hideAdminEntry',
+          type: 'checkbox',
+          label: { zh: '隐藏前台后台入口', en: 'Hide Admin Link on Public Pages' },
+          defaultValue: false,
+          admin: {
+            description: {
+              zh: '开启后隐藏公开页上的后台按钮，仍可直接访问 /admin 登录。',
+              en: 'Hides admin shortcuts on public pages. /admin remains directly accessible.',
+            },
+          },
+        },
+        ...ENABLED_NAV_GROUPS.map(g => toggle('nav_' + g.id, { zh: '显示' + g.label['zh-CN'], en: 'Show ' + g.label.en })),
+        {
+          type: 'checkbox',
+          name: 'newsroom',
+          label: { zh: '显示新闻', en: 'Show News' },
+          defaultValue: true,
+        },
+        {
+          type: 'array',
+          name: 'links',
+          label: { zh: '导航菜单项', en: 'Menu Items' },
+          admin: {
+            initCollapsed: true,
+            description: {
+              zh: '支持拖拽排序或增删；清空后恢复默认菜单。',
+              en: 'Drag to reorder, edit, or remove items. Clear the list to restore defaults.',
+            },
+          },
+          defaultValue: !demo ? [] : ENABLED_NAV_GROUPS.flatMap(g => g.items.map(i => ({ menu: g.id, en: i.label.en, zh: i.label.zh, href: i.href }))),
+          fields: [
+            {
+              type: 'select',
+              name: 'menu',
+              label: { zh: '所属分组', en: 'Menu Group' },
+              required: true,
+              options: ENABLED_NAV_GROUPS.map(g => ({ label: { zh: g.label['zh-CN'], en: g.label.en }, value: g.id })),
+            },
+            { type: 'text', name: 'en', required: true, label: { zh: '英文名称', en: 'English Label' } },
+            text('zh', { zh: '中文名称', en: 'Chinese Label' }),
+            link('href', { zh: '链接地址', en: 'URL' }),
+            { type: 'checkbox', name: 'hidden', label: { zh: '隐藏', en: 'Hidden' } },
+          ],
+        },
+      ],
+    },
+    {
+      label: { zh: '产品', en: 'Products' },
+      admin: demo ? {} : { condition: () => false },
+      fields: [
+        productFields('studio', 'DeltaRAG Studio'),
+        productFields('cli', 'DeltaRAG-CLI'),
+        productFields('seed', 'DeltaSeed'),
+        productFields('prism', 'DeltaPrism'),
+      ],
+    },
+    {
+      label: { zh: '页面文案与订阅', en: 'Copy & Subscribe' },
+      fields: [
+        pair('newsTitle', { zh: '新闻页标题', en: 'News Page Title' }),
+        pair('catalog', { zh: '产品总览标题', en: 'Products Title' }),
+        pair('catalogIntro', { zh: '产品总览副标题', en: 'Products Intro' }),
+        pair('studioSummary', { zh: '首页产品摘要', en: 'Home Product Summary' }),
+        pair('subscribeTitle', { zh: '订阅标题', en: 'Subscribe Title' }),
+        pair('subscribeIntro', { zh: '订阅说明', en: 'Subscribe Copy' }),
+        pair('subscribeAction', { zh: '订阅按钮文字', en: 'Subscribe Button' }),
+        toggle('showPrinciples', { zh: '显示组织原则', en: 'Show Organization Principles' }),
+        {
+          type: 'array',
+          name: 'sections',
+          label: { zh: '自定义区块', en: 'Custom Sections' },
+          admin: {
+            description: {
+              zh: '附加在指定产品页或指南页底部，可拖拽排序。',
+              en: 'Appended to the bottom of the selected product or guide page. Drag to reorder.',
+            },
+          },
+          fields: [
+            {
+              type: 'select',
+              name: 'target',
+              label: { zh: '目标页面', en: 'Target Page' },
+              required: true,
+              options: ['studio', 'cli', 'seed', 'prism', 'organization', 'developers/studio', 'developers/cli', 'developers/seed', 'developers/prism', 'developers/feeds'],
+            },
+            pair('heading', { zh: '标题', en: 'Heading' }),
+            { type: 'textarea', name: 'body', label: { zh: '正文（EN）', en: 'Body (EN)' } },
+            { type: 'textarea', name: 'bodyZh', label: { zh: '正文（中文）', en: 'Body (ZH)' } },
+            link('href', { zh: '按钮链接', en: 'Link URL' }),
+            pair('action', { zh: '按钮文字', en: 'Link Label' }),
+          ],
+        },
+      ],
+    },
+    {
+      label: { zh: '成员注册', en: 'Registration' },
+      fields: [
+        {
+          name: 'allowMemberRegistration',
+          type: 'checkbox',
+          label: { zh: '开放成员自助注册', en: 'Allow Member Sign-up' },
+          defaultValue: false,
+          admin: {
+            description: {
+              zh: '开启后，成员页显示注册表单并自动生成成员资料；关闭时仅管理员可添加。',
+              en: 'Shows a sign-up form on the members page and creates a profile automatically. When off, only admins can add members.',
+            },
+          },
+        },
+        {
+          name: 'requireRegistrationInvite',
+          type: 'checkbox',
+          label: { zh: '注册需填写邀请码', en: 'Require Invite Code' },
+          defaultValue: false,
+          admin: {
+            description: {
+              zh: '开启后，提交注册时必须输入下方配置的邀请码。',
+              en: 'Applicants must enter a valid invite code listed below.',
+            },
+          },
+        },
+        {
+          name: 'registrationInviteCode',
+          type: 'textarea',
+          label: { zh: '邀请码', en: 'Invite Codes' },
+          maxLength: 500,
+          access: { read: ({ req }) => isStaffUser(req.user), update: ({ req }) => isStaffUser(req.user) },
+          admin: {
+            description: {
+              zh: '支持多个邀请码，用逗号或换行分隔；留空时无法注册。',
+              en: 'Separate multiple codes with commas or new lines. Leave blank to block sign-ups when required.',
+            },
+          },
+        },
+        {
+          name: 'requireRegistrationApproval',
+          type: 'checkbox',
+          label: { zh: '新注册需管理员审批', en: 'Require Admin Approval' },
+          defaultValue: false,
+          admin: {
+            description: {
+              zh: '开启后新账号默认「待审批」，在「账号」中改为「已通过」后才能登录。',
+              en: 'New accounts start as Pending until an admin changes their status to Approved under Users.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      label: { zh: '页脚与联系', en: 'Footer & Contact' },
+      fields: [
+        { type: 'email', name: 'email', label: { zh: '联系邮箱', en: 'Contact Email' }, defaultValue: demo ? SITE_CONFIG.email : undefined },
+        link('repository', { zh: 'GitHub 主页', en: 'GitHub URL' }, demo ? SITE_CONFIG.githubOrg : undefined),
+        pair('footer', { zh: '页脚简介', en: 'Footer Tagline' }),
+        text('copyright', { zh: '版权声明', en: 'Copyright' }),
+        text('powered', { zh: '底部署名', en: 'Powered By' }),
+        toggle('showFooterNav', { zh: '显示页脚导航', en: 'Show Footer Links' }),
+      ],
+    },
   ] }],
 }

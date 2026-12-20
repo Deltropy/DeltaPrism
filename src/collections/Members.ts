@@ -14,12 +14,19 @@ const accountIdOf = (value: unknown): number | null => {
 
 export const Members: CollectionConfig = {
   slug: 'members',
-  labels: { singular: '成员', plural: '成员' },
+  labels: {
+    singular: { zh: '成员', en: 'Member' },
+    plural: { zh: '成员', en: 'Members' },
+  },
   admin: {
-    group: '组织',
+    group: { zh: '组织', en: 'Organization' },
+    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'name',
     defaultColumns: ['name', 'position', 'account', 'listed', 'priority'],
-    description: '每位成员都必须绑定一个后台账号，一个账号只能对应一位成员。',
+    description: {
+      zh: '每位成员对应一个后台账号（1:1 绑定）。',
+      en: 'Each member profile links 1:1 to a user account.',
+    },
   },
   access: { read: listedOrStaff, create: admin, update: admin, delete: admin },
   hooks: {
@@ -36,7 +43,7 @@ export const Members: CollectionConfig = {
       }
       return data
     }],
-    beforeChange: [async ({ data, req, operation, originalDoc }) => {
+    beforeChange: [async ({ data, req, originalDoc }) => {
       if (!data?.account) return data
       const accountId = accountIdOf(data.account)
       if (!accountId) throw new APIError('请选择已存在的后台账号。', 400)
@@ -62,17 +69,44 @@ export const Members: CollectionConfig = {
     }],
   },
   fields: [
-    { name: 'account', type: 'relationship', relationTo: 'users', required: true, unique: true, index: true,
-      label: '关联账号', access: { read: ({ req }) => isStaffUser(req.user) },
-      admin: { description: '选择后台已有账号；一个账号只能绑定一位成员。' } },
-    { name: 'name', type: 'text', label: '姓名或署名', required: true },
-    { name: 'position', type: 'text', label: '职务或研究方向' },
-    { name: 'avatar', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { like: 'image/' } }, label: '头像' },
-    { name: 'bio', type: 'textarea', label: '个人简介' },
-    { name: 'website', type: 'text', label: '个人主页', validate: (value: string | null | undefined) =>
-      !value || /^https?:\/\/[^\s]+$/.test(value) || '请输入 HTTP 或 HTTPS 地址' },
-    { name: 'listed', type: 'checkbox', label: '在成员页展示', defaultValue: true,
-      admin: { description: '所有资料均为公开信息。取消展示后仍可作为文章作者署名。' } },
-    { name: 'priority', type: 'number', label: '排序（小数值在前）', defaultValue: 0 },
+    {
+      name: 'account',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      unique: true,
+      index: true,
+      label: { zh: '关联账号', en: 'Account' },
+      access: { read: ({ req }) => isStaffUser(req.user) },
+      admin: {
+        description: {
+          zh: '每个账号仅可绑定一位成员。',
+          en: 'One account can link to only one member profile.',
+        },
+      },
+    },
+    { name: 'name', type: 'text', label: { zh: '姓名', en: 'Name' }, required: true },
+    { name: 'position', type: 'text', label: { zh: '角色 / 方向', en: 'Role / Focus' } },
+    { name: 'avatar', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { like: 'image/' } }, label: { zh: '头像', en: 'Avatar' } },
+    { name: 'bio', type: 'textarea', label: { zh: '简介', en: 'Bio' } },
+    {
+      name: 'website',
+      type: 'text',
+      label: { zh: '个人主页', en: 'Website' },
+      validate: (value: string | null | undefined) => !value || /^https?:\/\/[^\s]+$/.test(value) || '请输入 HTTP 或 HTTPS 地址',
+    },
+    {
+      name: 'listed',
+      type: 'checkbox',
+      label: { zh: '公开展示', en: 'Show on Members Page' },
+      defaultValue: true,
+      admin: {
+        description: {
+          zh: '关闭后不在成员页列出，但仍可用于文章署名。',
+          en: 'Hidden from the directory when unchecked, while still selectable as a post author.',
+        },
+      },
+    },
+    { name: 'priority', type: 'number', label: { zh: '排序（越小越靠前）', en: 'Order (lowest first)' }, defaultValue: 0 },
   ],
 }

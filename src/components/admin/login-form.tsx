@@ -16,7 +16,8 @@ import { email as validateEmail, formatAdminURL } from 'payload/shared'
 
 export function AdminLoginForm({ redirect }: { redirect: string }) {
   const { config } = useConfig()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const zh = (i18n?.language || 'zh').startsWith('zh')
   const { setUser } = useAuth()
   const { admin: adminRoute } = config.routes
   const forgotRoute = config.admin.routes.forgot
@@ -57,9 +58,9 @@ export function AdminLoginForm({ redirect }: { redirect: string }) {
         field={{
           name: 'remember',
           type: 'checkbox',
-          label: '保持登录状态（30 天）',
+          label: zh ? '保持登录（30 天）' : 'Keep me signed in (30 days)',
           admin: {
-            description: '勾选后，此浏览器将保持登录状态 30 天。',
+            description: zh ? '勾选后，此浏览器将保持登录 30 天。' : 'Stay signed in on this browser for 30 days.',
           },
         }}
       />
