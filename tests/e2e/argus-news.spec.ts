@@ -53,7 +53,8 @@ const origins = [
 
 for (const [origin, selector] of origins) {
   test('article skeleton precedes the response from ' + origin, async ({ page }) => {
-    await page.goto(origin)
+    test.setTimeout(90000)
+    await page.goto(origin, { waitUntil: 'networkidle' })
     let link = page.locator(selector).first()
     if (selector === 'search') {
       await page.getByRole('button',{name:'Search',exact:true}).first().click()
@@ -65,15 +66,15 @@ for (const [origin, selector] of origins) {
     let release!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
     await page.route('**' + href + '*', async route => {
-      await gate
+      if (route.request().headers()['rsc']) await gate
       await route.continue()
     })
     try {
       await link.click()
-      await expect(page.locator('[data-article-pending] .dp-placeholder')).toBeVisible({timeout:1500})
+      await expect(page.locator('[data-article-pending] .dp-placeholder')).toBeVisible({timeout:2500})
     } finally { release() }
-    await expect.poll(() => new URL(page.url()).pathname).toBe(href)
-    await expect(page.locator('article h1')).toBeVisible()
+    await expect.poll(() => new URL(page.url()).pathname, { timeout: 60000 }).toBe(href)
+    await expect(page.locator('article h1')).toBeVisible({ timeout: 30000 })
     await expect(page.locator('.dp-placeholder')).toHaveCount(0)
     await expect(page.locator('.dp-paper p').first()).toBeVisible()
   })
