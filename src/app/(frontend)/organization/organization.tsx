@@ -6,6 +6,7 @@ import { heroText } from '@/config/hero'
 import { CustomSections } from '@/components/custom-sections'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { productPath } from '@/lib/products'
 import { useOptions } from '@/components/site-options'
 import { useSite } from '@/components/theme-provider'
 import { SITE_CONFIG } from '@/config/site'
@@ -15,6 +16,7 @@ import './organization.css'
 const projects = [
   ['DeltaRAG Studio', '/product/deltarag', '并排阅读不同版本的文档，追踪引文，核对当时生效的原文。', 'Compare editions side by side and trace a citation to the text in effect at the time.'],
   ['DeltaRAG-CLI', '/products/cli', '在终端同步文档、检索历史版本，把重复操作写进脚本。', 'Sync documents and search past revisions from a terminal or a script.'],
+  ['Argus', '/product/argus', '把调研问题拆成多条路径，持续跟踪不同来源，保留可核验的原文。', 'Break a question into research paths, monitor sources and trace each observation to its original passage.'],
   ['DeltaPrism', '/product/deltaprism', '把笔记、研究报告和产品动态发布到同一个多语言站点。', 'Publish notes, research and product news on one multilingual site.'],
   ['DeltaSeed', '/product/deltaseed', '从已有的账号、工作空间和计费模块开始搭建 SaaS 应用。', 'Build a SaaS application with accounts, workspaces and billing in place.'],
 ]
@@ -37,7 +39,7 @@ function Contours() {
 
 export function OrganizationPage({ page }: { page: Translations }) {
   const { locale } = useSite()
-  const { s, copy } = useOptions()
+  const { s, copy, products } = useOptions()
   const zh = locale.startsWith('zh')
   const name = s.organization || SITE_CONFIG.organization
   const content = page[locale] || (zh && page['zh-CN']) || page.en
@@ -61,9 +63,12 @@ export function OrganizationPage({ page }: { page: Translations }) {
     <CustomSections target="organization" />
     <section className="org-wrap">
       <h2>{zh ? '我们的产品' : 'Our products'}</h2>
-      {projects.map(([title,url,body,en]) => <Link className="org-project" key={url} href={url}>
-        <h3>{title}</h3><p>{zh ? body : en}</p><ArrowUpRight aria-hidden="true"/>
-      </Link>)}
+      {products.map(product=>{
+        const url = productPath(product.slug)
+        const fallback = projects.find(row=>row[1]===url)
+        return <Link className="org-project" key={url} href={url}>
+        <h3>{product.name}</h3><p>{(zh && product.summaryZh) || product.summary || fallback?.[zh?2:3]}</p><ArrowUpRight aria-hidden="true"/>
+      </Link>})}
     </section>
     <section className="org-wrap org-contact">
       <h2>{zh ? '与我们交流' : 'Get in touch'}</h2>

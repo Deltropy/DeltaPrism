@@ -1,10 +1,10 @@
 'use client'
 import { ArticleSidebar } from './article-sidebar'
 import { PostCover } from './post-cover'
-import { RichText } from '@payloadcms/richtext-lexical/react'
 import dynamic from 'next/dynamic'
 import React from 'react'
 import Link from 'next/link'
+import { ArticleLink } from './article-link'
 import { ArrowLeft, ArrowUpRight, Clock } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import { useSite } from '@/components/theme-provider'
@@ -17,6 +17,11 @@ import { SubscribeBand } from '@/components/subscribe-band'
 import { NewsSkeleton } from '@/components/pending'
 import { ArticleComments } from './comments'
 import { ViewCounter } from '@/components/view-counter'
+
+const RichText = dynamic(
+  () => import('@payloadcms/richtext-lexical/react').then(mod => mod.RichText),
+  { loading: () => <NewsSkeleton article /> },
+)
 
 const MarkdownArticle = dynamic(
   () => import('./markdown').then(mod => mod.MarkdownArticle),
@@ -122,13 +127,13 @@ export function ArticleReader({
           <h2 className="text-xl font-medium">{lang === 'zh' ? '本文引用' : 'Links in this article'}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {post.links.map(link => (
-              <Link
+              <ArticleLink
                 key={link.slug}
                 href={'/news/' + encodeURIComponent(link.slug)}
                 className="group rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--accent)]"
               >
                 <span className="font-medium text-[var(--accent)] group-hover:underline">{link.title[lang]}</span>
-              </Link>
+              </ArticleLink>
             ))}
           </div>
         </section>
@@ -144,14 +149,14 @@ export function ArticleReader({
             {post.backlinks.map(link => {
               const snippet = link.excerpt?.[lang] || link.excerpt?.[lang === 'zh' ? 'en' : 'zh']
               return (
-                <Link
+                <ArticleLink
                   key={link.slug}
                   href={'/news/' + encodeURIComponent(link.slug)}
                   className="group block rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--accent)]"
                 >
                   <span className="font-medium text-[var(--accent)] group-hover:underline">{link.title[lang]}</span>
                   {!!snippet && <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{snippet}</p>}
-                </Link>
+                </ArticleLink>
               )
             })}
           </div>
@@ -165,7 +170,7 @@ export function ArticleReader({
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {related.map((item) => (
-              <Link
+              <ArticleLink
                 key={item.slug}
                 href={`/news/${item.slug}`}
                 className="group rounded-2xl border border-[var(--line)] p-5 transition-colors hover:border-[var(--accent)]"
@@ -176,7 +181,7 @@ export function ArticleReader({
                 <h3 className="mt-2 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
                   {item.title[lang]}
                 </h3>
-              </Link>
+              </ArticleLink>
             ))}
           </div>
         </div>

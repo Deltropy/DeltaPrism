@@ -16,6 +16,9 @@ describe('createMcpServer', () => {
         'posts_create',
         'posts_update',
         'posts_delete',
+        'products_get',
+        'products_apply',
+        'landing_versions','landing_upload','landing_preview','landing_release',
         'site_settings_get',
         'site_settings_update',
         'mail_settings_get',
@@ -58,6 +61,6 @@ describe('createMcpServer', () => {
         'links_delete',
       ]),
     )
-    expect(tools.length).toBe(45)
+    expect(tools.length).toBe(51)
   })
 })

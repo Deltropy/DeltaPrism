@@ -1,6 +1,6 @@
 'use client'
 import { isAdminLink } from '@/lib/admin-links'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import { useOptions } from './site-options'
 import { useSite } from './theme-provider'
 

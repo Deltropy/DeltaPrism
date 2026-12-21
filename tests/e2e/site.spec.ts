@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
     await expect(mark).toHaveAttribute('src', brand.darkLogo)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.getByRole('combobox',{name:'Language'}).click()
-    await page.getByRole('option',{name:'简体中文'}).click()
+    await page.getByRole('listbox',{name:'Language'}).getByRole('option',{name:'简体中文'}).click()
     await expect(page.getByRole('heading', { name: '最新资讯' })).toBeVisible()
     await page.getByRole('link', { name: '向下浏览资讯' }).click()
     await expect(page.locator('#briefing h2')).toBeInViewport()

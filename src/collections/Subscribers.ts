@@ -1,3 +1,4 @@
+import { topics } from '../lib/subscription-preferences'
 import { staff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
 
@@ -9,7 +10,7 @@ export const Subscribers: CollectionConfig = {
   },
   admin: {
     group: { zh: '组织', en: 'Organization' },
-    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
+    components: { beforeListTable: ['/components/admin/manual-mail#ManualMail', '/components/admin/bulk-actions#BulkActions'] },
     useAsTitle: 'email',
     defaultColumns: ['email', 'locale', 'active', 'requested', 'createdAt'],
     description: {
@@ -47,6 +48,14 @@ export const Subscribers: CollectionConfig = {
       label: { zh: '语言', en: 'Locale' },
       type: 'text',
       defaultValue: 'en',
+    },
+    ...topics.map(({field, labels}) => ({
+      name: field, type: 'checkbox' as const, defaultValue: true,
+      label: { zh: '接收' + labels['zh-CN'] + '资讯', en: 'Receive ' + labels.en + ' updates' },
+    })),
+    {
+      name: 'featuredOnly', type: 'checkbox', defaultValue: false,
+      label: { zh: '仅接收置顶文章', en: 'Featured posts only' },
     },
     {
       name: 'active',

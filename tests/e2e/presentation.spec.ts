@@ -23,7 +23,7 @@ test('header links to the organization and product sources', async ({page}) => {
 test('localized ocean copy and navigation remain readable while opening', async ({page}) => {
   await page.goto('/')
   await page.getByRole('combobox',{name:'Language'}).click()
-  await page.getByRole('option',{name:'简体中文'}).click()
+  await page.getByRole('listbox',{name:'Language'}).getByRole('option',{name:'简体中文'}).click()
   await expect(page.locator('.ocean-hero p').first()).toHaveText('为不断演变的世界而构建。')
   await page.evaluate(()=>scrollTo({top:300,behavior:'instant'}))
   await expect.poll(()=>page.locator('.dp-header').evaluate(e=>getComputedStyle(e,'::before').opacity)).toBe('0')

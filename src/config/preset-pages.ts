@@ -44,6 +44,18 @@ for (const item of items.slice(0, 5)) console.log(item.id, item.title, item.url)
       [['Publish a first post','首次发布'],['Open http://localhost:3000/admin privately and register the first account. Save Site settings, then publish a post with a unique slug. Check /news and /feed.json.','先在受限环境打开 http://localhost:3000/admin 注册首个账号。保存站点设置，在 Posts 中填写唯一 slug 并发布，检查 /news 和 /feed.json。']],
     ]
   },
+  argus: {
+    title: ['Research with Argus', '用 Argus 开展调研'],
+    intro: ['Turn a question into a set of sources you can monitor.', '从一个问题开始，建立可持续跟踪的调研主题。'],
+    steps: [
+      [['Install Argus','安装 Argus'],['Use Python 3.12+ and uv. Set LLM_API_KEY in .env before planning.','准备 Python 3.12+ 和 uv。规划前在 .env 中配置 LLM_API_KEY。'],
+        'git clone https://github.com/Deltropy/DeltaArgus.git\ncd DeltaArgus\nuv sync --extra dev'],
+      [['Clarify the goal','澄清目标'],['Answer the prompts, then inspect the goal graph and topic IDs.','回答范围和约束问题，查看生成的目标图和主题 ID。'],
+        'uv run python -m argus check-providers\nuv run python -m argus onboard-project "Track research grants for open source teams" --interactive'],
+      [['Verify a topic','验证采集结果'],['Replace TOPIC_ID with one generated ID. Check the source and artifact reference before scheduling more runs.','用生成的主题 ID 替换 TOPIC_ID。先核对来源和原件引用，再安排定期采集。'],
+        'uv run python -m argus create-topic TOPIC_ID\nuv run python -m argus run-topic TOPIC_ID'],
+    ],
+  },
   seed: {
     title: ['Set up DeltaSeed','搭建 DeltaSeed 工作空间'],
     intro: ['Start a single-container SQLite instance and test access with two accounts.','启动单容器 SQLite 实例，用两个账号检查工作空间边界。'],

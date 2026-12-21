@@ -1,14 +1,23 @@
 import Image from 'next/image'
+import { newProductLabel, productPath } from '@/lib/products'
 import { useOptions } from '@/components/site-options'
+import { useSite } from '@/components/theme-provider'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { ArtCanvas } from '@/components/art-canvas'
 
 export function HomeProducts({ isZh }: { isZh: boolean }) {
-  const { copy } = useOptions()
+  const { locale } = useSite()
+  const { copy, products } = useOptions()
+  const newText = newProductLabel(locale)
+  const bySlug = (slug:string)=>products.find(item=>item.slug===slug)
+  const summary = (slug:string)=>(isZh && bySlug(slug)?.summaryZh) || bySlug(slug)?.summary
+  const featured = ['deltarag','cli','deltaseed','deltaprism']
+  const full = featured.every(bySlug)
+  const other = products.filter(p=>p.slug!=='argus' && (!full || !featured.includes(p.slug)))
   return (
       <section className="mx-auto max-w-[1360px] border-t border-[var(--line)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-12">
+        {full && <div className="grid gap-5 lg:grid-cols-12">
           <Link
             href="/product/deltarag"
             className="group relative flex flex-col overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] lg:col-span-7"
@@ -19,7 +28,8 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
             />
             <div className="p-6 sm:p-8">
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
-                <span className="text-[var(--accent)]">DeltaRAG Studio</span>
+                {bySlug('deltarag')?.isNew && <span className="dp-new-mark">{newText}</span>}
+                <span className="text-[var(--accent)]">{bySlug('deltarag')?.name}</span>
               </div>
               <h2 className="mt-2.5 text-2xl font-medium leading-tight dp-title transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
                 {copy('studioCard') || (isZh
@@ -27,7 +37,7 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
                   : 'Find the source of a citation after a revision')}
               </h2>
               <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
-                {copy('studioSummary') || (isZh
+                {summary('deltarag') || copy('studioSummary') || (isZh
                   ? '对照不同版本，回到当时生效的条款，在原始页面上核对每一处引用。'
                   : 'Compare editions, check which terms applied on a given date and open the cited passage on the original page.')}
               </p>
@@ -46,15 +56,18 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
               />
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
-                  <div className="text-xs font-medium text-[var(--accent)]">DeltaSeed</div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent)]">
+                    {bySlug('deltaseed')?.isNew && <span className="dp-new-mark">{newText}</span>}
+                    <span>{bySlug('deltaseed')?.name}</span>
+                  </div>
                   <h3 className="mt-1.5 text-xl font-medium leading-snug dp-title group-hover:text-[var(--accent)]">
-                    {copy('seedCard') || (isZh
+                    {summary('deltaseed') || copy('seedCard') || (isZh
                       ? '面向 Agent 的全栈低代码 SaaS 底座框架'
                       : 'Agent-oriented full-stack low-code framework for SaaS')}
                   </h3>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
-                  {isZh ? '探索 DeltaSeed' : 'Explore DeltaSeed'}
+                  {isZh ? '探索 ' : 'Explore '}{bySlug('deltaseed')?.name}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
@@ -67,9 +80,12 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
               >
                 <ArtCanvas variant="prism-aurora" compact className="aspect-[16/10] w-full" />
                 <div className="p-4">
-                  <div className="text-xs font-medium text-[var(--dim)]">DeltaPrism</div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
+                    {bySlug('deltaprism')?.isNew && <span className="dp-new-mark">{newText}</span>}
+                    <span>{bySlug('deltaprism')?.name}</span>
+                  </div>
                   <h3 className="mt-1 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
-                    {copy('prismCard') || (isZh ? '开源全栈官网与 CMS 平台' : 'Open-source website & CMS')}
+                    {summary('deltaprism') || copy('prismCard') || (isZh ? '开源全栈官网与 CMS 平台' : 'Open-source website & CMS')}
                   </h3>
                 </div>
               </Link>
@@ -80,16 +96,23 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
               >
                 <ArtCanvas variant="cli-obsidian" compact className="aspect-[16/10] w-full" />
                 <div className="p-4">
-                  <div className="text-xs font-medium text-[var(--dim)]">DeltaRAG-CLI</div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
+                    {bySlug('cli')?.isNew && <span className="dp-new-mark">{newText}</span>}
+                    <span>{bySlug('cli')?.name}</span>
+                  </div>
                   <h3 className="mt-1 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
-                    {copy('cliCard') || (isZh ? '在终端同步、检索与对比文档' : 'Sync, search and compare from the terminal')}
+                    {summary('cli') || copy('cliCard') || (isZh ? '在终端同步、检索与对比文档' : 'Sync, search and compare from the terminal')}
                   </h3>
                 </div>
               </Link>
             </div>
           </div>
-        </div>
-        <Link
+        </div>}
+        {other.map(item=><Link className="mt-5 block rounded-3xl border border-[var(--line)] p-8" key={item.slug} href={productPath(item.slug)}>
+          {item.isNew && <div className="dp-new-mark mb-1">{newText}</div>}
+          <h3 className="text-2xl">{item.name}</h3><p className="mt-3 text-[var(--dim)]">{summary(item.slug)}</p>
+        </Link>)}
+        {bySlug('argus') && <Link
           href="/product/argus"
           className="group mt-5 grid overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] lg:grid-cols-12"
         >
@@ -104,8 +127,9 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
           </div>
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
             <div>
+              {bySlug('argus')?.isNew && <div className="dp-new-mark mb-1.5">{newText}</div>}
               <div className="text-xs font-medium text-[var(--accent)]">
-                Argus · {isZh ? '自适应研究采集与编排引擎' : 'Adaptive Research Acquisition'}
+                {bySlug('argus')?.name} · {isZh ? '自适应研究采集与编排引擎' : 'Adaptive Research Acquisition'}
               </div>
               <h3 className="mt-2 text-2xl font-medium leading-snug dp-title transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
                 {isZh
@@ -113,17 +137,16 @@ export function HomeProducts({ isZh }: { isZh: boolean }) {
                   : 'Turn a research question into verifiable, ongoing monitoring'}
               </h3>
               <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
-                {isZh
-                  ? '自动侦察信源、生成并验证确定性采集脚本，在快环以零 LLM 成本持续运行，信源改版时通过慢环工单自愈并交付可溯源 V2 观测流。'
-                  : 'Scout sources, generate and verify deterministic fetchers, run scheduled checks at zero LLM cost, and self-heal broken sources with verifiable V2 observation streams.'}
+                {summary('argus') || (isZh ? '定期查看公告、论文和社区讨论，标出变化，并保留每条信息的原始出处。'
+                  : 'Track changes across announcements, papers and discussions with a link to each source.')}
               </p>
             </div>
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)]">
-              <span>{isZh ? '探索 Argus' : 'Explore Argus'}</span>
+              <span>{isZh ? '探索 ' : 'Explore '}{bySlug('argus')?.name}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </span>
           </div>
-        </Link>
+        </Link>}
       </section>
   )
 }

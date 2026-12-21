@@ -1,9 +1,9 @@
 'use client'
 
 import { Choice } from '../ui/choice'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { ArticleLink } from './article-link'
 import { motion } from 'motion/react'
 import { ArrowUpRight, Calendar, Clock, Rss } from 'lucide-react'
 import { useOptions } from '@/components/site-options'
@@ -13,23 +13,14 @@ import { getCategoryLabel, pickPostLocale, type EditorialPost } from '@/lib/cont
 import { PostCover } from '../news/post-cover'
 import { SubscribeBand } from '@/components/subscribe-band'
 
-export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
+const enabledSlugs = ENABLED_BLOG_CATEGORIES.map(c=>c.slug)
+export function NewsIndex({ posts, category }: { posts: EditorialPost[]; category?: string }) {
   const { locale } = useSite()
   const { copy, s } = useOptions()
   const lang = pickPostLocale(locale)
-  const searchParams = useSearchParams()
-  const [activeCategory, setActiveCategory] = useState<'all' | BlogCategorySlug>('all')
-
-  const enabledSlugs = useMemo(() => ENABLED_BLOG_CATEGORIES.map((c) => c.slug), [])
-
-  useEffect(() => {
-    const param = searchParams.get('category') as BlogCategorySlug | null
-    if (param && enabledSlugs.includes(param)) {
-      setActiveCategory(param)
-    } else if (!param) {
-      setActiveCategory('all')
-    }
-  }, [searchParams, enabledSlugs])
+  const [activeCategory, setActiveCategory] = useState<'all' | BlogCategorySlug>(
+    () => enabledSlugs.find(slug => slug === category) ?? 'all',
+  )
 
   const filtered = useMemo(
     () => (activeCategory === 'all' ? posts : posts.filter((p) => p.category === activeCategory)),
@@ -77,6 +68,7 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
           </a>
           {!s.hideAdminEntry && <Link
             href="/admin/collections/posts"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] transition-opacity hover:opacity-80"
           >
             <span>{lang === 'zh' ? '后台管理' : 'CMS Admin'}</span>
@@ -120,7 +112,7 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
         >
-          <Link
+          <ArticleLink
             href={`/news/${featured.slug}`}
             className="group mt-8 grid overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] lg:grid-cols-12"
           >
@@ -157,7 +149,7 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
                 ))}
               </div>
             </div>
-          </Link>
+          </ArticleLink>
         </motion.div>
       )}
 
@@ -165,7 +157,7 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
       {rest.length > 0 && (
         <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((card) => (
-            <Link key={card.slug} href={`/news/${card.slug}`} className="group flex flex-col">
+            <ArticleLink key={card.slug} href={`/news/${card.slug}`} className="group flex flex-col">
               <PostCover post={card} compact className="aspect-[16/10] w-full rounded-[22px] border border-[var(--line)]" />
               <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
                 <span className="text-[var(--ink)]">{getCategoryLabel(locale, card.category)}</span>
@@ -178,7 +170,7 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
               <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--dim)]">
                 {card.excerpt[lang]}
               </p>
-            </Link>
+            </ArticleLink>
           ))}
         </div>
       )}

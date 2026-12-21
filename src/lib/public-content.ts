@@ -1,3 +1,4 @@
+import { releasedProducts } from './product-publishing'
 import { presetPath } from '../config/preset-pages'
 import { visibleAnnouncements, type PublicAnnouncement } from './announcements'
 import { visiblePosts } from './posts-visibility'
@@ -25,6 +26,7 @@ export const settings = cache(async (): Promise<Partial<SiteSetting>> => {
   // Invite codes are staff-only; never forward them into public client props.
   const publicSettings = { ...doc } as Partial<SiteSetting> & { registrationInviteCode?: unknown }
   delete publicSettings.registrationInviteCode
+  if(doc.products) publicSettings.products = releasedProducts(doc.products)
   return publicSettings
 })
 
@@ -123,9 +125,10 @@ export async function articleBody(slug: string, preloadedPosts?: EditorialPost[]
   const [{ docs: [doc] }, vault] = await Promise.all([
     client.find({
       collection: 'posts', locale: 'all', depth: 2, limit: 1, draft: false,
+      select: { authors: true, body: true },
       where: { and: [{ slug: { equals: slug } }, visiblePosts()] },
     }),
-    (preloadedPosts ? Promise.resolve(preloadedPosts) : articles()).then(posts => vaultBody(client, slug, posts)),
+    vaultBody(client, slug, preloadedPosts ?? articles()),
   ])
   const authors = doc?.authors?.flatMap(person => typeof person === 'object' && person ? [profile(person)] : [])
   return { authors, body: localized<Post['body']>(doc?.body), ...vault }

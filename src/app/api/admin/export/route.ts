@@ -1,3 +1,4 @@
+import { subscriberSelect } from '@/lib/subscription-preferences'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
         depth: 0,
         pagination: false,
         overrideAccess: true,
-        select: { email: true, locale: true, active: true, requested: true, createdAt: true },
+        select: subscriberSelect,
       }),
       payload.find({ collection: 'webhooks', depth: 0, pagination: false, overrideAccess: true }),
       payload.find({ collection: 'redirects', depth: 0, pagination: false, overrideAccess: true }),

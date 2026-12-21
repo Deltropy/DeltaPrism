@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react'
 import Link from 'next/link'
+import { ArticleLink } from './article-link'
 import { ArrowLeft, Calendar, Clock, Tag } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { getCategoryLabel, pickPostLocale, type EditorialPost } from '@/lib/content/posts'
@@ -83,7 +84,7 @@ export function ArchiveView({ posts }: { posts: EditorialPost[] }) {
             <ul className="mt-4 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
               {items.map((post) => (
                 <li key={post.slug}>
-                  <Link
+                  <ArticleLink
                     href={`/news/${post.slug}`}
                     className="group flex flex-col gap-1.5 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                   >
@@ -101,7 +102,7 @@ export function ArchiveView({ posts }: { posts: EditorialPost[] }) {
                       </div>
                     </div>
                     <time className="shrink-0 font-mono text-xs text-[var(--dim)]">{post.publishedAt}</time>
-                  </Link>
+                  </ArticleLink>
                 </li>
               ))}
             </ul>

@@ -25,9 +25,9 @@ test('developer guides link to dedicated, readable pages', async ({ page }) => {
   const panel = page.locator('.dp-panel')
   await expect(panel).not.toContainText('pip install')
   const links = await panel.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')))
-  expect(links).toEqual(['/developers/studio','/developers/cli','/developers/seed','/developers/prism','/developers/feeds','/changelog'])
+  expect(links).toEqual(['/developers/studio','/developers/cli','/developers/argus','/developers/seed','/developers/prism','/developers/feeds','/changelog'])
   await page.setViewportSize({width:375,height:812})
-  for (const href of links.slice(0,5)) {
+  for (const href of links.slice(0,6)) {
     await page.goto(href!)
     await expect(page.locator('article h2')).toHaveCount(3)
     await expect(page.locator('main [aria-current=page]')).toHaveAttribute('href', href!)

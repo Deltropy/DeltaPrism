@@ -11,10 +11,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.8-0750ff?style=flat-square" alt="Release v0.1.8" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.9-0750ff?style=flat-square" alt="Release v0.1.9" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-45%20tools-6366f1?style=flat-square" alt="MCP 45 Tools" /></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-51%20tools-6366f1?style=flat-square" alt="MCP 51 Tools" /></a>
 </p>
 
 <p>
@@ -34,6 +34,15 @@
 
 **DeltaPrism** is a modern, self-hosted web and editorial publishing platform built with Next.js 16, Payload CMS 3, and PostgreSQL 16. It powers [deltarag.org](https://deltarag.org) and [deltropy.com](https://deltropy.com), and ships with a clean **blank preset** by default so any team or individual can deploy their own publication in minutes.
 
+### What's new in v0.1.9
+
+- **Homepage** — Switch between the original design and [Minimal Tiles](deploy/README.md#首页风格与定时发布) under Site Settings → Home, with full light/dark theme adaptation. Each product can display a localized orange sans-serif “New” mark on product cards; only Argus starts with this enabled in the Deltropy preset.
+- **Products** — Manage visibility, order, scenes and scheduled edits in the admin panel. Build custom animations independently with the [Argus example](landings/argus/README.md). Preview, schedule and roll back a build from the admin panel or MCP without redeploying the host.
+- **Reading** — The article skeleton now appears while navigating from news lists, the homepage, search, the graph and related articles. The Argus walkthrough follows a question from source discovery to verification.
+- **Email** — Readers choose topics, featured-only delivery and language. Editors opt in when publishing an article immediately for the first time. Administrators can send custom messages to selected or all eligible recipients.
+
+**Upgrading from v0.1.8?** Back up PostgreSQL and [apply the five database migrations](deploy/README.md#v019) before starting v0.1.9. JSON exports omit executable landing builds. Keep database backups and reviewed build artifacts. [Full changelog](CHANGELOG.md)
+
 ### Key Features
 
 - **Unified Reading Experience** — Articles (`/news/[slug]`), developer guides (`/developers/[slug]`), and interactive research studies (`/experiments/[slug]`) share a consistent left sidebar (author attribution + live table of contents), automatic reading-time estimation, KaTeX math, Mermaid diagrams, and one-click code copy.
@@ -41,7 +50,7 @@
 - **Obsidian Vault & Knowledge Graph** — Sync Markdown notes from local folders, ZIP archives, or public/private GitHub & GitLab repositories (manual or scheduled). Supports `[[wikilinks]]`, block/heading embeds, context-rich backlinks, file preview cards (PDF / UTF-8 text), full Vault export, and an interactive force-directed Knowledge Graph (`/organization/graph`).
 - **Bilingual Admin Console, Backup & Bulk Management** — Simplified Chinese and English `/admin` interface with live dashboard metrics, Top Content ranking, drag-and-drop multi-file uploads, one-click full-site JSON backup export & restore (`/api/admin/export`, `/api/admin/import`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
 - **SEO, Dynamic OG Cards & Enhanced `⌘K` Search** — Built-in 1200×630 dynamic Open Graph image generator (`/api/og`), Google/Bing verification tags, optional Umami/Plausible privacy scripts, optional cookie-free view counts (`/api/views`), and unified `⌘K` search with category filters, keyword highlighting, and Knowledge Graph results.
-- **Native MCP Server (45 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus an interactive **MCP Center** modal in `/admin` for snippet generation and live connection testing.
+- **Native MCP Server (51 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus an interactive **MCP Center** modal in `/admin` for snippet generation and live connection testing.
 - **Feeds, Subscriptions & Branded Emails** — Built-in `/rss.xml`, `/atom.xml`, `/feed.json`, `/sitemap.xml`, and `/robots.txt`. SMTP subscription delivery with duplicate-email protection, light/dark-mode HTML email templates, and one-click unsubscribe.
 - **7-Language Frontend & Light/Dark Themes** — Interface copy in English, Simplified Chinese, Traditional Chinese, Japanese, German, French, and Spanish, with theme-aware favicons and brand presets.
 
@@ -55,7 +64,7 @@
 | **CMS & Database** | Payload CMS 3 (`@payloadcms/db-postgres`, Lexical Rich Text) + PostgreSQL 16 |
 | **Styling & Motion** | Tailwind CSS v4, Motion, GSAP, Lenis, Lucide Icons |
 | **Markdown & Docs** | Unified / Remark / Rehype, KaTeX, Mermaid, Obsidian Wikilinks |
-| **AI & Automation** | `@modelcontextprotocol/sdk` (45 tools), Nodemailer, Webhooks |
+| **AI & Automation** | `@modelcontextprotocol/sdk` (51 tools), Nodemailer, Webhooks |
 | **Deployment & Testing** | Docker Compose (`amd64` / `arm64`), Vitest, Playwright |
 
 ---
@@ -96,7 +105,7 @@ docker compose up -d --build web
 Prebuilt multi-arch images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/deltropy/deltaprism`:
 
 ```bash
-# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.7 in .env
+# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9 in .env
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -146,12 +155,16 @@ Posts support full Markdown (GFM tables, task lists, syntax-highlighted code blo
 
 ### MCP Server
 
+Build and publish animated product pages independently with the [Argus pilot](landings/argus/README.md) and four landing release tools.
+
+Manage one landing page at a time with `pnpm landing`, `products_get` and `products_apply`. See [remote editing, homepage layouts and scheduling](deploy/README.md).
+
 Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or Cursor:
 
 - **Streamable HTTP**: `https://<your-domain>/api/mcp`
 - **SSE**: `https://<your-domain>/api/mcp/sse` (messages posted to `/api/mcp/messages`)
 - **Authentication**: Generate an API Key under `/admin/account` (Admin role required) and pass `Authorization: Bearer <API_KEY>` (or `X-API-Key`).
-- **45 Built-in Tools**: Full CRUD and bulk actions across `posts`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open **MCP Connect** in `/admin` to copy ready-to-use client configs and test connectivity.
+- **51 Built-in Tools**: Full CRUD and bulk actions across `posts`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open **MCP Connect** in `/admin` to copy ready-to-use client configs and test connectivity.
 
 ### Email, Subscriptions & Access Control
 

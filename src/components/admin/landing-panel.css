@@ -1,0 +1,8 @@
+.dp-landing-panel { margin-block:1.5rem; padding:1.5rem; background:var(--theme-elevation-50); border-radius:10px; }
+.dp-landing-panel fieldset { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin:1rem 0 0; padding:1rem 0; border:0; border-top:1px solid var(--theme-elevation-150); }
+.dp-landing-panel :is(button,input,select) { font:inherit; padding:.55rem .85rem; border-radius:6px; background:var(--theme-bg); color:inherit; border:1px solid var(--theme-elevation-200); max-width:100%; }
+.dp-landing-panel button {cursor:pointer}
+.dp-landing-panel button[data-action="publish"], .dp-landing-panel button:hover { background:var(--theme-text);color:var(--theme-bg); }
+.dp-landing-panel a {margin-inline-start:auto}
+.dp-landing-panel code {overflow-wrap:anywhere}
+.dp-landing-panel [role="alert"] {color:var(--theme-error-600)}

@@ -1,3 +1,4 @@
+import { ManualMail as ManualMail_2495ca3ba3623becedcf50772008575f } from '../../../components/admin/manual-mail'
 import { BulkActions as BulkActions_8fb180f654992d7388022d6b64a63603 } from '../../../components/admin/bulk-actions'
 import { MediaAlt as MediaAlt_722a9e279e78ffeb42a746520125b8ec } from '../../../components/admin/media-upload'
 import { MediaUpload as MediaUpload_722a9e279e78ffeb42a746520125b8ec } from '../../../components/admin/media-upload'
@@ -24,6 +25,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { LandingPanel as LandingPanel_1e39e0414b8016649fd43ad787c0d7e8 } from '../../../components/admin/landing-panel'
+import { SceneLabel as SceneLabel_7eff7f7f0a7f3c77832e1be0a1c4bd81 } from '../../../components/admin/product-label'
+import { ProductLabel as ProductLabel_7eff7f7f0a7f3c77832e1be0a1c4bd81 } from '../../../components/admin/product-label'
 import { SmtpPassword as SmtpPassword_1c4e0805853758dea775a42c7d24ab39 } from '../../../components/admin/smtp-password'
 import { SmtpTest as SmtpTest_1f8a8de6a8fba241ecfe9a97edfc63e8 } from '../../../components/admin/smtp-test'
 import { AdminUserAvatar as AdminUserAvatar_3e56ab97813c76ec4dca10d8c98293b3 } from '../../../components/admin/user-avatar'
@@ -35,6 +39,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/manual-mail#ManualMail": ManualMail_2495ca3ba3623becedcf50772008575f,
   "/components/admin/bulk-actions#BulkActions": BulkActions_8fb180f654992d7388022d6b64a63603,
   "/components/admin/media-upload#MediaAlt": MediaAlt_722a9e279e78ffeb42a746520125b8ec,
   "/components/admin/media-upload#MediaUpload": MediaUpload_722a9e279e78ffeb42a746520125b8ec,
@@ -61,6 +66,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/landing-panel#LandingPanel": LandingPanel_1e39e0414b8016649fd43ad787c0d7e8,
+  "/components/admin/product-label#SceneLabel": SceneLabel_7eff7f7f0a7f3c77832e1be0a1c4bd81,
+  "/components/admin/product-label#ProductLabel": ProductLabel_7eff7f7f0a7f3c77832e1be0a1c4bd81,
   "/components/admin/smtp-password#SmtpPassword": SmtpPassword_1c4e0805853758dea775a42c7d24ab39,
   "/components/admin/smtp-test#SmtpTest": SmtpTest_1f8a8de6a8fba241ecfe9a97edfc63e8,
   "/components/admin/user-avatar#AdminUserAvatar": AdminUserAvatar_3e56ab97813c76ec4dca10d8c98293b3,

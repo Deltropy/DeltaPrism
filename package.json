@@ -1,6 +1,6 @@
 {
   "name": "deltaprism",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/scripts/seed.ts",
+    "landing": "node scripts/landing.mjs",
     "vault": "payload run src/scripts/vault.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",

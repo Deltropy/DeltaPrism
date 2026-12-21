@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { Field, Payload, Where } from 'payload'
 import { APP_VERSION } from '@/config/version'
+import { registerProductTools } from './product-tools'
 import { registerExtraMcpTools } from './extra-tools'
 
 const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'de', 'fr', 'es'] as const
@@ -196,6 +197,7 @@ export function createMcpServer(payload: Payload) {
       author: z.string().max(120).optional().describe('Fallback byline when no member authors are selected'),
       readingMinutes: z.number().int().min(1).max(240).optional(),
       featured: z.boolean().optional(),
+      notifySubscribers: z.boolean().optional().describe('Opt in to email on this initial publication. Defaults to false.'),
       coverStyle: z.enum(COVER_STYLES).optional(),
       cover: z.number().int().positive().optional().describe('Media library image ID'),
       publishedAt: z.string().optional().describe('ISO 8601 publication date; defaults to now when published'),
@@ -222,6 +224,7 @@ export function createMcpServer(payload: Payload) {
       if (args.author !== undefined) data.author = args.author
       if (args.readingMinutes !== undefined) data.readingMinutes = args.readingMinutes
       if (args.featured !== undefined) data.featured = args.featured
+      if (args.notifySubscribers) data.notifySubscribers = true
       if (args.coverStyle !== undefined) data.coverStyle = args.coverStyle
       if (args.cover !== undefined) data.cover = args.cover
       if (args.publishedAt !== undefined) {
@@ -258,6 +261,7 @@ export function createMcpServer(payload: Payload) {
       author: z.string().max(120).nullable().optional(),
       readingMinutes: z.number().int().min(1).max(240).nullable().optional(),
       featured: z.boolean().optional(),
+      notifySubscribers: z.boolean().optional().describe('Opt in to email on this initial publication. Defaults to false.'),
       coverStyle: z.enum(COVER_STYLES).nullable().optional(),
       cover: z.number().int().positive().nullable().optional().describe('Media library image ID, or null to remove'),
       publishedAt: z.string().nullable().optional().describe('ISO 8601 date, or null to clear'),
@@ -281,6 +285,7 @@ export function createMcpServer(payload: Payload) {
       if (args.author !== undefined) data.author = args.author
       if (args.readingMinutes !== undefined) data.readingMinutes = args.readingMinutes
       if (args.featured !== undefined) data.featured = args.featured
+      if (args.notifySubscribers) data.notifySubscribers = true
       if (args.coverStyle !== undefined) data.coverStyle = args.coverStyle
       if (args.cover !== undefined) data.cover = args.cover
       if (args.newSlug !== undefined && args.newSlug !== existing.slug) {
@@ -417,6 +422,7 @@ export function createMcpServer(payload: Payload) {
     }
   })
 
+  registerProductTools(server,payload)
   registerExtraMcpTools(server, payload)
 
   return server

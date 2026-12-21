@@ -3,7 +3,7 @@
 import { useOptions } from '@/components/site-options'
 import { BrandMark } from './brand-mark'
 import React from 'react'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { SITE_CONFIG } from '@/config/site'
 import { APP_VERSION } from '@/config/version'
@@ -56,7 +56,7 @@ export function SiteFooter() {
                   }
                   return (
                     <li key={item.href + title}>
-                      <Link
+                      <Link prefetch={false}
                         href={item.href}
                         className="text-[var(--ink)]/85 transition-colors hover:text-[var(--accent)]"
                       >

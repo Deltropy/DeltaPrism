@@ -1,3 +1,4 @@
+import { ArticleLink } from './article-link'
 import { visit } from 'unist-util-visit'
 import type { Root, RootContent } from 'mdast'
 import type { EditorialPost } from '@/lib/content/posts'
@@ -33,7 +34,7 @@ export function VaultEmbed({src,alt,embeds}:{src:string;alt:string;embeds:Editor
   const size = alt.match(/^(\d+)(?:x(\d+))?$/)
   const width = size ? Math.min(Number(size[1]),4096) : undefined
   const label = (size ? asset?.alt : alt) || src.split('/').pop() || ''
-  if (asset?.excerpt) return <a className="vault-card" href={src}>{label}<span>{asset.excerpt[lang]}</span></a>
+  if (asset?.excerpt) return <ArticleLink className="vault-card" href={src}>{label}<span>{asset.excerpt[lang]}</span></ArticleLink>
   if (asset?.mime?.startsWith('video/')) return <video aria-label={label} controls preload="metadata" width={width} src={src}/>
   if (asset?.mime?.startsWith('audio/')) return <audio aria-label={label} controls preload="none" src={src}/>
   if (!asset || !isNonMediaFile(asset.mime,asset.filename || label)) return <img loading="lazy" src={src} alt={label} width={width}

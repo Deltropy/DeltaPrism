@@ -71,6 +71,25 @@ export function vaultIndex(items: VaultItem[]) {
   }
 }
 
+// Only cache parsed link positions. Resolve visibility, aliases and destinations on each request.
+const publicRefs = new Map<string, VaultReference[]>()
+let cachedChars = 0
+export function publicReferences(source: string) {
+  const hit = publicRefs.get(source)
+  if (hit) return hit
+  const refs = references(source, { rootRelative: true })
+  if (source.length <= 256_000) {
+    for (const key of publicRefs.keys()) {
+      if (cachedChars + source.length <= 2_000_000 && publicRefs.size < 512) break
+      publicRefs.delete(key)
+      cachedChars -= key.length
+    }
+    publicRefs.set(source, refs)
+    cachedChars += source.length
+  }
+  return refs
+}
+
 export function references(source:string, options:{rootRelative?:boolean}={}) {
   const refs:VaultReference[] = []
   if (!source.includes('[')) return refs
@@ -107,7 +126,7 @@ function plain(node:RootContent):string {
 export function resolveMarkdown(source:string, current:string, resolve:ReturnType<typeof vaultIndex>,
   onLink:(item:VaultItem, url:string, embed:boolean)=>void) {
   let output='', cursor=0
-  for (const ref of references(source,{rootRelative:true})) {
+  for (const ref of publicReferences(source)) {
     const item = resolve(current,ref.target)
     if (!item) continue
     const [file,fragment] = ref.target.split('#',2)

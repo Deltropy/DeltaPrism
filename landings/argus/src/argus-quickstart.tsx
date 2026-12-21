@@ -1,17 +1,11 @@
-'use client'
 
-import Link from 'next/link'
+import { ArticleLink } from './sdk'
 import { ArrowUpRight } from 'lucide-react'
-import { CodeSnippet } from '@/components/ui/code-snippet'
-import { SITE_CONFIG } from '@/config/site'
+import { CodeSnippet } from './sdk'
+import { SITE_CONFIG } from './sdk'
 
 const SETUP_CMD = `git clone ${SITE_CONFIG.argusRepo}.git && cd DeltaArgus
-uv sync --extra dev
-uv run python -m argus onboard-project "Track EU MDR guidance, Notified Body queues & reimbursement tariffs"`
-
-const RUN_CMD = `uv run python -m argus create-topic <topic_id>
-uv run python -m argus run-all --auto-heal
-uv run python -m argus daemon --webhook-port 8787`
+uv sync --extra dev`
 
 export function ArgusQuickstart({ zh }: { zh: boolean }) {
   return (
@@ -20,23 +14,27 @@ export function ArgusQuickstart({ zh }: { zh: boolean }) {
       className="mx-auto w-[min(90%,760px)] py-16 sm:py-24"
     >
       <small className="text-sm text-[var(--dim)]">
-        03 &nbsp; / &nbsp; {zh ? '本地运行' : 'Quick start'}
+        {zh ? '快速开始' : 'Quick start'}
       </small>
       <h2 className="mt-5 text-[clamp(34px,5vw,66px)] font-medium dp-display">
-        {zh ? '用一条调研问题，启动你的第一条观测流。' : 'Launch your first observation stream locally.'}
+        {zh ? '在本地运行 Argus' : 'Run Argus locally'}
       </h2>
       <p className="my-6 text-lg leading-relaxed text-[var(--dim)]">
         {zh
-          ? '需要 Python 3.12+ 与 uv，本地单机即可运行。配置 LLM_API_KEY 后，先从消费侧拆解调研目标与主题：'
-          : 'Requires Python 3.12+ and uv. Configure LLM_API_KEY, then decompose a research goal into topics and tickets:'}
+          ? '1. 准备好 Python 3.12 或更高版本和 uv，然后下载 Argus 并安装依赖。'
+          : '1. With Python 3.12 or later and uv installed, download Argus and install its dependencies.'}
       </p>
       <CodeSnippet command={SETUP_CMD} />
       <p className="my-6 text-lg leading-relaxed text-[var(--dim)]">
-        {zh
-          ? '生成并验证采集脚本，随后交给快环按计划自动值守与自愈：'
-          : 'Generate and verify the fetcher in a sandbox, then hand routine monitoring and self-healing to the daemon:'}
+        {zh ? '2. 运行设置向导，按提示配置模型并初始化本地数据库。'
+          : '2. Follow the setup wizard to configure your model and initialize the local database.'}
       </p>
-      <CodeSnippet command={RUN_CMD} />
+      <CodeSnippet command="uv run argus init" />
+      <p className="my-6 text-lg leading-relaxed text-[var(--dim)]">
+        {zh ? '3. 启动工作台。浏览器会自动打开，你可以在里面创建第一个调研项目。'
+          : '3. Launch the local workspace. It opens in your browser, where you can create your first research project.'}
+      </p>
+      <CodeSnippet command="uv run argus ui" />
 
       <div className="mt-9 flex flex-wrap items-center gap-6">
         <a
@@ -48,20 +46,20 @@ export function ArgusQuickstart({ zh }: { zh: boolean }) {
           <span>GitHub · DeltaArgus</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
-        <Link
+        <ArticleLink
           href="/news/introducing-argus"
           className="inline-flex items-center gap-1.5 text-[15px] hover:underline"
         >
           <span>{zh ? '产品发布新闻' : 'Announcement'}</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        <Link
+        </ArticleLink>
+        <ArticleLink
           href="/news/argus-dual-loop"
           className="inline-flex items-center gap-1.5 text-[15px] hover:underline"
         >
           <span>{zh ? '架构技术博客' : 'Engineering blog'}</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        </ArticleLink>
       </div>
     </section>
   )

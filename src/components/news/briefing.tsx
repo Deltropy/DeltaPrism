@@ -2,6 +2,7 @@
 
 import { heroText } from '@/config/hero'
 import Link from 'next/link'
+import { ArticleLink } from './article-link'
 import { ArrowUpRight } from 'lucide-react'
 import { useSite } from '../theme-provider'
 import { useOptions } from '../site-options'
@@ -37,7 +38,7 @@ export function Briefing({ posts }: { posts: EditorialPost[] }) {
       <div className="grid gap-x-8 gap-y-8 md:grid-cols-2">
         {posts.slice(0, s.postCount ?? 4).map((post) => {
           return (
-            <Link
+            <ArticleLink
               key={post.slug}
               href={`/news/${post.slug}`}
               className="group flex flex-col gap-4 sm:flex-row sm:items-center"
@@ -56,7 +57,7 @@ export function Briefing({ posts }: { posts: EditorialPost[] }) {
                   {post.excerpt[lang]}
                 </p>
               </div>
-            </Link>
+            </ArticleLink>
           )
         })}
       </div>

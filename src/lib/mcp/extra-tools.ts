@@ -1,3 +1,4 @@
+import { subscriberSelect } from '@/lib/subscription-preferences'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { Payload, Where } from 'payload'
@@ -422,7 +423,7 @@ export function registerExtraMcpTools(server: McpServer, payload: Payload) {
       if (args.search?.trim()) where.email = { like: args.search.trim() }
       const res = await payload.find({
         collection: 'subscribers', depth: 0, where, limit: args.limit, page: args.page, sort: '-createdAt',
-        select: { email: true, locale: true, active: true, requested: true, createdAt: true },
+        select: subscriberSelect,
       })
       return ok({ totalDocs: res.totalDocs, page: res.page, totalPages: res.totalPages, docs: res.docs })
     } catch (error) {

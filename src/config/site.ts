@@ -165,6 +165,11 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         description: { en: 'Sync, search and inspect revisions.', zh: '同步、搜索与版本核对。' },
       },
       {
+        href: '/developers/argus',
+        label: { en: 'Research with Argus', zh: '用 Argus 开展调研' },
+        description: { en: 'Plan a project and monitor sources.', zh: '拆解调研目标并持续观测。' },
+      },
+      {
         href: '/developers/seed',
         label: { en: 'Set up DeltaSeed', zh: '搭建 DeltaSeed 工作空间' },
         description: { en: 'Start a tenant and verify access.', zh: '本地部署与权限验证。' },
@@ -267,7 +272,7 @@ export function repositoryFor(path: string, configured?: string | null) {
   const routes: Record<string, string> = {
     '/product/deltarag': deltaragRepo, '/products/cli': deltaragRepo,
     '/developers/studio': deltaragRepo, '/developers/cli': deltaragRepo,
-    '/product/argus': SITE_CONFIG.argusRepo,
+    '/product/argus': SITE_CONFIG.argusRepo, '/developers/argus': SITE_CONFIG.argusRepo,
     '/product/deltaseed': seedRepo, '/developers/seed': seedRepo,
     '/product/deltaprism': githubRepo, '/developers/prism': githubRepo, '/developers/feeds': githubRepo,
     '/changelog': deltaragRepo,

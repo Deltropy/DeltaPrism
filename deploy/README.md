@@ -4,12 +4,12 @@ Clone the release tag into the deployment directory. Copy `.env.example` to `.en
 
 ```sh
 export COMPOSE_PROJECT_NAME=deltaprism
-git clone --branch v0.1.5 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
+git clone --branch v0.1.9 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
 cd /www/wwwroot/deltarag.org
 cp .env.example .env
 # edit .env: POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
 # SITE_PRESET=blank for a new generic site; SITE_PRESET=deltropy for Deltropy
-# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.5
+# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9
 docker compose pull web
 docker compose up -d --wait postgres
 docker compose run --rm --build init
@@ -20,7 +20,32 @@ The `init` container runs Payload in development mode once to create the schema 
 
 The web service binds to `127.0.0.1:3000`. Put the reverse proxy block in [`nginx/deltarag.org.conf`](nginx/deltarag.org.conf) in front of it, preserving the existing TLS certificate paths, Baota `.well-known` include and HTTPS/HTTP redirects. Keep the `deltaprism_pgdata` and `deltaprism_media` volumes across releases.
 
-GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.5` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+
+## v0.1.9
+
+<a id="v019"></a>
+
+For an existing v0.1.8 instance, back up PostgreSQL and media, keep the same Compose project, preset and secrets, and set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9` in the deployment environment. Run these steps from the updated checkout during a maintenance window. The migrations are repeatable. Stop on any error and check the database before continuing. Fresh installations use the initialization steps above.
+
+```sh
+docker compose pull web
+docker compose stop web
+for migration in argus-sections subscription-preferences product-pages product-scheduling landing-releases; do
+  docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "deploy/$migration.sql" || exit 1
+done
+docker compose up -d --no-build web
+```
+
+从 v0.1.8 升级时，先备份数据库与媒体卷并保留原有密钥，更新镜像版本后依次执行上面五份脚本。检查首页、产品页、订阅偏好及后台版本列表。无需重新导入预设。后台 JSON 备份保留订阅偏好，不含独立页面的可执行代码包。请定期备份 PostgreSQL 并单独保存构建产物。
+
+## Newsletter preferences
+
+Apply [subscription-preferences.sql](subscription-preferences.sql) to an existing database before upgrading. Existing readers receive all topics until they change their preferences via a new email. Editors must enable the global mail service and publication notifications, then check the per-post option on the initial immediate publication. Draft saves, subsequent edits, bulk publication and scheduled posts do not send email.
+
+## Argus custom sections
+
+On existing databases, apply [argus-sections.sql](argus-sections.sql) before saving custom sections for the Argus product page or developer guide. The built-in guide works without reseeding. Seeded articles intentionally bypass subscriber notifications.
 
 ## Upgrade Deltropy from v0.1.0
 
@@ -122,3 +147,102 @@ Published articles support Obsidian-style bidirectional links: `[[note]]` and re
 Update the Nginx server block from `deploy/nginx/deltarag.org.conf`. The added `proxy_intercept_errors on`, `error_page` entries and internal `location` blocks serve `public/500.html` through `public/504.html` when the upstream fails or times out. Apply the same directives to every server block that proxies to the web container (on the current host both `deltarag.org.conf` and `deltropy.com.conf`), then run `nginx -t && nginx -s reload`.
 
 After startup, verify that a homepage subscription sends a welcome email immediately, a second submission shows "您已订阅" and sends nothing, `/admin/login` shows the "保持登录状态" checkbox, unknown URLs render the branded 404 page, media uploads succeed for images and non-media files, `/admin/account` can generate an API key that authenticates `POST /api/mcp`, the Vault dialog exports all posts in the selected language, the Git job dialog shows the auto-publish option, `/organization/graph` renders the citation graph, articles show backlinks and file cards with working previews, and the preset articles link to each other after running the seed upgrade.
+
+### 产品与落地页
+
+已有 PostgreSQL 站点先备份，再用站点数据库连接执行 `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy/product-pages.sql`。脚本补充表、索引和初始化标记，并在首次添加 is_new 字段时为 Deltropy 的 Argus 启用“新”，支持 public 与 prism，允许重复执行。升级后无需运行 seed。若同时升级订阅偏好，也要执行本目录下的 subscription-preferences.sql。
+
+在「站点设置 → 产品 → 产品与落地页」添加、拖动、编辑或删除产品。首次打开 Deltropy 站点会显示已有五个产品，包含 Argus。保存空列表也会保留这一选择。关闭「发布页面」会让直达地址返回 404。取消「在产品列表展示」可保留直达访问，此选项不提供访问控制。
+
+每个产品的「落地页场景」支持拖动排序。首屏、图文、滚动特写和雷达可按页面配置；Deltropy 还可复用调研演示、来源核验、本地运行和原有产品页。调研演示使用样例数据。新的动画类型仍需在代码中注册。发布地址为 `/product/<slug>`，CLI 保留 `/products/cli`。更改路径时请同步维护文章中的手写链接和重定向。
+
+### 手动邮件
+
+在「邮件推送」启用邮件服务并配置 SMTP，在「站点设置」填写公网地址。管理员进入「订阅列表」或「账号」，勾选记录，点击「撰写邮件」，填写主题和纯文本正文。独立的全选选项跨所有分页，忽略列表筛选。确认框显示有效人数与前十个地址。账号仅包含已审批账号，订阅列表仅包含有效订阅者。手动邮件独立于文章通知开关和文章分类偏好。
+
+发送时保持后台页面打开。每批最多五人，每个地址单独发送，逐批复查收件人。订阅邮件附管理和退订链接。SMTP 接收数不代表进入收件箱。若中途断网，请核对邮件服务商记录再补发，避免重复投递。
+
+### 首页风格与定时发布
+
+首次升级先备份站点数据库，依次执行 `product-pages.sql`、`product-scheduling.sql` 和 `landing-releases.sql`，然后启动新版服务。三份脚本可重复执行。全新安装由 Payload 初始化对应结构。后续只改页面内容无需重新部署或导入预设。
+
+在「站点设置 → 首页 → 首页风格」选择「海底白门」或「简约平铺」。空白站点保留「经典首页」作为默认风格。访问 `/?homeStyle=tiles` 或 `/?homeStyle=classic` 可临时预览，不改变保存的设置。平铺完整适配平台浅色 / 深色主题，按产品列表顺序展示，首项通栏，后续两列柔和衔接，手机单列。产品可以使用场景里的首张图片作为封面。在「站点设置 → 产品 → 产品与落地页」展开产品，勾选「在产品卡片中显示“新”」即可在产品卡片中显示橙色非衬线字样。MCP 的 product.isNew 对应此选项。Deltropy 预设仅为 Argus 默认开启，重复执行升级脚本会保留已保存的开关。
+
+在「站点设置 → 产品」展开某项，勾选「发布页面」，填写「定时发布」并保存。同一路径保留当前上线版本，首次发布前地址返回 404。按服务端时间在到期后的新请求中切换，已打开的页面需要刷新。若站点外层配置了 HTML 缓存，需要相应调整缓存策略。留空会立即上线，取消勾选会立即下线。此设置只控制该产品的内容，不会定时发布其他站点设置或发送文章通知。
+
+### 本地 Agent 管理远程产品
+
+用 Git 保存 JSON 文件的历史，用远程实例的 MCP 接口应用内容。前提是目标实例已部署此版本。需要增加新的 React 组件或动效时，仍需提交代码并部署。命令不会上传本地图片，场景中应填写目标实例可访问的资源地址。
+
+在本地终端或 CI 的密钥管理中设置 `DELTAPRISM_URL`（如 `https://example.org`）与 `DELTAPRISM_API_KEY`（目标管理员的 API Key）。密钥不要写入产品文件或 Git。命令仅接受 HTTPS 或本机回环 HTTP。
+
+```bash
+pnpm --silent landing list
+pnpm --silent landing pull argus > argus.json
+# 编辑 argus.json 的 product，保留 revision。先查看预检结果
+pnpm --silent landing plan argus.json
+# 确认目标域名和差异后应用，将返回的新版本写入另一个文件
+pnpm --silent landing apply argus.json > argus.next.json && mv argus.next.json argus.json
+```
+
+新建时使用下列结构，`revision` 设为 `new`。用 `live: true` 和带时区的 ISO 8601 日期安排上线。示例时间请替换为实际计划时间。
+
+```json
+{
+  "revision": "new",
+  "product": {
+    "slug": "atlas", "name": "Atlas", "live": true, "listed": true,
+    "publishAt": "2030-05-01T09:00:00+08:00",
+    "scenes": [
+      {"kind": "hero", "heading": "Atlas", "bodyZh": "将项目变化汇总到一个地方。"},
+      {"kind": "story", "heading": "What changed?", "headingZh": "最近有哪些变化？"}
+    ]
+  }
+}
+```
+
+Agent 也可以直接调用 `products_get` 和 `products_apply`。后者接收 `slug`、`operation`（create、update 或 delete）、`expectedRevision` 和完整的单个 `product`，删除时省略 product。默认预检回滚，传入 `apply: true` 才提交。版本冲突时重新拉取到不同文件，合并差异，再预检。更新只替换指定路径的产品，其他产品保持原样。
+
+`pnpm --silent landing delete argus.json` 只预览删除。确认后加 `--apply` 会立即删除该产品及其计划版本。恢复旧版时将 Git 里的 product 内容合并到最新拉取的文件，保留远程当前 revision，再预检并应用。
+
+## 独立落地页发布
+
+已有实例先备份 PostgreSQL，按顺序补齐 `product-pages.sql`、`product-scheduling.sql`、`landing-releases.sql`，然后升级一次主站。最后一份脚本创建版本表和索引，可重复执行，支持 public 与 prism。全新安装由 Payload 初始化。无需重新导入预设。后续只改落地页组件时，仅构建并上传对应页面。
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy/landing-releases.sql
+pnpm --dir landings/argus install --frozen-lockfile
+LANDING_VERSION=1.2.0 LANDING_SOURCE="$(git rev-parse HEAD)" pnpm --dir landings/argus build
+```
+
+参见 [Argus 工程与 SDK](../landings/argus/README.md)。先在「站点设置 → 产品与落地页」中建立产品。没有独立版本时展示 CMS 页面。产品是否上线仍由站点设置控制，代码版本单独排期。版本与产品 ID 和路径绑定，更改路径后需要为新路径上传。删除产品不会删除版本表中的历史包。
+
+### 后台
+
+管理员进入 `/admin/collections/landing-releases`，选择产品，上传 JSON 后打开预览。留空时间可立即发布，选择时间后按钮变为定时发布，时间按浏览器时区输入。可取消排期、回滚到历史版本或恢复 CMS。预览链接需要管理员登录。脚本或样式加载失败、注册失败或加载超过 15 秒时，公开页面回退到 CMS。预览页显示错误。
+
+**只上传经过审核的可信代码。** 预览和发布都会在主站同源执行脚本，管理员 API Key 具备发布代码的权限。第三方内容请使用「第三方沙箱」和 HTTPS 地址，仅开放脚本权限，禁用同源访问。目标站点须允许嵌入。数据库保存完整包和 SHA-256 摘要，每包上限 4 MiB，反向代理需为请求封装预留余量。不要对预览和版本资源启用共享缓存。
+
+### 本地 Agent 与 MCP
+
+按上节配置 `DELTAPRISM_URL` 和 `DELTAPRISM_API_KEY`，确认目标实例后运行。以下 42 为上传返回的示例版本 ID，41 为历史版本 ID。每条切换命令根据当前状态选用。
+
+```bash
+pnpm --silent landing push landings/argus/dist/argus.json
+pnpm --silent landing versions argus
+pnpm --silent landing preview 42
+pnpm --silent landing publish 42 2030-05-01T09:00:00+08:00
+pnpm --silent landing cancel 42
+pnpm --silent landing publish 42
+pnpm --silent landing rollback 41
+pnpm --silent landing restore 41
+```
+
+| MCP 工具 | 参数与效果 |
+| --- | --- |
+| `landing_upload` | `{artifact}` 上传草稿。第三方页面的 artifact 使用 `{api:1, slug, version, externalUrl}` |
+| `landing_versions` | `{slug}` 查询版本、状态、摘要和时间 |
+| `landing_preview` | `{id}` 返回管理员预览路径 |
+| `landing_release` | `{id, action, at?}`，action 为 publish、cancel、rollback 或 restore。只有 publish 接受带时区的未来时间 at |
+
+每个产品只保留一个待发布版本，另行发布前先取消原计划。主站在页面请求时按服务器时间选择到期版本，无需后台定时任务，已经打开的页面刷新后才会切换。回滚和恢复 CMS 都会取消待发布计划。回滚只切换代码包，产品文案独立管理。已发布版本的包内容不可修改，回滚会更新该版本的生效时间。保留 Git 源码和构建产物以便复核。

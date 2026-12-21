@@ -79,6 +79,7 @@ export interface Config {
     webhooks: Webhook;
     redirects: Redirect;
     links: Link;
+    'landing-releases': LandingRelease;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -98,6 +99,7 @@ export interface Config {
     webhooks: WebhooksSelect<false> | WebhooksSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     links: LinksSelect<false> | LinksSelect<true>;
+    'landing-releases': LandingReleasesSelect<false> | LandingReleasesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -284,6 +286,10 @@ export interface Post {
   aliases?: string[] | null;
   cover?: (number | null) | Media;
   /**
+   * First immediate publication only. Recheck after saving a draft. Edits never resend. Email settings and reader preferences apply.
+   */
+  notifySubscribers?: boolean | null;
+  /**
    * Leave blank to publish immediately, or pick a future date to schedule.
    */
   publishedAt?: string | null;
@@ -455,6 +461,12 @@ export interface Subscriber {
   requested?: string | null;
   email: string;
   locale?: string | null;
+  receive_product?: boolean | null;
+  receive_organization?: boolean | null;
+  receive_science?: boolean | null;
+  receive_research?: boolean | null;
+  receive_publication?: boolean | null;
+  featuredOnly?: boolean | null;
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -509,6 +521,28 @@ export interface Link {
   group?: string | null;
   order?: number | null;
   active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Admin only. Code runs on the site origin. Upload reviewed builds only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landing-releases".
+ */
+export interface LandingRelease {
+  id: number;
+  releaseKey: string;
+  slug: string;
+  productId: string;
+  version: string;
+  source?: string | null;
+  digest: string;
+  script?: string | null;
+  css?: string | null;
+  externalUrl?: string | null;
+  publishAt?: string | null;
+  retired?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -730,6 +764,7 @@ export interface PostsSelect<T extends boolean = true> {
   vaultPath?: T;
   aliases?: T;
   cover?: T;
+  notifySubscribers?: T;
   publishedAt?: T;
   featured?: T;
   views?: T;
@@ -842,6 +877,12 @@ export interface SubscribersSelect<T extends boolean = true> {
   requested?: T;
   email?: T;
   locale?: T;
+  receive_product?: T;
+  receive_organization?: T;
+  receive_science?: T;
+  receive_research?: T;
+  receive_publication?: T;
+  featuredOnly?: T;
   active?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -884,6 +925,25 @@ export interface LinksSelect<T extends boolean = true> {
   group?: T;
   order?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landing-releases_select".
+ */
+export interface LandingReleasesSelect<T extends boolean = true> {
+  releaseKey?: T;
+  slug?: T;
+  productId?: T;
+  version?: T;
+  source?: T;
+  digest?: T;
+  script?: T;
+  css?: T;
+  externalUrl?: T;
+  publishAt?: T;
+  retired?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -954,6 +1014,7 @@ export interface SiteSetting {
   darkIcon?: string | null;
   lightAccent?: string | null;
   darkAccent?: string | null;
+  homeStyle: 'classic' | 'tiles';
   headline?: string | null;
   headlineZh?: string | null;
   tagline?: string | null;
@@ -991,6 +1052,55 @@ export interface SiteSetting {
         zh?: string | null;
         href?: string | null;
         hidden?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  catalogReady?: boolean | null;
+  /**
+   * Drag to reorder. Save to publish at /product/slug. CLI retains /products/cli. Turn off publishing to hide a page.
+   */
+  products?:
+    | {
+        name: string;
+        slug: string;
+        live?: boolean | null;
+        isNew?: boolean | null;
+        listed?: boolean | null;
+        /**
+         * Enable Publish page. Leave blank for immediate release. At the same URL the current version stays online until the chosen time.
+         */
+        publishAt?: string | null;
+        previousRelease?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        summary?: string | null;
+        summaryZh?: string | null;
+        action?: string | null;
+        actionZh?: string | null;
+        url?: string | null;
+        /**
+         * Arrange in display order. Empty pages use the product summary. For research, enter the sample question and introduction.
+         */
+        scenes?:
+          | {
+              kind: 'hero' | 'text' | 'story' | 'radar' | 'research' | 'evidence' | 'setup' | 'native';
+              heading?: string | null;
+              headingZh?: string | null;
+              body?: string | null;
+              bodyZh?: string | null;
+              image?: string | null;
+              label?: string | null;
+              labelZh?: string | null;
+              href?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -1045,11 +1155,13 @@ export interface SiteSetting {
         target:
           | 'studio'
           | 'cli'
+          | 'argus'
           | 'seed'
           | 'prism'
           | 'organization'
           | 'developers/studio'
           | 'developers/cli'
+          | 'developers/argus'
           | 'developers/seed'
           | 'developers/prism'
           | 'developers/feeds';
@@ -1112,7 +1224,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Sends welcome and new-post emails once enabled. Set Public Site URL in Site Settings first.
+ * Enables welcome emails and optional publication notifications. Set Public Site URL in Site Settings first.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mail-settings".
@@ -1156,6 +1268,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   darkIcon?: T;
   lightAccent?: T;
   darkAccent?: T;
+  homeStyle?: T;
   headline?: T;
   headlineZh?: T;
   tagline?: T;
@@ -1188,6 +1301,38 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         zh?: T;
         href?: T;
         hidden?: T;
+        id?: T;
+      };
+  catalogReady?: T;
+  products?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        live?: T;
+        isNew?: T;
+        listed?: T;
+        publishAt?: T;
+        previousRelease?: T;
+        summary?: T;
+        summaryZh?: T;
+        action?: T;
+        actionZh?: T;
+        url?: T;
+        scenes?:
+          | T
+          | {
+              kind?: T;
+              heading?: T;
+              headingZh?: T;
+              body?: T;
+              bodyZh?: T;
+              image?: T;
+              label?: T;
+              labelZh?: T;
+              href?: T;
+              id?: T;
+            };
         id?: T;
       };
   studioCard?: T;

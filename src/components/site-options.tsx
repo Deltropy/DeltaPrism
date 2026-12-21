@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useContext, useMemo } from 'react'
+import { liveProducts, productPath } from '@/lib/products'
 import { isAdminLink } from '@/lib/admin-links'
 import type { SiteSetting } from '@/payload-types'
 import { ENABLED_NAV_GROUPS, type NavGroupConfig } from '@/config/site'
@@ -18,6 +19,7 @@ export function useOptions() {
     const value = (locale.startsWith('zh') && s[(String(key) + 'Zh') as keyof SiteSetting]) || s[key]
     return typeof value === 'string' ? value : ''
   }
+  const products = useMemo(()=>liveProducts(s,preset).filter(p=>p.listed),[s,preset])
   const groups = useMemo(() => {
     const newsroom = s.newsroom !== false
     const result: NavGroupConfig[] = []
@@ -31,12 +33,22 @@ export function useOptions() {
       const filtered = items.filter(i =>
         (!newsroom || !['/news','/news?category=organization'].includes(i.href)) &&
         (!s.hideAdminEntry || !isAdminLink(i.href)))
-      if (group.id === 'products' && preset) {
-        const argus = { href: '/product/argus', label: { en: 'Argus', zh: 'Argus' }, description: { en: '', zh: '' } }
-        if (!s.links?.some(item => item.href === argus.href) && !filtered.some(item => item.href === argus.href)) {
-          const cliAt = filtered.findIndex(item => item.href === '/products/cli')
-          filtered.splice(cliAt >= 0 ? cliAt + 1 : Math.min(2, filtered.length), 0, argus)
+      if (group.id === 'developers' && preset && s.links?.length) {
+        const guide = group.items.find(item => item.href === '/developers/argus')
+        if (guide && !s.links.some(item => item.href === guide.href)) {
+          filtered.splice(Math.min(2, filtered.length), 0, guide)
         }
+      }
+      if (group.id === 'products' && preset) {
+        const extra = filtered.filter(item=>!/^\/product\/|^\/products\/cli$/.test(item.href))
+        const entries = products.flatMap(product=>{
+          const href = productPath(product.slug)
+          if (s.links?.some(item=>item.href===href && item.hidden)) return []
+          const old = filtered.find(item=>item.href===href)
+          const label = {en:product.name,zh:product.name}
+          return [old ? {...old,...(s.catalogReady ? {label} : {})} : {href,label,description:{en:'',zh:''}}]
+        })
+        filtered.splice(0,filtered.length,...entries,...extra)
       }
       if (group.id === 'organization') {
         const shortcuts = [
@@ -62,8 +74,8 @@ export function useOptions() {
         .map(([href,en,zh]) => ({ href, label: { en, zh }, description: { en: '', zh: '' } })),
     })
     return result
-  }, [s])
-  return { s, copy, groups }
+  }, [s, preset, products])
+  return { s, copy, groups, products }
 }
 export function PublicOptions({ value, children, preset = false }: { preset?: boolean; value: Partial<SiteSetting>; children: React.ReactNode }) {
   return <IsPreset.Provider value={preset}><SiteOptions.Provider value={value}>{children}</SiteOptions.Provider></IsPreset.Provider>

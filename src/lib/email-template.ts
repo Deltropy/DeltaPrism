@@ -25,6 +25,7 @@ export interface EmailOptions {
   linkHint?: string
   footnote?: string
   reason: string
+  preferencesUrl?: string
   unsubscribe?: EmailAction
 }
 
@@ -114,6 +115,8 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
   if (action) lines.push(`${action.label}: ${action.url}`, '')
   if (options.footnote) lines.push(options.footnote, '')
   lines.push('—', options.reason)
+  const manage = options.locale === 'zh' ? '管理订阅偏好' : 'Manage preferences'
+  if (options.preferencesUrl) lines.push(manage + ': ' + options.preferencesUrl)
   if (unsubscribe) lines.push(`${unsubscribe.label}: ${unsubscribe.url}`)
   lines.push(`${brand.name} · ${brand.url}`)
   const plain = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()
@@ -145,6 +148,8 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
     ? `<p class="email-muted" style="margin:20px 0 0;padding-top:16px;border-top:1px solid #f1f5f9;font-family:${brand.font};font-size:13px;line-height:1.65;color:#64748b;">${multiline(options.footnote)}</p>`
     : ''
 
+  const preferencesHtml = options.preferencesUrl
+    ? ` &nbsp;·&nbsp; <a href="${escapeHtml(options.preferencesUrl)}" style="color:#64748b;text-decoration:underline;">${manage}</a>` : ''
   const unsubscribeFooterHtml = unsubscribe
     ? ` &nbsp;·&nbsp; <a href="${escapeHtml(unsubscribe.url)}" target="_blank" rel="noopener" class="email-unsubscribe-link" style="color:#64748b;text-decoration:underline;">${escapeHtml(unsubscribe.label)}</a>`
     : ''
@@ -229,7 +234,7 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
               <p style="margin:0;">
                 <a href="${escapeHtml(brand.url)}" class="email-footer-link" target="_blank" rel="noopener" style="color:#475569;text-decoration:none;font-weight:500;">${escapeHtml(brand.name)}</a>
                 &nbsp;·&nbsp;
-                <a href="${escapeHtml(brand.url)}" target="_blank" rel="noopener" style="color:#64748b;text-decoration:underline;">${escapeHtml(brand.url)}</a>${unsubscribeFooterHtml}
+                <a href="${escapeHtml(brand.url)}" target="_blank" rel="noopener" style="color:#64748b;text-decoration:underline;">${escapeHtml(brand.url)}</a>${preferencesHtml}${unsubscribeFooterHtml}
               </p>
             </td>
           </tr>
@@ -248,6 +253,7 @@ export function welcomeSubscriptionEmail(
   input: {
     locale: 'zh' | 'en'
     url: string
+    preferencesUrl?: string
     unsubscribeLabel: string
     unsubscribeUrl: string
   },
@@ -263,11 +269,11 @@ export function welcomeSubscriptionEmail(
       paragraphs: zh
         ? [
             `你已成功订阅「${brand.name}」的邮件更新，无需额外确认。`,
-            '有新文章或重要动态发布时，我们会直接发送到你的邮箱；随时可在邮件底部一键退订。',
+            '我们会按照你的偏好发送编辑选中的文章。你可以随时调整偏好或退订。',
           ]
         : [
             `You are now subscribed to updates from ${brand.name}. No further confirmation is needed.`,
-            'New articles and announcements will arrive in your inbox. You can unsubscribe at any time from the footer link.',
+            'We send editor-selected posts matching your preferences. You can adjust your preferences or unsubscribe at any time.',
           ],
       action: { label: zh ? '访问网站' : 'Visit website', url: input.url },
       linkHint: zh ? '或复制链接打开：' : 'Or open directly:',
@@ -275,6 +281,7 @@ export function welcomeSubscriptionEmail(
       reason: zh
         ? `你收到这封邮件，是因为你订阅了 ${brand.name} 的更新。`
         : `You received this email because you subscribed to updates from ${brand.name}.`,
+      preferencesUrl: input.preferencesUrl,
       unsubscribe: { label: input.unsubscribeLabel, url: input.unsubscribeUrl },
     }),
   }
@@ -287,6 +294,7 @@ export function newsletterEmail(
     title: string
     excerpt?: string | null
     url: string
+    preferencesUrl?: string
     unsubscribeLabel: string
     unsubscribeUrl: string
   },
@@ -306,6 +314,7 @@ export function newsletterEmail(
       reason: zh
         ? `你收到这封邮件，是因为你在 ${brand.name} 订阅了文章更新。`
         : `You are receiving this email because you subscribed to updates from ${brand.name}.`,
+      preferencesUrl: input.preferencesUrl,
       unsubscribe: { label: input.unsubscribeLabel, url: input.unsubscribeUrl },
     }),
   }

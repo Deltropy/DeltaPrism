@@ -36,6 +36,7 @@ const paths: Record<string, Labels> = {
   '/changelog': ['Changelog','更新日志','更新日誌','更新履歴','Änderungsprotokoll','Journal des versions','Registro de cambios'],
   '/developers/studio': ['Run DeltaRAG Studio','部署 DeltaRAG Studio','部署 DeltaRAG Studio','DeltaRAG Studio の実行','DeltaRAG Studio ausführen','Exécuter DeltaRAG Studio','Ejecutar DeltaRAG Studio'],
   '/developers/cli': ['CLI guide','命令行指南','命令列指南','CLI ガイド','CLI-Anleitung','Guide CLI','Guía CLI'],
+  '/developers/argus': ['Argus guide','Argus 指南','Argus 指南','Argus ガイド','Argus-Anleitung','Guide Argus','Guía Argus'],
   '/developers/seed': ['DeltaSeed guide','DeltaSeed 指南','DeltaSeed 指南','DeltaSeed ガイド','DeltaSeed-Anleitung','Guide DeltaSeed','Guía DeltaSeed'],
   '/developers/prism': ['Deploy DeltaPrism','部署 DeltaPrism','部署 DeltaPrism','DeltaPrism の配置','DeltaPrism bereitstellen','Déployer DeltaPrism','Desplegar DeltaPrism'],
   '/developers/feeds': ['Feed integration','订阅源接入','訂閱源接入','フィード連携','Feed-Integration','Intégration des flux','Integración de fuentes'],
@@ -52,6 +53,8 @@ export function pageTitle(path: string, settings: Partial<SiteSetting>, locale: 
     const custom = (locale.startsWith('zh') && settings.newsTitleZh) || settings.newsTitle
     if (custom && custom !== 'Blog & Newsroom' && custom !== '博客与动态') return custom
   }
+  const product = settings.products?.find(p=>p.live && (p.slug==='cli'?'/products/cli':'/product/'+p.slug)===path)
+  if (product) return product.name
   if (productNames[path]) return productNames[path]
   if (paths[path]) return paths[path][localeOrder.indexOf(locale)]
   const custom = settings.links?.find(item => !item.hidden && item.href === path)

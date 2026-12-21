@@ -1,5 +1,6 @@
+import { paintSignals } from './radar'
 import { useEffect, useRef } from 'react'
-import { useSite } from '@/components/theme-provider'
+import { usePrism } from './sdk'
 
 interface OrbitDot {
   ring: number
@@ -11,8 +12,9 @@ interface OrbitDot {
   wobble: number
 }
 
-export function useArgusCanvas() {
-  const { resolvedTheme } = useSite()
+export function useArgusCanvas(theme?:string) {
+  const context = usePrism()
+  const resolvedTheme = theme || context.resolvedTheme
   const heroRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const themeRef = useRef(resolvedTheme)
@@ -25,6 +27,7 @@ export function useArgusCanvas() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const marks = Array.from(zone.querySelectorAll<HTMLElement>('[data-signal]'))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame: number | null = null
     let previous: number | undefined
@@ -118,14 +121,15 @@ export function useArgusCanvas() {
       const dark = themeRef.current === 'dark'
       const activeStrength = reduced.matches ? 0 : strength
 
-      // Center sits low-middle so orbital arcs rise gracefully beneath the hero title
       const cx = w * 0.5 + ptrX * activeStrength * 36
-      const cy = h * 0.74 + ptrY * activeStrength * 22
-      const rx = Math.min(w * 0.44, h * 1.42)
-      const ry = Math.min(h * 0.86, rx * 0.58)
+      const cy = h * 0.5 + ptrY * activeStrength * 12
+      const rx = Math.min(w * 0.45, h * 1.58)
+      const ry = Math.min(h * 0.454, rx * 0.65)
 
       // Subtle radar sweep angle
-      const sweep = (ms * 0.00055) % (Math.PI * 2)
+      const sweep = (4.4 + ms * 0.00055) % (Math.PI * 2)
+
+      paintSignals(ctx, marks, cx, cy, rx, ry, sweep, dark, reduced.matches)
 
       // Faint hairline orbital tracks
       ctx.lineWidth = 1

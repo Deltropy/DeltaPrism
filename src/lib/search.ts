@@ -1,5 +1,6 @@
 import { demo } from './preset'
-import { articles, announcements, members, pages } from './public-content'
+import { liveProducts, productPath } from "./products"
+import { settings, articles, announcements, members, pages } from './public-content'
 import { getAllStudies } from './content/studies'
 import { getSnapshotChangelog } from './changelog'
 import { announcementHref, announcementTitle } from './announcements'
@@ -57,6 +58,13 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
     }
   }
 
+  for(const p of liveProducts(await settings(),demo)) {
+    const href=productPath(p.slug)
+    const description=NAV_GROUPS.find(g=>g.id==='products')?.items.find(i=>i.href===href)?.description
+    const subtitle=(isZh && p.summaryZh) || p.summary || (demo && description?.[isZh?'zh':'en']) || ''
+    if(p.listed && matches([p.name,p.summary,p.summaryZh,href,subtitle].join(' '),q))
+      hits.push({type:'product',title:p.name,subtitle,href})
+  }
   if (!demo) return hits.slice(0, 24)
 
   const graphTitle = isZh ? '知识图谱 · 引用关系网络' : 'Knowledge Graph · Citation Network'
@@ -69,6 +77,7 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
 
   for (const group of NAV_GROUPS.filter(item => item.id === 'products' || item.id === 'developers')) {
     for (const item of group.items) {
+      if (group.id==="products" && item.href!=="/products") continue
       if (hits.some(hit => hit.href === item.href)) continue
       const title = isZh ? item.label.zh : item.label.en
       const subtitle = isZh ? item.description.zh : item.description.en

@@ -2,8 +2,10 @@
 
 import Image from 'next/image'
 import React from 'react'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import { ArrowRight, ArrowUpRight, Globe, Radar, Layers, Monitor, Terminal } from 'lucide-react'
+import { isAdminLink } from '@/lib/admin-links'
+import { newProductLabel, productPath, safeProductLink } from '@/lib/products'
 import { useOptions } from '@/components/site-options'
 import { useSite } from '@/components/theme-provider'
 import { SITE_CONFIG } from '@/config/site'
@@ -11,8 +13,9 @@ import { ArtCanvas, type ArtVariant } from '@/components/art-canvas'
 
 export default function ProductsPage() {
   const { locale } = useSite()
-  const { s, copy } = useOptions()
+  const { s, copy, products: listed } = useOptions()
   const isZh = locale.startsWith('zh')
+  const newText = newProductLabel(locale)
 
   const products: Array<{
     slug: string
@@ -111,7 +114,19 @@ export default function ProductsPage() {
       </div>
 
       <div className="mt-12 grid gap-7 md:grid-cols-2">
-        {products.map((item) => {
+        {listed.map(product => {
+          const {slug,name} = product
+          const base = products.find(row=>row.slug===slug)
+          const href = productPath(slug)
+          const url = s.hideAdminEntry && product.url && isAdminLink(product.url) ? '' : safeProductLink(product.url)
+          const item = {
+            slug,name,href,icon:base?.icon || Globe,tag:base?.tag || name,
+            variant:base ? base.variant : 'prism-aurora' as const,
+            description:(isZh && product.summaryZh) || product.summary || base?.description,
+            secondaryHref:url || base?.secondaryHref || '',
+            secondaryExternal:url ? url.startsWith('https:') : base?.secondaryExternal,
+            secondaryLabel:(isZh && product.actionZh) || product.action || (url ? (isZh?'了解更多':'Learn more') : base?.secondaryLabel),
+          }
           const Icon = item.icon
           return (
             <div
@@ -133,12 +148,15 @@ export default function ProductsPage() {
                   </div>
                 )}
                 <div className="p-7 sm:p-9">
-                  <div className="dp-kicker inline-flex items-center gap-2 text-[var(--accent)]">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{item.tag}</span>
+                  <div className="flex items-center gap-2.5">
+                    <div className="dp-kicker inline-flex items-center gap-2 text-[var(--accent)]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{item.tag}</span>
+                    </div>
+                    {product.isNew && <span className="dp-new-mark">{newText}</span>}
                   </div>
                   <h2 className="mt-3 text-3xl font-medium dp-title">{item.name}</h2>
-                  <p className="mt-3 text-base leading-relaxed text-[var(--dim)]">{item.slug === 'argus' ? item.description : copy(item.slug === 'cli' ? 'cliIntro' : item.slug === 'deltaseed' ? 'seedIntro' : item.slug === 'deltaprism' ? 'prismIntro' : 'studioIntro') || item.description}</p>
+                  <p className="mt-3 text-base leading-relaxed text-[var(--dim)]">{!base || product.summary || (isZh && product.summaryZh) || slug === 'argus' ? item.description : copy(item.slug === 'cli' ? 'cliIntro' : item.slug === 'deltaseed' ? 'seedIntro' : item.slug === 'deltaprism' ? 'prismIntro' : 'studioIntro') || item.description}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-4 px-7 pb-8 sm:px-9">
@@ -149,7 +167,7 @@ export default function ProductsPage() {
                   <span>{isZh ? '查看详情' : 'Explore'}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                {item.secondaryExternal ? (
+                {!item.secondaryHref ? null : item.secondaryExternal ? (
                   <a
                     href={item.secondaryHref}
                     target="_blank"

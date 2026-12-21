@@ -4,6 +4,7 @@ import { VaultEmbed, noteAnchors } from './vault-render'
 import { FileCard } from './file-preview'
 import { findAsset, isNonMediaFile } from '@/lib/content/vault-files'
 import type { EditorialPost } from '@/lib/content/posts'
+import { ArticleLink, isArticle } from './article-link'
 import Markdown from 'react-markdown'
 import gfm from 'remark-gfm'
 import math from 'remark-math'
@@ -97,6 +98,7 @@ export function MarkdownArticle({ source, embeds }: { source: string; embeds?:Ed
         a({href,children,...rest}) {
           const { node: _node, ...props } = rest as typeof rest & { node?: unknown }
           if (typeof href === 'string') {
+            if (isArticle(href)) return <ArticleLink href={href} {...props}>{children}</ArticleLink>
             const asset = findAsset(href, embeds)
             if (asset && isNonMediaFile(asset.mime, asset.filename)) {
               const label = textOf(children).trim()

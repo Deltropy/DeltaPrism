@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { ArticleLink as Link, useArticleNavigation } from '../news/article-link'
 import {
   useCallback,
   useEffect,
@@ -310,6 +310,7 @@ function RelationGroup({ title, items, lang, onPick }: {
 }
 
 export function KnowledgeGraph({ data, initialFocus }: { data: KnowledgeGraphData; initialFocus?: string }) {
+  const { navigate, indicator } = useArticleNavigation()
   const { locale, resolvedTheme } = useSite()
   const zh = locale.startsWith('zh')
   const lang: 'zh' | 'en' = zh ? 'zh' : 'en'
@@ -824,7 +825,7 @@ export function KnowledgeGraph({ data, initialFocus }: { data: KnowledgeGraphDat
   }
 
   function activateNode(node: SimNode) {
-    if (node.kind === 'post') window.location.assign(node.url)
+    if (node.kind === 'post') navigate(node.url)
     else window.open(node.url, '_blank', 'noopener,noreferrer')
   }
 
@@ -1005,6 +1006,7 @@ export function KnowledgeGraph({ data, initialFocus }: { data: KnowledgeGraphDat
 
   return (
     <main className="kg-page">
+      {indicator}
       <header className="kg-head">
         <p className="kg-overline"><Network size={14} aria-hidden="true" />{zh ? '组织 · 知识图谱' : 'Organization · Knowledge Graph'}</p>
         <h1 className="dp-display">{zh ? '知识图谱' : 'Knowledge Graph'}</h1>

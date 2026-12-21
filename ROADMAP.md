@@ -1,6 +1,6 @@
 # DeltaPrism 路线图
 
-DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.8**。
+DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.9**。
 
 产品边界保持不变：做好可自托管的官网、资讯、开发者文档、研究档案与订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
@@ -8,14 +8,15 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台�
 
 | 项目 | 状态 |
 | --- | --- |
-| 当前发布版本 | `v0.1.8`，多架构镜像 `ghcr.io/deltropy/deltaprism:v0.1.8`（`linux/amd64`、`linux/arm64`） |
-| 远程 CI/CD | `main` 与 `v0.1.7` 标签的 `verify` / `image` / `release` 流水线均已通过 |
+| 当前发布版本 | `v0.1.9`，多架构镜像 `ghcr.io/deltropy/deltaprism:v0.1.9`（`linux/amd64`、`linux/arm64`） |
+| 远程 CI/CD | `main` 与发布标签的 `verify` / `image` / `release` 流水线持续校验并发布多架构镜像 |
 | 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由；支持后台 `Redirects` 规则扩展 |
-| 首页与阅读体验 | 海洋首屏、七语言界面、亮暗主题、统一左侧「作者 + 目录」阅读边栏、PWA 支持 |
+| 首页与阅读体验 | 海洋首屏 / 简约平铺双风格、产品「新」字样配置、七语言界面、亮暗主题、统一左侧「作者 + 目录」阅读边栏、PWA 支持 |
+| 产品与独立落地页 | 后台产品编排与定时发布、独立构建与版本化落地页发布/预览/回滚（含 Argus 独立工程与 CLI） |
 | 内容与研究档案 | 常规文章、开发者文档（`/developers/*`）与 Stage 0–Exp 10 实验报告（`/experiments/*`）均支持全量 CRUD |
 | 更新日志页 | 实时拉取 DeltaRAG Studio、DeltaSeed 与 DeltaPrism 的 GitHub `CHANGELOG.md`，离线回退本地快照 |
 | 成员与权限 | 成员资料 1:1 绑定后台账号，支持邀请码注册、管理员审批、30 天登录与右上角成员头像 |
-| 自动化与 AI 接入 | 内置 45 个 MCP 工具（Streamable HTTP / SSE）、Obsidian Vault 双向同步、Webhook 与全集合批量管理 |
+| 自动化与 AI 接入 | 内置 51 个 MCP 工具（Streamable HTTP / SSE）、Obsidian Vault 双向同步、Webhook 与全集合批量管理 |
 
 ---
 
@@ -44,6 +45,20 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台�
 ---
 
 ## 已发布版本
+
+### v0.1.9 — 独立落地页发布、产品管理、简约平铺首页与精细化邮件控制
+
+- [x] **独立落地页版本化发布**：支持通过 Vite 独立构建并上传脚本与样式包（含 `landings/argus` 独立工程），管理员可在线预览、立即/定时发布、取消排期、回滚历史版本或恢复 CMS 渲染，并支持外部 HTTPS 沙箱嵌入。
+- [x] **产品管理与定时切换**：在「站点设置 → 产品」支持增删改排产品、双语简介与链接、可复用落地页场景、上下线与定时发布（定时切换前原路径保留当前线上版本）。
+- [x] **简约平铺首页与产品「新」字样**：新增「简约平铺」首页风格，优化双列中间渐变衔接，并支持按产品开启苹果风格的橙色非衬线「新 / New」字样（随七语言切换，Deltropy 预设默认给 Argus 开启）。
+- [x] **Agent 远程管理与 51 个 MCP 工具**：新增 `pnpm landing` CLI 与 `products_get` / `products_apply` / `landing_*` 六个 MCP 工具，支持版本校验与预检回滚。
+- [x] **订阅偏好与管理员手动邮件**：读者可自选资讯分类、仅接收置顶文章与语言并通过签名链接随时修改；文章首次立即发布改为显式勾选推送；管理员可在后台向选定或全部有效收件人分批发送自定义邮件。
+- [x] **阅读导航与 Argus 体验完善**：补齐文章跳转骨架屏与服务端分类首屏渲染，新增 Argus 开发者指南与完整交互式调研演示。
+
+### v0.1.8 — Argus 产品展示、动态 OG 卡片、增强检索与备份恢复
+
+- [x] **Argus 产品展示**：上线 `/product/argus`、中英双语发布与架构文章，并接入首页、产品页、导航、搜索与站点地图。
+- [x] **动态 OG 分享图、增强 `⌘K` 检索与运营洞察**：新增 `/api/og` 分享卡片、支持知识图谱与高亮的 `⌘K` 搜索、无 Cookie 阅读统计、站长验证与隐私统计配置，以及一键整站 JSON 备份恢复（`/api/admin/import`）。
 
 ### v0.1.7 — 统一阅读体验、全量 CRUD、内容组织与邮件重构
 
@@ -109,7 +124,7 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客与研究发布平台�
 
 按顺序推进，前一项收口后再打开下一阶段：
 
-1. **生产升级到 `v0.1.7`**：备份生产库与媒体卷，在恢复副本验证数据库结构同步后，将镜像切换至 `ghcr.io/deltropy/deltaprism:v0.1.7` 并重建容器；Deltropy 站点按需执行 `SITE_PRESET=deltropy pnpm seed` 同步预设实验报告与页面。
+1. **生产升级到 `v0.1.9`**：备份生产库与媒体卷，在恢复副本验证 `deploy/README.md#v019` 中的五份增量迁移脚本后，将镜像切换至 `ghcr.io/deltropy/deltaprism:v0.1.9` 并重建容器。
 2. **内容与站点运营**：在后台完善成员资料、中英文公告、`deltropy.com` 与 `deltarag.org` 各自的公网 URL，以及按需开启评论区与重定向规则。
 3. **快照维护**：每次 DeltaRAG Studio 发版更新 `content/changelog/snapshot.md`；每次 DeltaPrism 发版前运行 `pnpm changelog:sync` 更新 `content/changelog/deltaprism.md`。
 4. **启动 `v0.2.0`**：依次落地无 Cookie 阅读统计、自定义 `<head>` 验证标签、动态 OG 分享图、全站 `⌘K` 检索与一键备份恢复。

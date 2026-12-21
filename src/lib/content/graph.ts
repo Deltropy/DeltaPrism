@@ -1,6 +1,8 @@
 import type { Payload } from 'payload'
 import type { Locale } from '../i18n'
-import { references, vaultIndex, type VaultItem } from './vault'
+import { visiblePosts } from '../posts-visibility'
+import type { EditorialPost } from './posts'
+import { publicReferences, vaultIndex, type VaultItem } from './vault'
 
 export interface GraphTitle {
   en: string
@@ -52,7 +54,7 @@ export async function knowledgeGraph(client: Payload): Promise<KnowledgeGraphDat
   const [{ docs: notes }, { docs: media }] = await Promise.all([
     client.find({
       collection: 'posts', depth: 0, pagination: false, locale: 'all', draft: false,
-      where: { _status: { equals: 'published' } },
+      where: visiblePosts(),
       select: {
         slug: true, vaultPath: true, aliases: true, markdown: true, title: true, excerpt: true,
         category: true, tags: true, publishedAt: true,
@@ -64,6 +66,39 @@ export async function knowledgeGraph(client: Payload): Promise<KnowledgeGraphDat
     }),
   ])
 
+  const mediaItems: VaultItem[] = media.flatMap(item => item.filename && item.url ? [{
+    path: item.vaultPath || item.filename,
+    aliases: [item.filename],
+    url: item.url,
+    mime: item.mimeType || '',
+    alt: typeof item.alt === 'string' ? item.alt : undefined,
+    filename: item.filename,
+    size: item.filesize ?? undefined,
+  }] : [])
+  return buildGraph(notes, mediaItems)
+}
+
+type GraphNote = {
+  slug: string
+  title: unknown
+  excerpt?: unknown
+  markdown?: unknown
+  category?: string | null
+  tags?: string[] | null
+  publishedAt?: string | null
+  vaultPath?: string | null
+  aliases?: string[] | null
+}
+
+export function presetGraph(posts: EditorialPost[]) {
+  return buildGraph(posts.map(post => ({
+    ...post,
+    title: { en: post.title.en, 'zh-CN': post.title.zh },
+    excerpt: { en: post.excerpt.en, 'zh-CN': post.excerpt.zh },
+  })), [])
+}
+
+function buildGraph(notes: GraphNote[], mediaItems: VaultItem[]): KnowledgeGraphData {
   const postItems = notes.map(note => ({
     slug: note.slug,
     path: note.vaultPath || note.slug + '.md',
@@ -74,15 +109,6 @@ export async function knowledgeGraph(client: Payload): Promise<KnowledgeGraphDat
       ...Object.values(note.title as unknown as TextMap).filter((value): value is string => typeof value === 'string' && !!value),
     ],
   }))
-  const mediaItems: VaultItem[] = media.flatMap(item => item.filename && item.url ? [{
-    path: item.vaultPath || item.filename,
-    aliases: [item.filename],
-    url: item.url,
-    mime: item.mimeType || '',
-    alt: typeof item.alt === 'string' ? item.alt : undefined,
-    filename: item.filename,
-    size: item.filesize ?? undefined,
-  }] : [])
   const lookup = vaultIndex([...postItems, ...mediaItems])
 
   const edgeKeys = new Set<string>()
@@ -104,7 +130,7 @@ export async function knowledgeGraph(client: Payload): Promise<KnowledgeGraphDat
       const text = texts[locale]
       if (!text) continue
       if (text.includes('[')) {
-        for (const ref of references(text, { rootRelative: true })) {
+        for (const ref of publicReferences(text)) {
           const item = lookup(postItems[index].path, ref.target)
           if (!item) continue
           if (item.slug) {

@@ -1,3 +1,6 @@
+import { preserveProductRelease, releasedProducts } from '../lib/product-publishing'
+import { productFieldsList } from './product-fields'
+import { defaultProducts } from '../lib/products'
 import { missingSettings } from '../config/deltropy-settings'
 import { demo, siteUrl, validPublicUrl } from '../lib/preset'
 import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
@@ -39,11 +42,18 @@ export const SiteSettings: GlobalConfig = {
       en: 'Refresh the site after saving. Blank fields fall back to defaults. Never store secrets here.',
     },
   },
-  hooks: { afterRead: [({ doc, context }) => {
+  hooks: { beforeChange:[preserveProductRelease], beforeOperation:[({operation,args})=>{
+    // Payload normalizes missing arrays to [] during field validation.
+    if(operation !== 'update' || !args?.data) return
+    if (args.data.products !== undefined) args.data.catalogReady = true
+    else delete args.data.catalogReady
+  }], afterRead: [({ doc, context, overrideAccess, req }) => {
+    if (demo && !doc.catalogReady && !doc.products?.length && !context.rawSettings) doc.products = defaultProducts()
     if (demo && !context.rawSettings) {
       if (doc.studioUrl === 'https://app.deltarag.org') doc.studioUrl = 'https://studio.deltropy.com'
       Object.assign(doc, missingSettings(doc))
     }
+    if (!overrideAccess && !isStaffUser(req?.user) && doc.products) doc.products = releasedProducts(doc.products)
     for (const item of doc.links ?? []) {
       if (item.href === '/experiments' && /^(实验|研究)中心\s*[（(]00[–—-]10[）)]$/.test(item.zh)) item.zh = '研究中心'
     }
@@ -94,6 +104,11 @@ export const SiteSettings: GlobalConfig = {
     {
       label: { zh: '首页', en: 'Home' },
       fields: [
+        {name:'homeStyle',type:'select',label:{zh:'首页风格',en:'Homepage style'},defaultValue:'classic',required:true,
+          options:[
+            {value:'classic',label:demo ? {zh:'海底白门',en:'Ocean doorway'} : {zh:'经典首页',en:'Classic'}},
+            {value:'tiles',label:{zh:'简约平铺',en:'Minimal tiles'}},
+          ]},
         pair('headline', { zh: '主标题', en: 'Headline' }),
         pair('tagline', { zh: '副标题', en: 'Tagline' }),
         pair('mission', { zh: '一句话定位', en: 'Mission' }),
@@ -161,12 +176,14 @@ export const SiteSettings: GlobalConfig = {
     },
     {
       label: { zh: '产品', en: 'Products' },
-      admin: demo ? {} : { condition: () => false },
       fields: [
+        ...productFieldsList,
+        {type:'collapsible',label:{zh:'原有页面文案',en:'Original page copy'},admin:{initCollapsed:true,...(demo ? {} : {condition:()=>false})},fields:[
         productFields('studio', 'DeltaRAG Studio'),
         productFields('cli', 'DeltaRAG-CLI'),
         productFields('seed', 'DeltaSeed'),
         productFields('prism', 'DeltaPrism'),
+        ]},
       ],
     },
     {
@@ -196,7 +213,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'target',
               label: { zh: '目标页面', en: 'Target Page' },
               required: true,
-              options: ['studio', 'cli', 'seed', 'prism', 'organization', 'developers/studio', 'developers/cli', 'developers/seed', 'developers/prism', 'developers/feeds'],
+              options: ['studio', 'cli', 'argus', 'seed', 'prism', 'organization', 'developers/studio', 'developers/cli', 'developers/argus', 'developers/seed', 'developers/prism', 'developers/feeds'],
             },
             pair('heading', { zh: '标题', en: 'Heading' }),
             { type: 'textarea', name: 'body', label: { zh: '正文（EN）', en: 'Body (EN)' } },

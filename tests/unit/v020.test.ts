@@ -47,6 +47,7 @@ test('backup import schema validates payloads and strips sensitive fields', () =
     createdAt: '2026-01-01',
     registrationInviteCode: 'secret',
     slug: 'hello',
+    notifySubscribers: true,
   })
   expect(sanitized).toEqual({ slug: 'hello' })
   expect(pickLocalizedField({ en: 'Hello', 'zh-CN': '你好' }, 'zh-CN')).toBe('你好')

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { cms, settings } from '@/lib/public-content'
-import { knowledgeGraph, type KnowledgeGraphData } from '@/lib/content/graph'
+import { getAllEditorialPosts } from '@/lib/content/preset-posts'
+import { reports } from '@/lib/content/reports'
+import { knowledgeGraph, presetGraph, type KnowledgeGraphData } from '@/lib/content/graph'
 import { KnowledgeGraph } from '@/components/graph/knowledge-graph'
 import { homeTitle } from '@/lib/site-metadata'
 import { demo } from '@/lib/preset'
@@ -19,6 +21,6 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
   const client = await cms()
   const data: KnowledgeGraphData = client
     ? await knowledgeGraph(client)
-    : { nodes: [], edges: [], postCount: 0, fileCount: 0 }
+    : demo ? presetGraph([...getAllEditorialPosts(), ...reports]) : { nodes: [], edges: [], postCount: 0, fileCount: 0 }
   return <KnowledgeGraph data={data} initialFocus={focus} />
 }

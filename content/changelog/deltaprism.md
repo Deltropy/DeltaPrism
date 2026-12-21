@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.9 — 2026-12-21
+
+### Added
+
+- **Independent landing pages**. Build the [Argus pilot](landings/argus/README.md) with Vite and upload a versioned script and stylesheet. Administrators can preview drafts, publish immediately, schedule or cancel a release, roll back to an earlier build, and restore the CMS page. PostgreSQL stores the builds. The host supplies language, theme, navigation and custom sections, and falls back to the CMS if a bundle fails to load. External HTTPS pages use a sandboxed frame.
+- **Product management**. Create, reorder, edit and remove products in Site Settings. Configure bilingual copy, links, reusable scenes, listing visibility and publication time. A scheduled edit keeps the previous public content available until the switch.
+- **Homepage layouts**. Choose the original homepage or Minimal Tiles. Tiles follow the site’s light and dark themes with a full-width lead, paired desktop panels with a soft center blend, individual mobile rows and optional cover images. Enable the orange sans-serif “New” text per product on product cards. The Deltropy preset starts with Argus marked as new.
+- **Agent publishing**. The CLI and six new MCP tools bring the total to 51. Use `products_get` and `products_apply` for revision-checked edits and dry runs. Use `landing_upload`, `landing_versions`, `landing_preview` and `landing_release` for code releases.
+- **Email controls**. Subscribers can choose topics, featured articles only and language, and manage preferences from a signed email link. Administrators can compose messages for selected or all approved accounts or active subscribers, review recipients and track batch results.
+
+### Changed and fixed
+
+- **Article navigation**. Show the article skeleton while navigating from the homepage, newsroom, tags, archive, search, product pages, the graph and article links. Render the requested newsroom category on the server so that the lead link stays stable during hydration. Defer admin navigation requests until clicked. Reuse parsed link positions and fetch article data concurrently while resolving visibility on each request.
+- **Argus**. Added a developer guide and completed navigation for upgraded sites, the organization page, search and sitemap. The bilingual scroll demo follows a question through a research map, platform scan, evidence review, source changes and local setup. It supports reduced motion.
+- **Publication email**. Each immediate first publication now requires explicit opt-in in the editor or MCP, in addition to the site email switches. Draft saves and edits do not send updates. Scheduled posts do not trigger delayed email. The delivery hook reads saved translations in the publishing transaction and reports matching, acceptance and failures.
+- **Backups**. Include subscriber topic and featured-only preferences in JSON exports and MCP lists. Discard one-time mail instructions on import. Independent build artifacts require a PostgreSQL backup.
+- **Knowledge graph**. Render preset references without a database and exclude future posts from public graph and backlink results.
+- **PWA service worker**. Skip service worker registration on local development and restrict `/_next/static/` cache-first storage to immutable production bundles to prevent stale dev chunks and hydration mismatches.
+
+### Upgrade from v0.1.8
+
+Back up PostgreSQL and apply [the five migrations in order](deploy/README.md#v019) before starting the new image. No reseed is required. Review the publication email change with editors. Only upload reviewed code, as preview and publication execute scripts on the site origin. Keep independent release artifacts in your database backups.
+
 ## v0.1.8 — 2026-12-21
 
 ### Added

@@ -3,8 +3,9 @@
 import { AnnouncementBanner } from '@/components/home/announcement-banner'
 import type { PublicAnnouncement } from '@/lib/announcements'
 
+import { productPath } from '@/lib/products'
 import { isAdminLink } from '@/lib/admin-links'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import { Preferences } from './preferences'
 import { CommandSearch } from './command-search'
 import { useOptions } from './site-options'
@@ -13,7 +14,7 @@ import { SubscribeBand } from './subscribe-band'
 import type { EditorialPost } from '@/lib/content/posts'
 
 export function PlainHeader() {
-  const { s } = useOptions()
+  const { s, products } = useOptions()
   const { locale, resolvedTheme } = useSite()
   const zh = locale.startsWith('zh')
   const logo = resolvedTheme === 'dark' && s.darkLogo || s.logo
@@ -22,6 +23,7 @@ export function PlainHeader() {
       {logo && <img alt="" src={logo} className="h-8"/>}{s.organization || 'My Site'}
     </Link>
     {s.links?.map(item => item.href && !item.hidden && (!s.hideAdminEntry || !isAdminLink(item.href)) && !['/news','/organization/members'].includes(item.href) && <Link key={item.id} href={item.href}>{zh && item.zh || item.en}</Link>)}
+    {s.nav_products !== false && products.map(p=><Link key={p.slug} href={productPath(p.slug)}>{p.name}</Link>)}
     {s.nav_organization !== false && <details className="relative">
       <summary className="cursor-pointer">{zh ? '组织' : 'Organization'}</summary>
       <Link className="absolute z-10 mt-3 rounded-xl bg-[var(--surface)] p-4 shadow-lg whitespace-nowrap" href="/organization/members">{zh ? '成员' : 'Members'}</Link>

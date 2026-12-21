@@ -14,3 +14,6 @@ playwright-report
 .codex
 .playwright-cli
 .workbuddy
+
+landings/*/node_modules
+landings/*/dist

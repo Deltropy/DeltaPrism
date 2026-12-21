@@ -14,6 +14,7 @@ export function proxy(request: NextRequest) {
       ? NextResponse.redirect(new URL(target + request.nextUrl.search, request.url), 308)
       : NextResponse.next()
   }
+  if (!demo && /^\/product\/[a-z0-9-]+$/.test(path) && !['/product/deltarag','/product/deltaseed','/product/deltaprism','/product/argus'].includes(path)) return NextResponse.next()
   if (!demo) {
     const asset = /\.[a-z0-9]{2,5}$/i.test(path) || path.startsWith('/promo/')
     if (asset) return new NextResponse('Page not found', { status: 404 })

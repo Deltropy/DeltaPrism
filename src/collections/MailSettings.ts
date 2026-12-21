@@ -9,8 +9,8 @@ export const MailSettings: GlobalConfig = {
   admin: {
     group: { zh: '设置', en: 'Settings' },
     description: {
-      zh: '启用后自动发送订阅欢迎与新文章推送。请先在「站点设置」中填写公网地址。',
-      en: 'Sends welcome and new-post emails once enabled. Set Public Site URL in Site Settings first.',
+      zh: '启用后发送欢迎邮件，发布文章时可单独选择是否推送。请先在「站点设置」中填写公网地址。',
+      en: 'Enables welcome emails and optional publication notifications. Set Public Site URL in Site Settings first.',
     },
   },
   access: { read: manage, update: manage },
@@ -41,7 +41,7 @@ export const MailSettings: GlobalConfig = {
         },
       },
     },
-    { type: 'checkbox', name: 'notify', label: { zh: '发布新文章时通知订阅者', en: 'Notify subscribers on new posts' }, defaultValue: true },
+    { type: 'checkbox', name: 'notify', label: { zh: '允许编辑在发布时通知订阅者', en: 'Allow per-post subscriber notifications' }, defaultValue: true },
     { type: 'ui', name: 'test', admin: { components: { Field: '/components/admin/smtp-test#SmtpTest' } } },
   ],
   hooks: { beforeChange: [({ data, originalDoc }) => {

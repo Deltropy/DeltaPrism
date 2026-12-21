@@ -21,12 +21,17 @@ const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, co
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  // Publication hooks must see the status even on partial admin updates.
+  forceSelect: { _status: true, slug: true, publishedAt: true },
   labels: {
     singular: { zh: '文章', en: 'Post' },
     plural: { zh: '文章', en: 'Posts' },
   },
   hooks: {
-    beforeChange: [({ data }) => {
+    beforeChange: [({ data, context }) => {
+      // A one-shot publishing instruction. Never carry it forward in draft versions.
+      context.sendNewsletter = data?.notifySubscribers === true
+      delete data.notifySubscribers
       if (data && !data.readingMinutes && typeof data.markdown === 'string' && data.markdown.trim()) {
         data.readingMinutes = estimateReadingMinutes(data.markdown)
       }
@@ -131,6 +136,17 @@ export const Posts: CollectionConfig = {
       filterOptions: { mimeType: { like: 'image/' } },
       type: 'upload',
       relationTo: 'media',
+    },
+    {
+      name: 'notifySubscribers',
+      type: 'checkbox',
+      virtual: true,
+      defaultValue: false,
+      label: { zh: '本次发布通知订阅者', en: 'Email subscribers on this publish' },
+      admin: { position: 'sidebar', description: {
+        zh: '仅首次立即发布时生效。保存草稿后需重新勾选，编辑已发布文章不会重发。受邮件总开关和订阅偏好限制。',
+        en: 'First immediate publication only. Recheck after saving a draft. Edits never resend. Email settings and reader preferences apply.',
+      } },
     },
     {
       name: 'publishedAt',

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useArticleNavigation } from './news/article-link'
 import { Bell, Box, FileText, FlaskConical, History, Network, Newspaper, Search, Users, X } from 'lucide-react'
 import { useSite } from './theme-provider'
 import type { SearchHit, SearchHitType } from '@/lib/search'
@@ -46,7 +46,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 export function CommandSearch({ demo = true }: { demo?: boolean }) {
   const { locale } = useSite()
   const isZh = locale.startsWith('zh')
-  const router = useRouter()
+  const { navigate, indicator } = useArticleNavigation()
 
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -102,7 +102,7 @@ export function CommandSearch({ demo = true }: { demo?: boolean }) {
     setOpen(false)
     setQuery('')
     setFilter('all')
-    router.push(href)
+    navigate(href)
   }
 
   const onInputKeyDown = (e: React.KeyboardEvent) => {
@@ -133,6 +133,7 @@ export function CommandSearch({ demo = true }: { demo?: boolean }) {
 
   return (
     <>
+      {indicator}
       <button
         type="button"
         onClick={() => setOpen(true)}

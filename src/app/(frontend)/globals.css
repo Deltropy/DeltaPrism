@@ -158,6 +158,16 @@ body:has(.ocean-hero) {
   line-height: 1;
 }
 
+.dp-new-mark {
+  font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.01em;
+  color: #bf4800;
+}
+
+:root[data-theme="dark"] .dp-new-mark {
+  color: #ff9b50;
+}
+
 .dp-kicker {
   font-family: inherit;
   font-style: normal;

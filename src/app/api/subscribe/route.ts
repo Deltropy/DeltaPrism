@@ -1,3 +1,5 @@
+import { preferencesUrl } from '@/lib/subscription-link'
+import { preferenceFields } from '@/lib/subscription-preferences'
 import { createHash } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -12,8 +14,10 @@ export async function POST(request:Request) {
   const body = await request.json().catch(()=>null)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
   if (email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return failure('invalid',400)
-  const locale = body.locale === 'zh-CN' || body.locale === 'zh-TW' ? body.locale : 'en'
-  if (!process.env.DATABASE_URL) return failure('disabled',503)
+  const preferences = preferenceFields(body, true)
+  if (!preferences) return failure('preferences', 400)
+  const { locale } = preferences
+  if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('build:build@')) return failure('disabled',503)
   try {
     const client = await getPayload({config})
     const send = await mailer(client)
@@ -26,7 +30,7 @@ export async function POST(request:Request) {
     })
     if (existing?.active) return failure('already_subscribed', 409)
     const collection = 'subscribers'
-    const data = {email,locale,active:true,token:null,requested:new Date().toISOString()}
+    const data = {email,...preferences,active:true,token:null,requested:new Date().toISOString()}
     const subscriber = existing
       ? await client.update({collection,id:existing.id,data})
       : await client.create({collection,data})
@@ -38,6 +42,7 @@ export async function POST(request:Request) {
       await send(email,welcomeSubscriptionEmail(emailBrand(settings,base),{
         locale: zh ? 'zh' : 'en',
         url: base,
+        preferencesUrl: preferencesUrl(base, subscriber),
         unsubscribeLabel: zh ? '退订' : 'Unsubscribe',
         unsubscribeUrl: stop,
       }))

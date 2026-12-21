@@ -1,17 +1,18 @@
 import type { Payload } from 'payload'
 import type { EditorialPost } from './posts'
-import { mention, preview, references, resolveMarkdown, vaultIndex, type VaultItem } from './vault'
+import { mention, preview, publicReferences, resolveMarkdown, vaultIndex, type VaultItem } from './vault'
 import { visiblePosts } from '../posts-visibility'
 import type { Locale } from '../i18n'
 
 type TextMap = Partial<Record<Locale,string|null>>
 type Mention = { en: string; zh: string }
-export async function vaultBody(client:Payload, slug:string, posts:EditorialPost[]) {
-  const [{docs:notes},{docs:media}] = await Promise.all([
+export async function vaultBody(client:Payload, slug:string, posts:EditorialPost[] | Promise<EditorialPost[]>) {
+  const [{docs:notes},{docs:media}, index] = await Promise.all([
     client.find({ collection:'posts', depth:0, pagination:false, locale:'all', draft:false,
       where: visiblePosts(), select:{slug:true, vaultPath:true, aliases:true, markdown:true, title:true} }),
     client.find({ collection:'media', depth:0, pagination:false,
       select:{vaultPath:true,filename:true,url:true,mimeType:true,alt:true,filesize:true} }),
+    posts,
   ])
   const entries = notes.map(note=>({
     slug:note.slug, path:note.vaultPath || note.slug+'.md', url:'/news/'+encodeURIComponent(note.slug),
@@ -32,7 +33,7 @@ export async function vaultBody(client:Payload, slug:string, posts:EditorialPost
       for (const locale of Object.keys(texts) as Locale[]) {
         const source = texts[locale]
         if (!source || !/\[\[|\]\((?!https?:)/.test(source)) continue
-        for (const ref of references(source,{rootRelative:true})) {
+        for (const ref of publicReferences(source)) {
           const item = lookup(entries[i].path,ref.target)
           if (item?.slug !== slug) continue
           const entry = mentions.get(note.slug) || { en:'', zh:'' }
@@ -56,7 +57,7 @@ export async function vaultBody(client:Payload, slug:string, posts:EditorialPost
   const resolved = Object.values(markdown).join('\n')
   if (resolved) for (const item of mediaItems) if (item.url && resolved.includes(item.url)) embeds.set(item.url,item)
   function excerpt(target:string,url:string) {
-    const post = posts.find(p=>p.slug===target)
+    const post = index.find(p=>p.slug===target)
     const source = notes.find(n=>n.slug===target)?.markdown as TextMap | undefined
     const fragment = url.split('#')[1] || ''
     const pick = (locale:'en'|'zh-CN')=>{
@@ -69,8 +70,8 @@ export async function vaultBody(client:Payload, slug:string, posts:EditorialPost
   }
   return {
     markdown,
-    links: posts.filter(p=>p.slug !== slug && outgoing.has(p.slug)).map(({slug,title})=>({slug,title})),
-    backlinks: posts.filter(p=>mentions.has(p.slug)).map(({slug,title})=>({slug,title,excerpt:mentions.get(slug)})),
+    links: index.filter(p=>p.slug !== slug && outgoing.has(p.slug)).map(({slug,title})=>({slug,title})),
+    backlinks: index.filter(p=>mentions.has(p.slug)).map(({slug,title})=>({slug,title,excerpt:mentions.get(slug)})),
     embeds:Array.from(embeds,([url,item])=>({
       url,mime:item.mime,alt:item.alt,filename:item.filename,size:item.size,
       excerpt:item.slug ? excerpt(item.slug,url) : undefined,
@@ -96,7 +97,7 @@ export function presetVaultBody(slug: string, posts: EditorialPost[]) {
       for (const locale of Object.keys(texts) as Locale[]) {
         const source = texts[locale]
         if (!source || !/\[\[|\]\((?!https?:)/.test(source)) continue
-        for (const ref of references(source, { rootRelative: true })) {
+        for (const ref of publicReferences(source)) {
           const item = lookup(entries[i].path, ref.target)
           if (item?.slug !== slug) continue
           const entry = mentions.get(post.slug) || { en: '', zh: '' }

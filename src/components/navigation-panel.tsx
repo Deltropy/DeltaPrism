@@ -1,5 +1,5 @@
 import { motion, useIsPresent, useReducedMotion } from 'motion/react'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import type { NavGroupConfig } from '@/config/site'
 import { navigationPanel } from '@/lib/navigation'
 import { useSite } from './theme-provider'

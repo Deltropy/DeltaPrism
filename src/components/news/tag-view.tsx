@@ -2,6 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
+import { ArticleLink } from './article-link'
 import { ArrowLeft, Calendar, Tag } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { getCategoryLabel, pickPostLocale, type EditorialPost } from '@/lib/content/posts'
@@ -39,7 +40,7 @@ export function TagView({ tag, posts }: { tag: string; posts: EditorialPost[] })
 
       <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((card) => (
-          <Link key={card.slug} href={`/news/${card.slug}`} className="group flex flex-col">
+          <ArticleLink key={card.slug} href={`/news/${card.slug}`} className="group flex flex-col">
             <PostCover post={card} compact className="aspect-[16/10] w-full rounded-[22px] border border-[var(--line)]" />
             <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
               <span className="text-[var(--ink)]">{getCategoryLabel(locale, card.category)}</span>
@@ -52,7 +53,7 @@ export function TagView({ tag, posts }: { tag: string; posts: EditorialPost[] })
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--dim)]">
               {card.excerpt[lang]}
             </p>
-          </Link>
+          </ArticleLink>
         ))}
       </div>
     </main>

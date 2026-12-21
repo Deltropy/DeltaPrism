@@ -36,6 +36,7 @@ const STRIP_KEYS = new Set([
   'createdAt',
   'updatedAt',
   'registrationInviteCode',
+  'notifySubscribers',
   'salt',
   'hash',
   'resetPasswordToken',

@@ -2,7 +2,7 @@
 
 import { useAnnouncements } from './use-announcements'
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import { ArticleLink as Link } from '@/components/news/article-link'
 import { ChevronDown, Megaphone, X } from 'lucide-react'
 import { useSite } from '../theme-provider'
 import { useOptions } from '../site-options'

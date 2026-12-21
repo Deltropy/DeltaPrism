@@ -1,0 +1,15 @@
+.argus-hero {min-height:calc(100svh - var(--header-h));display:flex;flex-direction:column;align-items:center;overflow:clip}
+.argus-links {width:min(90%,1120px);display:flex;justify-content:space-between;font-size:14px;padding-top:clamp(18px,4svh,48px)}
+.argus-intro {text-align:center;max-width:740px;padding:0 20px;margin-top:clamp(12px,3svh,44px);text-wrap:balance}
+.argus-intro h1 {font-weight:500;letter-spacing:-.055em;font-size:clamp(72px,min(12vw,14svh),146px)}
+.argus-intro p {margin:12px 0;font-size:clamp(23px,min(4.5svh,4vw),44px);line-height:1.2;font-weight:500;letter-spacing:-.028em}
+.argus-intro>div {color:var(--dim);font-size:clamp(16px,1.35vw,20px);line-height:1.6}
+.argus-intro nav {margin:clamp(18px,3svh,36px) auto 0;display:flex;gap:26px;justify-content:center;align-items:center}
+.argus-intro nav a {display:flex;align-items:center;gap:6px;font-size:15px;min-height:46px;font-weight:500}
+.argus-intro nav a:first-child {padding:0 21px;border-radius:32px;background:var(--ink);color:var(--surface)}
+.argus-intro nav a:hover,.argus-links a:hover {opacity:.72}
+.argus-radar {position:relative;width:min(100%,1650px);flex:1 0 clamp(235px,39svh,470px);margin:2svh 0;pointer-events:none}
+.argus-radar canvas {position:absolute;inset:0;width:100%;height:100%}
+.argus-radar span {position:absolute;top:0;left:0;opacity:0;display:grid;place-items:center;background:var(--surface);color:var(--ink);width:clamp(38px,5.4vw,70px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;box-shadow:0 5px 16px #1324520e}
+.argus-radar svg {width:57%;height:57%}
+@media(max-width:600px){.argus-intro {margin-top:7svh}.argus-radar {flex:0 0 34svh;margin:auto 0}}

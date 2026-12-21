@@ -1,25 +1,19 @@
-'use client'
 
 import { useEffect, useRef } from 'react'
-import { useSite } from '@/components/theme-provider'
+import { usePrism } from './sdk'
 import { createArgusConstellation } from './argus-constellation'
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 export function ArgusScrollStage({ zh }: { zh: boolean }) {
-  const { resolvedTheme } = useSite()
+  const { resolvedTheme } = usePrism()
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const valueRef = useRef<HTMLSpanElement>(null)
-
-  const finalLabel = '$0'
-
   useEffect(() => {
     const stage = stageRef.current
     const canvas = canvasRef.current
-    const value = valueRef.current
     const pin = canvas?.parentElement
-    if (!stage || !canvas || !value || !pin) return
+    if (!stage || !canvas || !pin) return
     const ctx = canvas.getContext('2d')
     const draw = ctx && createArgusConstellation(ctx)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -37,11 +31,7 @@ export function ArgusScrollStage({ zh }: { zh: boolean }) {
       const p = reduced.matches ? 1 : offset < 1 ? 0 : clamp(offset / travel)
       if (last === p) return
       last = p
-      // Count down routine LLM cost from $42/mo of naive agent browsing to $0 deterministic fast loop
-      const remaining = Math.round(42 * (1 - clamp(p / 0.8)))
-      value.textContent = `$${remaining}`
-      stage.style.setProperty('--p', p.toFixed(5))
-      stage.style.setProperty('--copy-in', String(clamp((p - 0.78) / 0.14)))
+      stage.style.setProperty('--copy-in', String(clamp((p - 0.45) / 0.32)))
       draw?.(width, height, p, resolvedTheme === 'dark')
     }
 
@@ -87,7 +77,7 @@ export function ArgusScrollStage({ zh }: { zh: boolean }) {
     <div
       ref={stageRef}
       data-argus-stage
-      className="relative my-8 h-[240vh] w-screen motion-reduce:h-auto"
+      className="relative my-8 h-[175svh] w-screen motion-reduce:h-auto"
       style={{ marginInline: 'calc(50% - 50vw)' }}
     >
       <div className="sticky top-[var(--header-h)] flex h-[calc(100dvh-var(--header-h))] flex-col items-center justify-end px-4 pb-[7svh] motion-reduce:relative motion-reduce:top-auto motion-reduce:h-auto motion-reduce:pt-56">
@@ -97,14 +87,9 @@ export function ArgusScrollStage({ zh }: { zh: boolean }) {
           className="pointer-events-none absolute inset-x-0 top-[-6%] h-[112%] w-full [mask-image:linear-gradient(transparent,black_14%,black_52%,transparent_84%)]"
         />
         <div className="relative isolate text-center before:absolute before:-inset-x-16 before:-inset-y-8 before:-z-10 before:bg-[radial-gradient(ellipse,var(--surface)_18%,transparent_72%)]">
-          <span className="sr-only">{finalLabel}</span>
-          <span
-            ref={valueRef}
-            aria-hidden="true"
-            className="block whitespace-nowrap text-[min(20vw,22svh,190px)] font-medium leading-none text-[var(--accent)] tabular-nums [text-shadow:0_0_32px_var(--surface)]"
-          >
-            {finalLabel}
-          </span>
+          <h2 className="dp-display text-[clamp(28px,4vw,58px)]">
+            {zh ? '同一份公告，只算一个来源' : 'One announcement, one source'}
+          </h2>
           <p
             className="mx-auto mt-4 max-w-[600px] text-balance text-[clamp(15px,1.5vw,21px)] leading-relaxed"
             style={{
@@ -113,8 +98,8 @@ export function ArgusScrollStage({ zh }: { zh: boolean }) {
             }}
           >
             {zh
-              ? '日常复查零大模型成本。快环在无密钥隔离沙盒中执行已验证脚本，仅在信源真正改版时唤醒慢环自愈。'
-              : 'Zero LLM cost on routine checks. The fast loop executes verified scripts in a secret-free sandbox and wakes the slow loop only when a site changes.'}
+              ? '十篇帖子转发同一份申请指南，也只有一份原文。Argus 把转载归在一起，让你看清哪些说法有独立来源支持。'
+              : 'Ten posts can all quote the same guide. Argus groups reposts together so you can see which claims have independent support.'}
           </p>
         </div>
       </div>

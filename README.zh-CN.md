@@ -11,10 +11,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.8-0750ff?style=flat-square" alt="Release v0.1.8" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.9-0750ff?style=flat-square" alt="Release v0.1.9" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-45%20tools-6366f1?style=flat-square" alt="MCP 45 Tools" /></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-51%20tools-6366f1?style=flat-square" alt="MCP 51 Tools" /></a>
 </p>
 
 <p>
@@ -34,6 +34,15 @@
 
 **DeltaPrism** 是基于 Next.js 16、Payload CMS 3 与 PostgreSQL 16 构建的可自托管官网与发布平台。它驱动着 [deltarag.org](https://deltarag.org) 与 [deltropy.com](https://deltropy.com)，默认以纯净的**空白站点预设**启动，方便个人或团队快速部署独立站点。
 
+### v0.1.9 更新
+
+- **首页** — 在「站点设置 → 首页」选择「海底白门」或「简约平铺」，并完整适配浅色 / 深色主题与柔和双列过渡。可为每款产品单独开启苹果风格的橙色非衬线「新」字样，在产品卡片上随站点语言自动切换，Deltropy 预设默认仅为 Argus 开启。
+- **产品** — 在后台管理产品顺序、展示范围、落地页场景和上线时间。参照 [Argus 独立工程](landings/argus/README.md) 编写动画，通过后台或 MCP 预览、定时发布和回滚。主站升级一次后，页面代码可独立发布。
+- **阅读** — 从首页、资讯列表、搜索、知识图谱和相关文章进入文章时显示加载骨架。Argus 的滚动演示展示了从拆解问题、查找来源到核验结论的过程。
+- **邮件** — 读者可选择分类、是否仅接收置顶文章和邮件语言。首次立即发布文章时需主动勾选推送。管理员也可手动向选定或全部有效收件人发送自定义邮件。
+
+**从 v0.1.8 升级** 请先备份 PostgreSQL，按顺序执行 [五份数据库迁移脚本](deploy/README.md#v019)，再启动新版服务。后台 JSON 导出不含可执行的落地页代码包，请保留数据库备份和已审核的构建产物。[完整更新日志](CHANGELOG.md)
+
 ### 核心特性
 
 - **统一阅读体验** — 常规文章（`/news/[slug]`）、开发者文档（`/developers/[slug]`）与交互式实验报告（`/experiments/[slug]`）统一采用左侧「作者 + 实时目录」边栏，支持自动阅读时长估算、KaTeX 数学公式、Mermaid 图表与代码块一键复制。
@@ -41,7 +50,7 @@
 - **Obsidian Vault 与知识图谱** — 支持从本地目录、ZIP 压缩包或 GitHub / GitLab 公开与私有仓库手动/定时同步笔记，支持 `[[双向链接]]`、标题/块引用、带上下文摘要的反向链接、非多媒体文件卡片预览（PDF / UTF-8 文本）、Vault 全量导出，以及交互式力导向知识图谱（`/organization/graph`）。
 - **中英双语后台、备份恢复与批量管理** — 后台支持简体中文与英文切换，配备实时统计仪表盘、热门阅读排行、多文件拖放上传、一键整站 JSON 备份导出与恢复（`/api/admin/export`、`/api/admin/import`）、右上角关联成员头像、PWA 适配，以及全集合批量管理（`POST /api/admin/bulk`）。
 - **SEO、动态 OG 卡片与增强 `⌘K` 检索** — 内置 1200×630 动态 Open Graph 分享图（`/api/og`）、Google/Bing 站长验证、Umami/Plausible 隐私统计、可选无 Cookie 阅读统计（`/api/views`），以及支持分类筛选、关键词高亮与知识图谱直达的 `⌘K` 全站搜索面板。
-- **原生 MCP 服务（45 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，后台提供「MCP 接入」交互式弹窗，支持一键复制客户端配置并在线测试连通性。
+- **原生 MCP 服务（51 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，后台提供「MCP 接入」交互式弹窗，支持一键复制客户端配置并在线测试连通性。
 - **订阅源与品牌化邮件** — 原生提供 `/rss.xml`、`/atom.xml`、`/feed.json`、`/sitemap.xml` 与 `/robots.txt`；支持 SMTP 订阅通知、严格防重复订阅（`409 Conflict`）、适配亮暗模式的 HTML 邮件模板与一键退订。
 - **七语言前台与主题系统** — 前台界面内置英、简中、繁中、日、德、法、西七种语言，支持亮/深色主题切换与跟随主题的 favicon。
 
@@ -55,7 +64,7 @@
 | **CMS 与数据库** | Payload CMS 3（`@payloadcms/db-postgres`、Lexical 富文本）+ PostgreSQL 16 |
 | **样式与动效** | Tailwind CSS v4、Motion、GSAP、Lenis、Lucide Icons |
 | **Markdown 与文档** | Unified / Remark / Rehype、KaTeX、Mermaid、Obsidian 双向链接 |
-| **AI 与自动化** | `@modelcontextprotocol/sdk`（45 个工具）、Nodemailer、Webhooks |
+| **AI 与自动化** | `@modelcontextprotocol/sdk`（51 个工具）、Nodemailer、Webhooks |
 | **部署与测试** | Docker Compose（`amd64` / `arm64`）、Vitest、Playwright |
 
 ---
@@ -96,7 +105,7 @@ docker compose up -d --build web
 官方多架构镜像（`linux/amd64`、`linux/arm64`）已发布至 `ghcr.io/deltropy/deltaprism`：
 
 ```bash
-# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.7
+# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -146,12 +155,16 @@ docker compose up -d --no-build web
 
 ### MCP 服务
 
+[Argus 独立落地页示例](landings/argus/README.md)支持本地开发、独立构建、后台与 MCP 上传、预览、定时发布和回滚。
+
+可通过 `pnpm landing`、`products_get` 和 `products_apply` 远程编辑单个产品。详见[首页风格、定时发布和本地 Agent 操作示例](deploy/README.md)。
+
 支持在 Claude Desktop、Cursor 等 MCP 客户端中直接管理站点内容：
 
 - **Streamable HTTP**：`https://<你的域名>/api/mcp`
 - **SSE**：`https://<你的域名>/api/mcp/sse`（消息发送至 `/api/mcp/messages`）
 - **鉴权方式**：在 `/admin/account` 为管理员账号生成 API Key，请求头携带 `Authorization: Bearer <API_KEY>`（或 `X-API-Key`）。
-- **45 个内置工具**：覆盖 `posts`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在后台侧栏「MCP 接入」弹窗一键复制客户端配置并测试连通性。
+- **51 个内置工具**：覆盖 `posts`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在后台侧栏「MCP 接入」弹窗一键复制客户端配置并测试连通性。
 
 ### 邮件订阅、成员权限与运维
 
