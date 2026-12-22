@@ -13,7 +13,7 @@ next-env.d.ts
 .env.*.local
 
 # Uploads & Runtime Media
-media/
+/media/
 
 # OS & Logs
 .DS_Store
