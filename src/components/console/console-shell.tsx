@@ -112,8 +112,7 @@ export function ConsoleShell({
 
   async function logout() {
     await fetch('/api/users/logout', { method: 'POST' }).catch(() => {})
-    router.push('/console/login')
-    router.refresh()
+    window.location.assign('/console/login')
   }
 
   const cmdActions = [
@@ -133,7 +132,7 @@ export function ConsoleShell({
       label: zh ? '打开底层 Payload CMS 数据台' : 'Open raw Payload CMS admin',
       sub: '/admin',
       icon: Database,
-      run: () => router.push('/admin'),
+      run: () => window.location.assign('/admin'),
     },
     {
       label: zh ? '切换亮色 / 深色主题' : 'Toggle light / dark theme',
@@ -263,21 +262,22 @@ export function ConsoleShell({
         <div className="space-y-2 border-t border-[var(--c-hairline)] p-2.5">
           {collapsed ? (
             <div className="flex flex-col items-center gap-1">
-              <Link
+              <a
                 href="/"
                 target="_blank"
+                rel="noopener noreferrer"
                 title={zh ? '查看站点' : 'Live site'}
                 className="inline-flex size-8 items-center justify-center rounded-lg text-[var(--c-fg-muted)] transition-colors hover:bg-[var(--c-muted)] hover:text-[var(--c-fg)]"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/admin"
                 title={zh ? '底层数据台 (/admin)' : 'Raw CMS (/admin)'}
                 className="inline-flex size-8 items-center justify-center rounded-lg text-[var(--c-fg-muted)] transition-colors hover:bg-[var(--c-muted)] hover:text-[var(--c-fg)]"
               >
                 <Database className="h-3.5 w-3.5" />
-              </Link>
+              </a>
               <button
                 type="button"
                 onClick={logout}
@@ -291,21 +291,22 @@ export function ConsoleShell({
           ) : (
             <>
               <div className="grid grid-cols-2 gap-1.5">
-                <Link
+                <a
                   href="/"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--c-hairline)] bg-[var(--c-sidebar)]/70 px-2 py-1.5 text-[11.5px] font-medium text-[var(--c-fg-secondary)] transition-colors hover:border-[var(--c-hairline-strong)] hover:text-[var(--c-fg)]"
                 >
                   <span>{zh ? '查看站点' : 'Live site'}</span>
                   <ArrowUpRight className="h-3 w-3" />
-                </Link>
-                <Link
+                </a>
+                <a
                   href="/admin"
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--c-hairline)] bg-[var(--c-sidebar)]/70 px-2 py-1.5 text-[11.5px] font-medium text-[var(--c-fg-secondary)] transition-colors hover:border-[var(--c-hairline-strong)] hover:text-[var(--c-fg)]"
                 >
                   <Database className="h-3 w-3" />
                   <span>{zh ? '数据台' : 'Raw CMS'}</span>
-                </Link>
+                </a>
               </div>
 
               <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--c-hairline)] bg-[var(--c-sidebar)]/70 px-2 py-1.5">

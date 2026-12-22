@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import {
   ArrowDown,
   ArrowUp,
@@ -234,15 +233,16 @@ export function ProductsManager() {
                     <span className="text-sm font-semibold">{title}</span>
                     <div className="flex items-center gap-2">
                       {homeStyle === value && <Badge variant="default">{zh ? '当前' : 'Active'}</Badge>}
-                      <Link
+                      <a
                         href={`/?homeStyle=${value}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-0.5 text-xs text-[var(--accent)] hover:underline"
                       >
                         <span>{zh ? '预览' : 'Preview'}</span>
                         <ArrowUpRight className="h-3 w-3" />
-                      </Link>
+                      </a>
                     </div>
                   </div>
                   <p className="mt-1.5 text-xs text-[var(--dim)]">{desc}</p>
@@ -415,10 +415,10 @@ export function ProductsManager() {
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Button asChild size="sm" variant="outline">
-                          <Link href={`/landing-preview/${r.id}`} target="_blank">
+                          <a href={`/landing-preview/${r.id}`} target="_blank" rel="noopener noreferrer">
                             <span>{zh ? '预览' : 'Preview'}</span>
                             <ArrowUpRight className="h-3 w-3" />
-                          </Link>
+                          </a>
                         </Button>
                         <Button size="sm" variant="primary" disabled={releaseBusy} onClick={() => callLandingApi({ action: 'publish', id: r.id })}>
                           {zh ? '立即发布' : 'Publish'}

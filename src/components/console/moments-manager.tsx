@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { ArrowUpRight, Eye, EyeOff, Pin, Send, Sparkles, Trash2 } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { Badge } from '@/components/ui/badge'
@@ -97,10 +96,10 @@ export function MomentsManager() {
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/moments" target="_blank">
+          <a href="/moments" target="_blank" rel="noopener noreferrer">
             <span>{zh ? '查看公开时间线' : 'View /moments'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          </a>
         </Button>
       </div>
 

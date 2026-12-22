@@ -238,10 +238,10 @@ export function PostEditor({ postId }: { postId?: number }) {
         <div className="flex flex-wrap items-center gap-2">
           {form.slug && form.status === 'published' && (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/news/${form.slug}`} target="_blank">
+              <a href={`/news/${form.slug}`} target="_blank" rel="noopener noreferrer">
                 <span>{zh ? '查看页面' : 'View live'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
+              </a>
             </Button>
           )}
           <Button variant="outline" size="sm" disabled={saving} onClick={() => save('draft')}>

@@ -24,6 +24,9 @@ test.describe('Modern Console (/console)', () => {
 
     const errors: string[] = []
     page.on('pageerror', (err) => errors.push(err.message))
+    page.on('response', (res) => {
+      if (res.status() >= 400) errors.push(`HTTP ${res.status()} ${res.url()}`)
+    })
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text())
     })

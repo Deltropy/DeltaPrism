@@ -271,9 +271,9 @@ export function PostsManager() {
                         </Button>
                         {row.status === 'published' && (
                           <Button asChild variant="ghost" size="icon" className="h-8 w-8">
-                            <Link href={`/news/${row.slug}`} target="_blank" aria-label="View live">
+                            <a href={`/news/${row.slug}`} target="_blank" rel="noopener noreferrer" aria-label="View live">
                               <ArrowUpRight className="h-3.5 w-3.5" />
-                            </Link>
+                            </a>
                           </Button>
                         )}
                       </div>

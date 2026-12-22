@@ -1,8 +1,6 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { ArrowLeft, Check, Globe, Lock, Moon, Sun, UserPlus } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { SITE_CONFIG } from '@/config/site'
@@ -21,7 +19,6 @@ export function ConsoleLogin({
   requireInvite: boolean
   requireApproval: boolean
 }) {
-  const router = useRouter()
   const { locale, setLocalePref, resolvedTheme, setThemePref } = useSite()
   const zh = locale.startsWith('zh')
 
@@ -59,8 +56,7 @@ export function ConsoleLogin({
         setLoginBusy(false)
         return
       }
-      router.push('/console')
-      router.refresh()
+      window.location.assign('/console')
     } catch {
       setLoginError(zh ? '网络异常，请稍后重试。' : 'Network error. Please try again.')
       setLoginBusy(false)
@@ -168,13 +164,13 @@ export function ConsoleLogin({
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--c-canvas)] px-4 py-8">
       {/* Top minimal utility bar */}
       <div className="mb-5 flex w-full max-w-[440px] items-center justify-between lg:max-w-[920px]">
-        <Link
+        <a
           href="/"
           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--c-fg-muted)] transition-colors hover:bg-[var(--c-muted)] hover:text-[var(--c-fg)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{zh ? '返回站点首页' : 'Back to site'}</span>
-        </Link>
+        </a>
         <div className="flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={() => setLocalePref(zh ? 'en' : 'zh-CN')}>
             <Globe className="h-3.5 w-3.5" />
@@ -370,9 +366,9 @@ export function ConsoleLogin({
               )}
 
               <div className="mt-6 border-t border-[var(--c-hairline)] pt-4 text-center text-xs text-[var(--c-fg-muted)]">
-                <Link href="/admin" className="transition-colors hover:text-[var(--c-fg)] hover:underline">
+                <a href="/admin" className="transition-colors hover:text-[var(--c-fg)] hover:underline">
                   {zh ? '切换到底层 Payload CMS 控制台 →' : 'Open raw Payload CMS admin →'}
-                </Link>
+                </a>
               </div>
             </div>
           </section>
