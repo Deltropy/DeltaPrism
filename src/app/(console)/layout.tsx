@@ -10,6 +10,13 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Console — DeltaPrism',
   robots: { index: false, follow: false },
+  icons: {
+    icon: [
+      { url: brand.icon, media: '(prefers-color-scheme: light)' },
+      { url: brand.darkIcon, media: '(prefers-color-scheme: dark)' },
+    ],
+    apple: brand.touch,
+  },
 }
 
 export default function ConsoleRootLayout({ children }: { children: React.ReactNode }) {

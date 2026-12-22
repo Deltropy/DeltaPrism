@@ -1,4 +1,5 @@
 import React from 'react'
+import { redirect } from 'next/navigation'
 import { getConsoleSession } from '@/lib/console-auth'
 import { DashboardView, type DashboardData } from '@/components/console/dashboard-view'
 
@@ -16,7 +17,8 @@ function loc(val: unknown): { en: string; zh: string } {
 
 export default async function ConsoleDashboardPage() {
   const session = await getConsoleSession()
-  const payload = session!.payload
+  if (!session) redirect('/console/login')
+  const payload = session.payload
 
   const [
     postsPublished,
