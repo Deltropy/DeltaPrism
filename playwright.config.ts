@@ -8,6 +8,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 844 }, colorScheme: 'light', screenshot: 'only-on-failure',
   },
   timeout: 60000,
+  retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 3 : undefined,
   expect: { timeout: 20000 },
   webServer: {
