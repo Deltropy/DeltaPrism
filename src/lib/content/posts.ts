@@ -33,6 +33,10 @@ export interface EditorialPost {
   publishedAt: string
   readingMinutes: number
   featured?: boolean
+  series?: string
+  seriesOrder?: number
+  passwordProtected?: boolean
+  passwordHint?: string
   authors?: Array<{ id:number; name:string; listed?:boolean|null; position?:string|null; photo?:string|null }>
   author: string
   tags: string[]

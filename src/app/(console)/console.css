@@ -1,0 +1,262 @@
+/* ============================================================================
+ * DeltaPrism Console — Precision Optical Workspace Design Tokens
+ *   Light: Crisp Daylight Precision Surface Ladder (OKLCH neutral + cobalt)
+ *   Dark:  Deep Charcoal Obsidian Ladder (OKLCH charcoal + crisp white CTA)
+ * Scoped cleanly to `.dp-console-root` so public frontend styling is untouched.
+ * ============================================================================ */
+
+.dp-console-root {
+  --font-console-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-console-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Light Mode Surface Ladder */
+  --c-canvas: oklch(0.985 0.002 260);
+  --c-sidebar: oklch(0.968 0.003 260);
+  --c-card: oklch(1 0 0);
+  --c-elevated: oklch(0.992 0.002 260);
+  --c-muted: oklch(0.945 0.004 260);
+
+  --c-fg: oklch(0.165 0.01 260);
+  --c-fg-secondary: oklch(0.39 0.012 260);
+  --c-fg-muted: oklch(0.55 0.012 260);
+
+  --c-hairline: rgba(15, 23, 42, 0.08);
+  --c-hairline-strong: rgba(15, 23, 42, 0.16);
+
+  --c-accent: oklch(0.52 0.19 258);
+  --c-accent-fg: oklch(0.99 0 0);
+
+  /* Calibrated 4-State Semantics */
+  --c-reused: oklch(0.59 0.16 155);
+  --c-shifted: oklch(0.58 0.15 235);
+  --c-inserted: oklch(0.68 0.16 70);
+  --c-expired: oklch(0.54 0.015 260);
+  --c-danger: oklch(0.58 0.21 20);
+
+  /* Bridge legacy console variables so every workspace module upgrades seamlessly */
+  --surface: var(--c-card);
+  --panel: var(--c-canvas);
+  --ink: var(--c-fg);
+  --dim: var(--c-fg-muted);
+  --line: var(--c-hairline);
+  --accent: var(--c-accent);
+
+  font-family: var(--font-console-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--c-sidebar);
+  color: var(--c-fg);
+}
+
+:root[data-theme="dark"] .dp-console-root {
+  /* Dark Mode Deep Charcoal Surface Ladder */
+  --c-canvas: oklch(0.135 0.006 265);
+  --c-sidebar: oklch(0.155 0.007 265);
+  --c-card: oklch(0.178 0.008 265);
+  --c-elevated: oklch(0.21 0.009 265);
+  --c-muted: oklch(0.235 0.009 265);
+
+  --c-fg: oklch(0.955 0.005 260);
+  --c-fg-secondary: oklch(0.75 0.01 260);
+  --c-fg-muted: oklch(0.58 0.012 260);
+
+  --c-hairline: rgba(255, 255, 255, 0.075);
+  --c-hairline-strong: rgba(255, 255, 255, 0.16);
+
+  /* Crisp high-contrast monochrome primary action in dark mode */
+  --c-accent: oklch(0.96 0.004 260);
+  --c-accent-fg: oklch(0.14 0.006 265);
+
+  --c-reused: oklch(0.72 0.15 155);
+  --c-shifted: oklch(0.72 0.14 230);
+  --c-inserted: oklch(0.78 0.15 75);
+  --c-expired: oklch(0.64 0.015 260);
+  --c-danger: oklch(0.67 0.2 20);
+
+  --surface: var(--c-card);
+  --panel: var(--c-canvas);
+  --ink: var(--c-fg);
+  --dim: var(--c-fg-muted);
+  --line: var(--c-hairline);
+  --accent: var(--c-accent);
+}
+
+.dp-console-root h1,
+.dp-console-root h2,
+.dp-console-root h3 {
+  letter-spacing: -0.02em;
+}
+
+.dp-console-root .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision thin scrollbars inside console */
+.dp-console-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dp-console-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dp-console-root ::-webkit-scrollbar-thumb {
+  background: var(--c-hairline-strong);
+  border-radius: 999px;
+}
+.dp-console-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--c-fg-muted);
+}
+
+/* Smooth Modal Pop-In / Pop-Out Animations */
+@keyframes dp-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dp-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes dp-modal-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dp-modal-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(4px) scale(0.97); }
+}
+
+.dp-dialog-overlay[data-state="open"] {
+  animation: dp-overlay-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.dp-dialog-overlay[data-state="closed"] {
+  animation: dp-overlay-out 140ms ease-in forwards;
+}
+.dp-dialog-content[data-state="open"] {
+  animation: dp-modal-in 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.dp-dialog-content[data-state="closed"] {
+  animation: dp-modal-out 150ms ease-in forwards;
+}
+
+/* Optical Prism Hero Animations */
+@keyframes dp-beam-dash {
+  0% { stroke-dashoffset: 320; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes dp-spectrum-breathe {
+  0%, 100% { opacity: 0.78; filter: saturate(1.05); }
+  50% { opacity: 1; filter: saturate(1.28); }
+}
+@keyframes dp-rainbow-ray-flow {
+  0% { stroke-dashoffset: 180; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes dp-rainbow-wave-slide {
+  0% { transform: translateX(-160px); }
+  100% { transform: translateX(260px); }
+}
+
+.dp-anim-beam-dash {
+  stroke-dasharray: 18 10;
+  animation: dp-beam-dash 4s linear infinite;
+}
+.dp-anim-spectrum {
+  animation: dp-spectrum-breathe 4.5s ease-in-out infinite;
+}
+.dp-anim-rainbow-ray {
+  stroke-dasharray: 28 32;
+  animation: dp-rainbow-ray-flow 2.4s linear infinite;
+}
+.dp-anim-rainbow-wave {
+  animation: dp-rainbow-wave-slide 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-anim-beam-dash,
+  .dp-anim-spectrum,
+  .dp-anim-rainbow-ray,
+  .dp-anim-rainbow-wave {
+    animation: none !important;
+  }
+}
+
+/* Precision Markdown Live Preview inside Post Editor */
+.dp-console-preview {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--c-fg);
+}
+.dp-console-preview > *:first-child { margin-top: 0; }
+.dp-console-preview > *:last-child { margin-bottom: 0; }
+.dp-console-preview h1,
+.dp-console-preview h2,
+.dp-console-preview h3,
+.dp-console-preview h4 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--c-fg);
+  margin-top: 1.25em;
+  margin-bottom: 0.45em;
+  line-height: 1.35;
+}
+.dp-console-preview h1 { font-size: 1.35em; }
+.dp-console-preview h2 { font-size: 1.15em; border-bottom: 1px solid var(--c-hairline); padding-bottom: 0.3em; }
+.dp-console-preview h3 { font-size: 1.03em; }
+.dp-console-preview p { margin: 0.65em 0; }
+.dp-console-preview ul,
+.dp-console-preview ol { margin: 0.55em 0; padding-left: 1.4em; }
+.dp-console-preview ul { list-style-type: disc; }
+.dp-console-preview ol { list-style-type: decimal; }
+.dp-console-preview li { margin: 0.25em 0; }
+.dp-console-preview blockquote {
+  margin: 0.8em 0;
+  padding: 0.4em 0.9em;
+  border-left: 2.5px solid var(--c-hairline-strong);
+  background: var(--c-sidebar);
+  color: var(--c-fg-secondary);
+  border-radius: 0 6px 6px 0;
+}
+.dp-console-preview :not(pre) > code {
+  font-family: var(--font-console-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+  background: var(--c-muted);
+  border: 1px solid var(--c-hairline);
+}
+.dp-console-preview pre {
+  margin: 0.8em 0;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-sidebar);
+  padding: 0.85rem 1rem;
+  font-family: var(--font-console-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dp-console-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  font-size: 12.5px;
+}
+.dp-console-preview th,
+.dp-console-preview td {
+  border: 1px solid var(--c-hairline);
+  padding: 6px 10px;
+  text-align: left;
+}
+.dp-console-preview th {
+  background: var(--c-sidebar);
+  font-weight: 600;
+}
+.dp-console-preview a {
+  color: var(--c-shifted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dp-console-preview hr {
+  margin: 1.1em 0;
+  border: 0;
+  border-top: 1px solid var(--c-hairline);
+}

@@ -40,7 +40,7 @@ export default function DeltaPrismProductContent({
           label: isZh ? '查看仓库' : 'View the repository',
           external: true,
         },
-        { href: '/admin', label: isZh ? '打开内容后台' : 'Open the CMS' },
+        { href: '/console', label: isZh ? '打开内容后台' : 'Open Console' },
         { href: '/news', label: isZh ? '阅读资讯' : 'Read the briefing' },
       ]}
       example={{

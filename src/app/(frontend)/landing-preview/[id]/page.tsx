@@ -17,7 +17,7 @@ export default async function Preview({params}:{params:Promise<{id:string}>}){
   const product=(await catalog(client)).find(p=>p.slug===release.slug && String(p.id||p.slug)===release.productId)
   if(!product) notFound()
   return <>
-    <a className="fixed bottom-4 right-4 z-50 rounded-full bg-blue-700 px-5 py-3 text-white" href="/admin/collections/landing-releases">
+    <a className="fixed bottom-4 right-4 z-50 rounded-full bg-blue-700 px-5 py-3 text-white" href="/console/products">
       ← 预览 / Preview · {product.name} {release.version}
     </a>
     <IndependentLanding release={release} product={product} preview/>

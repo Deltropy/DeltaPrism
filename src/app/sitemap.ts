@@ -1,5 +1,6 @@
 import { articles, pages, settings } from '@/lib/public-content'
 import { liveProducts, productPath } from "@/lib/products"
+import { groupSeries } from '@/lib/series'
 import { siteUrl, demo } from '@/lib/preset'
 import { staticPaths } from '@/lib/sitemap'
 import type { MetadataRoute } from 'next'
@@ -16,7 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: base + path, lastModified: now, changeFrequency: path === '/' ? 'daily' : 'weekly', priority: path === '/' ? 1 : 0.7,
   }))
   const seenTags = new Set<string>()
-  for (const post of await articles()) {
+  const postList = await articles()
+  for (const post of postList) {
     entries.push({ url: `${base}/news/${post.slug}`, lastModified: post.updated || post.issued, changeFrequency: 'weekly', priority: 0.6 })
     for (const tag of post.tags) {
       const key = tag.toLowerCase()
@@ -24,6 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       seenTags.add(key)
       entries.push({ url: `${base}/news/tag/${encodeURIComponent(tag)}`, lastModified: now, changeFrequency: 'weekly', priority: 0.4 })
     }
+  }
+  for (const series of groupSeries(postList)) {
+    entries.push({ url: `${base}/news/series/${encodeURIComponent(series.slug)}`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 })
   }
   for (const page of await pages()) {
     if (page.path) continue

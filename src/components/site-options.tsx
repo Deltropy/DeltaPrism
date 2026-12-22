@@ -69,7 +69,7 @@ export function useOptions() {
     if (newsroom) result.push({
       id: 'newsroom', enabled: true,
       label: { en: 'Newsroom', 'zh-CN': '新闻', 'zh-TW': '新聞', ja: 'ニュース', fr: 'Actualités', de: 'News', es: 'Noticias' },
-      items: [['/news','Latest news','全部资讯'],['/news?category=product','Product news','产品动态'],
+      items: [['/news','Latest news','全部资讯'],['/moments','Moments','动态瞬间'],['/news?category=product','Product news','产品动态'],
         ['/news?category=organization','Announcements','组织公告'],['/news?category=research','Research','研究动态']]
         .map(([href,en,zh]) => ({ href, label: { en, zh }, description: { en: '', zh: '' } })),
     })

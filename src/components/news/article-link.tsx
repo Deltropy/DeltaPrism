@@ -8,7 +8,7 @@ import { isAdminLink } from '@/lib/admin-links'
 import { NewsSkeleton } from '../pending'
 
 export function isArticle(href: string) {
-  return /^\/news\/(?!archive(?:[/?#]|$))[^/?#]+\/?(?:[?#].*)?$/.test(href)
+  return /^\/news\/(?!(?:archive|tag|series)(?:[/?#]|$))[^/?#]+\/?(?:[?#].*)?$/.test(href)
 }
 
 function overlay() {

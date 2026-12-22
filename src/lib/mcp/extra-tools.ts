@@ -717,7 +717,7 @@ export function registerExtraMcpTools(server: McpServer, payload: Payload) {
   }, async (args) => {
     try {
       const from = normalizeRedirectFrom(args.from)
-      if (!from || from === '/' || from.startsWith('/admin') || from.startsWith('/api')) {
+      if (!from || from === '/' || from.startsWith('/admin') || from.startsWith('/console') || from.startsWith('/api')) {
         return fail('Invalid source path.')
       }
       if (!validRedirectTarget(args.to)) return fail('Target must be a site path or HTTP/HTTPS URL.')

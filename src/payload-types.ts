@@ -74,6 +74,7 @@ export interface Config {
     posts: Post;
     pages: Page;
     studies: Study;
+    moments: Moment;
     announcements: Announcement;
     subscribers: Subscriber;
     webhooks: Webhook;
@@ -94,6 +95,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     studies: StudiesSelect<false> | StudiesSelect<true>;
+    moments: MomentsSelect<false> | MomentsSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     webhooks: WebhooksSelect<false> | WebhooksSelect<true>;
@@ -294,6 +296,18 @@ export interface Post {
    */
   publishedAt?: string | null;
   featured?: boolean | null;
+  /**
+   * Posts sharing the same series name form an ordered reading sequence and /news/series/<slug> page.
+   */
+  series?: string | null;
+  seriesOrder?: number | null;
+  /**
+   * Hides article content behind a password gate and omits body content from feeds and llms.txt.
+   */
+  passwordProtected?: boolean | null;
+  accessPassword?: string | null;
+  passwordHash?: string | null;
+  passwordHint?: string | null;
   views?: number | null;
   /**
    * Rendered first when present; falls back to rich text below. Supports [[wikilinks]], ![[embeds]], tables, Mermaid, and KaTeX.
@@ -429,6 +443,25 @@ export interface Study {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Short-form updates, release notes, and quick thoughts published at /moments and /moments/rss.xml.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moments".
+ */
+export interface Moment {
+  id: number;
+  content: string;
+  tags?: string[] | null;
+  media?: (number | Media)[] | null;
+  authors?: (number | Member)[] | null;
+  author?: string | null;
+  pinned?: boolean | null;
+  published?: boolean | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Shown on the homepage when active. Leave the publish date blank to show immediately, or schedule a future time.
@@ -767,6 +800,12 @@ export interface PostsSelect<T extends boolean = true> {
   notifySubscribers?: T;
   publishedAt?: T;
   featured?: T;
+  series?: T;
+  seriesOrder?: T;
+  passwordProtected?: T;
+  accessPassword?: T;
+  passwordHash?: T;
+  passwordHint?: T;
   views?: T;
   markdown?: T;
   body?: T;
@@ -854,6 +893,22 @@ export interface StudiesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moments_select".
+ */
+export interface MomentsSelect<T extends boolean = true> {
+  content?: T;
+  tags?: T;
+  media?: T;
+  authors?: T;
+  author?: T;
+  pinned?: T;
+  published?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1176,7 +1231,7 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * Shows a sign-up form on the members page and creates a profile automatically. When off, only admins can add members.
+   * Shows a member sign-up tab on /admin/login and creates a linked profile automatically. When off, only admins can add members.
    */
   allowMemberRegistration?: boolean | null;
   /**

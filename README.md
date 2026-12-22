@@ -11,10 +11,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.9-0750ff?style=flat-square" alt="Release v0.1.9" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.0-0750ff?style=flat-square" alt="Release v0.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-51%20tools-6366f1?style=flat-square" alt="MCP 51 Tools" /></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
 </p>
 
 <p>
@@ -34,14 +34,14 @@
 
 **DeltaPrism** is a modern, self-hosted web and editorial publishing platform built with Next.js 16, Payload CMS 3, and PostgreSQL 16. It powers [deltarag.org](https://deltarag.org) and [deltropy.com](https://deltropy.com), and ships with a clean **blank preset** by default so any team or individual can deploy their own publication in minutes.
 
-### What's new in v0.1.9
+### What's new in v0.2.0
 
-- **Homepage** — Switch between the original design and [Minimal Tiles](deploy/README.md#首页风格与定时发布) under Site Settings → Home, with full light/dark theme adaptation. Each product can display a localized orange sans-serif “New” mark on product cards; only Argus starts with this enabled in the Deltropy preset.
-- **Products** — Manage visibility, order, scenes and scheduled edits in the admin panel. Build custom animations independently with the [Argus example](landings/argus/README.md). Preview, schedule and roll back a build from the admin panel or MCP without redeploying the host.
-- **Reading** — The article skeleton now appears while navigating from news lists, the homepage, search, the graph and related articles. The Argus walkthrough follows a question from source discovery to verification.
-- **Email** — Readers choose topics, featured-only delivery and language. Editors opt in when publishing an article immediately for the first time. Administrators can send custom messages to selected or all eligible recipients.
+- **Modern Console (`/console`)** — New default management workspace built with Next.js App Router, Tailwind CSS v4, and Radix UI primitives: floating twin-panel layout, collapsible sidebar, keyboard-navigable `⌘K` command palette, optical prism login chamber, split-screen bilingual Markdown editor (`⌘S` save + live preview), Moments composer, visual product & landing manager, drag-and-drop Media Library, Audience & batch mail tools, 55-tool MCP Center, and Site/SMTP Settings. The full low-level Payload CMS interface remains accessible at `/admin`.
+- **Moments, Series & Password-Protected Posts** — Short-form `/moments` timeline with tag filtering and `/moments/rss.xml` (plus 4 new MCP tools, **55 total**), ordered multi-part article series (`/news/series/[slug]`), and `scrypt`-hashed password-protected posts with signed `HttpOnly` unlock cookies.
+- **Reading & AI Discovery** — Top reading progress bar, image & Mermaid lightbox viewer, prev/next article navigation with copy-link button, redesigned subscription band with post-submit Preferences Modal, and `/llms.txt` + `/llms-full.txt` endpoints.
+- **Streamlined Registration** — Member self-registration now lives inside `/console/login` and `/admin/login` while `/organization/members` remains a clean public team directory.
 
-**Upgrading from v0.1.8?** Back up PostgreSQL and [apply the five database migrations](deploy/README.md#v019) before starting v0.1.9. JSON exports omit executable landing builds. Keep database backups and reviewed build artifacts. [Full changelog](CHANGELOG.md)
+**Upgrading from v0.1.9?** Back up PostgreSQL and apply [`deploy/v020-editorial-features.sql`](deploy/v020-editorial-features.sql) before starting v0.2.0. No reseed is required. [Full changelog](CHANGELOG.md)
 
 ### Key Features
 
@@ -50,7 +50,7 @@
 - **Obsidian Vault & Knowledge Graph** — Sync Markdown notes from local folders, ZIP archives, or public/private GitHub & GitLab repositories (manual or scheduled). Supports `[[wikilinks]]`, block/heading embeds, context-rich backlinks, file preview cards (PDF / UTF-8 text), full Vault export, and an interactive force-directed Knowledge Graph (`/organization/graph`).
 - **Bilingual Admin Console, Backup & Bulk Management** — Simplified Chinese and English `/admin` interface with live dashboard metrics, Top Content ranking, drag-and-drop multi-file uploads, one-click full-site JSON backup export & restore (`/api/admin/export`, `/api/admin/import`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
 - **SEO, Dynamic OG Cards & Enhanced `⌘K` Search** — Built-in 1200×630 dynamic Open Graph image generator (`/api/og`), Google/Bing verification tags, optional Umami/Plausible privacy scripts, optional cookie-free view counts (`/api/views`), and unified `⌘K` search with category filters, keyword highlighting, and Knowledge Graph results.
-- **Native MCP Server (51 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus an interactive **MCP Center** modal in `/admin` for snippet generation and live connection testing.
+- **Native MCP Server (55 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus a searchable **MCP Center** inside `/console/integrations` and `/admin`.
 - **Feeds, Subscriptions & Branded Emails** — Built-in `/rss.xml`, `/atom.xml`, `/feed.json`, `/sitemap.xml`, and `/robots.txt`. SMTP subscription delivery with duplicate-email protection, light/dark-mode HTML email templates, and one-click unsubscribe.
 - **7-Language Frontend & Light/Dark Themes** — Interface copy in English, Simplified Chinese, Traditional Chinese, Japanese, German, French, and Spanish, with theme-aware favicons and brand presets.
 
@@ -64,7 +64,7 @@
 | **CMS & Database** | Payload CMS 3 (`@payloadcms/db-postgres`, Lexical Rich Text) + PostgreSQL 16 |
 | **Styling & Motion** | Tailwind CSS v4, Motion, GSAP, Lenis, Lucide Icons |
 | **Markdown & Docs** | Unified / Remark / Rehype, KaTeX, Mermaid, Obsidian Wikilinks |
-| **AI & Automation** | `@modelcontextprotocol/sdk` (51 tools), Nodemailer, Webhooks |
+| **AI & Automation** | `@modelcontextprotocol/sdk` (55 tools), `/llms.txt`, Nodemailer, Webhooks |
 | **Deployment & Testing** | Docker Compose (`amd64` / `arm64`), Vitest, Playwright |
 
 ---
@@ -169,7 +169,7 @@ Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or
 ### Email, Subscriptions & Access Control
 
 - **Subscriptions**: Configure SMTP (465 TLS / 587 STARTTLS) in `Admin → Mail Settings`. Duplicate emails are rejected cleanly (`409 Conflict`). Welcome, new-post, and test emails render responsive light/dark HTML templates with plain-text fallbacks and one-click unsubscribe.
-- **Members & Auth**: 1:1 binding between `Members` and `Users`. Optional public member registration on `/organization/members` with invite codes and admin approval. 30-day "Keep me signed in" support on `/admin`.
+- **Members & Auth**: 1:1 binding between `Members` and `Users`. Optional member sign-up on `/admin/login` with invite codes and admin approval. 30-day "Keep me signed in" support on `/admin`.
 - **Backup & Redirects**: Export a full-site JSON backup from the `/admin` dashboard (`GET /api/admin/export`), and manage 301/302/307/308 redirect rules in `Admin → Redirects`.
 
 ---

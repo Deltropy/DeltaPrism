@@ -11,10 +11,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.1.9-0750ff?style=flat-square" alt="Release v0.1.9" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.0-0750ff?style=flat-square" alt="Release v0.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-51%20tools-6366f1?style=flat-square" alt="MCP 51 Tools" /></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
 </p>
 
 <p>
@@ -34,14 +34,14 @@
 
 **DeltaPrism** 是基于 Next.js 16、Payload CMS 3 与 PostgreSQL 16 构建的可自托管官网与发布平台。它驱动着 [deltarag.org](https://deltarag.org) 与 [deltropy.com](https://deltropy.com)，默认以纯净的**空白站点预设**启动，方便个人或团队快速部署独立站点。
 
-### v0.1.9 更新
+### v0.2.0 更新
 
-- **首页** — 在「站点设置 → 首页」选择「海底白门」或「简约平铺」，并完整适配浅色 / 深色主题与柔和双列过渡。可为每款产品单独开启苹果风格的橙色非衬线「新」字样，在产品卡片上随站点语言自动切换，Deltropy 预设默认仅为 Argus 开启。
-- **产品** — 在后台管理产品顺序、展示范围、落地页场景和上线时间。参照 [Argus 独立工程](landings/argus/README.md) 编写动画，通过后台或 MCP 预览、定时发布和回滚。主站升级一次后，页面代码可独立发布。
-- **阅读** — 从首页、资讯列表、搜索、知识图谱和相关文章进入文章时显示加载骨架。Argus 的滚动演示展示了从拆解问题、查找来源到核验结论的过程。
-- **邮件** — 读者可选择分类、是否仅接收置顶文章和邮件语言。首次立即发布文章时需主动勾选推送。管理员也可手动向选定或全部有效收件人发送自定义邮件。
+- **全新现代管理工作台（`/console`）** — 基于 Next.js App Router、Tailwind CSS v4 与 Radix UI 打造的默认后台入口：浮岛双面板壳层、可折叠侧边栏、支持键盘上下选择的 `⌘K` 命令面板、交互式 ASCII 光学棱镜登录舱、双语分屏 Markdown 写作台（支持 `⌘S` 快捷保存与实时预览）、动态瞬间速发器、产品与独立落地页编排、拖拽媒体库、受众审批与分批邮件群发、55 工具 MCP 中心与站点/SMTP 配置。底层 Payload CMS 数据台完整保留于 `/admin`，两者双向直达。
+- **动态瞬间、文章系列与密码保护** — 新增 `/moments` 动态时间线、标签筛选与 `/moments/rss.xml`（同步新增 4 个 MCP 工具，总计 **55 个**）；新增 `/news/series/[slug]` 系列专栏页与文内系列导航；支持基于 `scrypt` 哈希与签名 `HttpOnly` Cookie 的文章密码门禁。
+- **阅读体验与 AI 知识索引** — 文章页新增顶部阅读进度条、正文图片与 Mermaid 图表灯箱缩放、上一篇/下一篇导航与一键复制链接；优化首页订阅区并在首次订阅后弹出偏好设置弹窗；新增 `/llms.txt` 与 `/llms-full.txt` 机器可读索引。
+- **成员注册收口** — 成员自助注册统一收口至 `/console/login` 与 `/admin/login`，`/organization/members` 保持纯净的公开成员名录展示。
 
-**从 v0.1.8 升级** 请先备份 PostgreSQL，按顺序执行 [五份数据库迁移脚本](deploy/README.md#v019)，再启动新版服务。后台 JSON 导出不含可执行的落地页代码包，请保留数据库备份和已审核的构建产物。[完整更新日志](CHANGELOG.md)
+**从 v0.1.9 升级** 请先备份 PostgreSQL 并执行 [`deploy/v020-editorial-features.sql`](deploy/v020-editorial-features.sql)（增量添加 `moments` 表及 `posts` / `_posts_v` 的专栏与密码字段），无需重新导入预设。[完整更新日志](CHANGELOG.md)
 
 ### 核心特性
 
@@ -50,7 +50,7 @@
 - **Obsidian Vault 与知识图谱** — 支持从本地目录、ZIP 压缩包或 GitHub / GitLab 公开与私有仓库手动/定时同步笔记，支持 `[[双向链接]]`、标题/块引用、带上下文摘要的反向链接、非多媒体文件卡片预览（PDF / UTF-8 文本）、Vault 全量导出，以及交互式力导向知识图谱（`/organization/graph`）。
 - **中英双语后台、备份恢复与批量管理** — 后台支持简体中文与英文切换，配备实时统计仪表盘、热门阅读排行、多文件拖放上传、一键整站 JSON 备份导出与恢复（`/api/admin/export`、`/api/admin/import`）、右上角关联成员头像、PWA 适配，以及全集合批量管理（`POST /api/admin/bulk`）。
 - **SEO、动态 OG 卡片与增强 `⌘K` 检索** — 内置 1200×630 动态 Open Graph 分享图（`/api/og`）、Google/Bing 站长验证、Umami/Plausible 隐私统计、可选无 Cookie 阅读统计（`/api/views`），以及支持分类筛选、关键词高亮与知识图谱直达的 `⌘K` 全站搜索面板。
-- **原生 MCP 服务（51 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，后台提供「MCP 接入」交互式弹窗，支持一键复制客户端配置并在线测试连通性。
+- **原生 MCP 服务（55 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，在 `/console/integrations` 与 `/admin` 均提供「MCP 中心」供复制配置与检索工具目录。
 - **订阅源与品牌化邮件** — 原生提供 `/rss.xml`、`/atom.xml`、`/feed.json`、`/sitemap.xml` 与 `/robots.txt`；支持 SMTP 订阅通知、严格防重复订阅（`409 Conflict`）、适配亮暗模式的 HTML 邮件模板与一键退订。
 - **七语言前台与主题系统** — 前台界面内置英、简中、繁中、日、德、法、西七种语言，支持亮/深色主题切换与跟随主题的 favicon。
 
@@ -64,7 +64,7 @@
 | **CMS 与数据库** | Payload CMS 3（`@payloadcms/db-postgres`、Lexical 富文本）+ PostgreSQL 16 |
 | **样式与动效** | Tailwind CSS v4、Motion、GSAP、Lenis、Lucide Icons |
 | **Markdown 与文档** | Unified / Remark / Rehype、KaTeX、Mermaid、Obsidian 双向链接 |
-| **AI 与自动化** | `@modelcontextprotocol/sdk`（51 个工具）、Nodemailer、Webhooks |
+| **AI 与自动化** | `@modelcontextprotocol/sdk`（55 个工具）、`/llms.txt`、Nodemailer、Webhooks |
 | **部署与测试** | Docker Compose（`amd64` / `arm64`）、Vitest、Playwright |
 
 ---
@@ -169,7 +169,7 @@ docker compose up -d --no-build web
 ### 邮件订阅、成员权限与运维
 
 - **邮件与订阅**：在「网站管理 → 邮件推送 · SMTP」配置发信参数（465 TLS / 587 STARTTLS）。同一邮箱重复订阅返回 `409 Conflict` 并提示已订阅；欢迎信、新文章通知与测试邮件采用适配亮暗模式的 HTML 模板，附带纯文本回退与一键退订。
-- **成员与账号**：`Members` 与 `Users` 1:1 唯一绑定，支持按需开启公开注册、邀请码与管理员审批；后台登录支持「保持登录（30 天）」。
+- **成员与账号**：`Members` 与 `Users` 1:1 唯一绑定，支持按需在 `/admin/login` 开启成员自助注册、邀请码与管理员审批；后台登录支持「保持登录（30 天）」。
 - **备份与重定向**：可在后台工作台一键导出整站 JSON 备份（`GET /api/admin/export`），并在「重定向规则」中可视化管理 301/302/307/308 跳转。
 
 ---

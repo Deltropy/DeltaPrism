@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { Field, Payload, Where } from 'payload'
 import { APP_VERSION } from '@/config/version'
 import { registerProductTools } from './product-tools'
+import { registerMomentsTools } from './moments-tools'
 import { registerExtraMcpTools } from './extra-tools'
 
 const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'de', 'fr', 'es'] as const
@@ -197,6 +198,11 @@ export function createMcpServer(payload: Payload) {
       author: z.string().max(120).optional().describe('Fallback byline when no member authors are selected'),
       readingMinutes: z.number().int().min(1).max(240).optional(),
       featured: z.boolean().optional(),
+      series: z.string().max(120).optional(),
+      seriesOrder: z.number().int().min(1).optional(),
+      passwordProtected: z.boolean().optional(),
+      accessPassword: z.string().max(128).optional().describe('Write-only access password when passwordProtected is true'),
+      passwordHint: z.string().max(160).optional(),
       notifySubscribers: z.boolean().optional().describe('Opt in to email on this initial publication. Defaults to false.'),
       coverStyle: z.enum(COVER_STYLES).optional(),
       cover: z.number().int().positive().optional().describe('Media library image ID'),
@@ -224,6 +230,11 @@ export function createMcpServer(payload: Payload) {
       if (args.author !== undefined) data.author = args.author
       if (args.readingMinutes !== undefined) data.readingMinutes = args.readingMinutes
       if (args.featured !== undefined) data.featured = args.featured
+      if (args.series !== undefined) data.series = args.series
+      if (args.seriesOrder !== undefined) data.seriesOrder = args.seriesOrder
+      if (args.passwordProtected !== undefined) data.passwordProtected = args.passwordProtected
+      if (args.accessPassword !== undefined) data.accessPassword = args.accessPassword
+      if (args.passwordHint !== undefined) data.passwordHint = args.passwordHint
       if (args.notifySubscribers) data.notifySubscribers = true
       if (args.coverStyle !== undefined) data.coverStyle = args.coverStyle
       if (args.cover !== undefined) data.cover = args.cover
@@ -261,6 +272,11 @@ export function createMcpServer(payload: Payload) {
       author: z.string().max(120).nullable().optional(),
       readingMinutes: z.number().int().min(1).max(240).nullable().optional(),
       featured: z.boolean().optional(),
+      series: z.string().max(120).nullable().optional(),
+      seriesOrder: z.number().int().min(1).nullable().optional(),
+      passwordProtected: z.boolean().optional(),
+      accessPassword: z.string().max(128).optional().describe('New access password (blank keeps current)'),
+      passwordHint: z.string().max(160).nullable().optional(),
       notifySubscribers: z.boolean().optional().describe('Opt in to email on this initial publication. Defaults to false.'),
       coverStyle: z.enum(COVER_STYLES).nullable().optional(),
       cover: z.number().int().positive().nullable().optional().describe('Media library image ID, or null to remove'),
@@ -285,6 +301,11 @@ export function createMcpServer(payload: Payload) {
       if (args.author !== undefined) data.author = args.author
       if (args.readingMinutes !== undefined) data.readingMinutes = args.readingMinutes
       if (args.featured !== undefined) data.featured = args.featured
+      if (args.series !== undefined) data.series = args.series
+      if (args.seriesOrder !== undefined) data.seriesOrder = args.seriesOrder
+      if (args.passwordProtected !== undefined) data.passwordProtected = args.passwordProtected
+      if (args.accessPassword !== undefined) data.accessPassword = args.accessPassword
+      if (args.passwordHint !== undefined) data.passwordHint = args.passwordHint
       if (args.notifySubscribers) data.notifySubscribers = true
       if (args.coverStyle !== undefined) data.coverStyle = args.coverStyle
       if (args.cover !== undefined) data.cover = args.cover
@@ -423,6 +444,7 @@ export function createMcpServer(payload: Payload) {
   })
 
   registerProductTools(server,payload)
+  registerMomentsTools(server, payload)
   registerExtraMcpTools(server, payload)
 
   return server

@@ -8,6 +8,7 @@ export const BULK_COLLECTIONS = [
   'posts',
   'pages',
   'studies',
+  'moments',
   'announcements',
   'members',
   'subscribers',

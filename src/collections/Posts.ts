@@ -4,6 +4,7 @@ import { siteUrl } from '../lib/preset'
 import { isStaffUser, staff } from '../lib/access'
 import { estimateReadingMinutes } from '../lib/reading-time'
 import { isPostLive, visiblePosts } from '../lib/posts-visibility'
+import { hashPostPassword, isPasswordHash } from '../lib/post-password'
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
@@ -28,12 +29,28 @@ export const Posts: CollectionConfig = {
     plural: { zh: '文章', en: 'Posts' },
   },
   hooks: {
-    beforeChange: [({ data, context }) => {
+    beforeChange: [({ data, originalDoc, context }) => {
       // A one-shot publishing instruction. Never carry it forward in draft versions.
       context.sendNewsletter = data?.notifySubscribers === true
       delete data.notifySubscribers
       if (data && !data.readingMinutes && typeof data.markdown === 'string' && data.markdown.trim()) {
         data.readingMinutes = estimateReadingMinutes(data.markdown)
+      }
+      if (data) {
+        if (typeof data.series === 'string') data.series = data.series.trim() || null
+        if (typeof data.passwordHint === 'string') data.passwordHint = data.passwordHint.trim() || null
+        const rawPass = typeof data.accessPassword === 'string' ? data.accessPassword.trim() : ''
+        delete data.accessPassword
+        delete data.passwordHash
+        const protectedOn = data.passwordProtected ?? originalDoc?.passwordProtected ?? false
+        if (!protectedOn) {
+          data.passwordProtected = false
+          data.passwordHash = null
+        } else if (rawPass) {
+          data.passwordHash = hashPostPassword(rawPass)
+        } else if (!isPasswordHash(originalDoc?.passwordHash)) {
+          throw new Error('开启密码保护时请设置访问密码 / Set an access password when enabling password protection')
+        }
       }
       return data
     }],
@@ -167,6 +184,70 @@ export const Posts: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
+      },
+    },
+    {
+      name: 'series',
+      label: { zh: '所属专栏 / 系列', en: 'Series / Collection' },
+      type: 'text',
+      maxLength: 120,
+      admin: {
+        position: 'sidebar',
+        description: {
+          zh: '相同专栏名的文章会自动组成连载目录与专题页 (/news/series/<slug>)。',
+          en: 'Posts sharing the same series name form an ordered reading sequence and /news/series/<slug> page.',
+        },
+      },
+    },
+    {
+      name: 'seriesOrder',
+      label: { zh: '专栏内排序（可选）', en: 'Series Order' },
+      type: 'number',
+      min: 1,
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(typeof data?.series === 'string' && data.series.trim()),
+      },
+    },
+    {
+      name: 'passwordProtected',
+      label: { zh: '启用访问密码保护', en: 'Password Protect Article' },
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: {
+          zh: '开启后正文仅对输入正确密码的访客可见，公开摘要、RSS 与 llms.txt 不会泄露正文。',
+          en: 'Hides article content behind a password gate and omits body content from feeds and llms.txt.',
+        },
+      },
+    },
+    {
+      name: 'accessPassword',
+      label: { zh: '访问密码（留空保留原密码）', en: 'Access Password (blank keeps current)' },
+      type: 'text',
+      virtual: true,
+      maxLength: 128,
+      hooks: { afterRead: [() => ''] },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.passwordProtected),
+      },
+    },
+    {
+      name: 'passwordHash',
+      type: 'text',
+      hidden: true,
+      access: { read: () => false },
+    },
+    {
+      name: 'passwordHint',
+      label: { zh: '密码提示（可选）', en: 'Password Hint (optional)' },
+      type: 'text',
+      maxLength: 160,
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.passwordProtected),
       },
     },
     {

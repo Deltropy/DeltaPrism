@@ -64,8 +64,8 @@ export const Redirects: CollectionConfig = {
       validate: (value: string | null | undefined) => {
         if (!value?.trim()) return '请输入源路径'
         const normalized = normalizeRedirectFrom(value)
-        if (!/^\/[^\s\\]*$/.test(normalized) || normalized === '/' || normalized.startsWith('/admin') || normalized.startsWith('/api')) {
-          return '请输入以 / 开头且非首页、/admin、/api 的路径'
+        if (!/^\/[^\s\\]*$/.test(normalized) || normalized === '/' || normalized.startsWith('/admin') || normalized.startsWith('/console') || normalized.startsWith('/api')) {
+          return '请输入以 / 开头且非首页、/admin、/console、/api 的路径'
         }
         return true
       },

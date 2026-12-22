@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import type { EditorialPost } from '@/lib/content/posts'
+import { ReadingProgress } from './reading-progress'
+import { ImageLightbox } from './image-lightbox'
 
 export type SidebarAuthor = {
   id: number | string
@@ -152,6 +154,8 @@ export function ArticleSidebar({
           </details>
         </>
       )}
+      <ReadingProgress content={content} />
+      <ImageLightbox content={content} zh={zh} />
     </aside>
   )
 }

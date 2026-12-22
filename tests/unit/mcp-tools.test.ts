@@ -56,11 +56,15 @@ describe('createMcpServer', () => {
         'studies_create',
         'studies_update',
         'studies_delete',
+        'moments_list',
+        'moments_create',
+        'moments_update',
+        'moments_delete',
         'links_list',
         'links_create',
         'links_delete',
       ]),
     )
-    expect(tools.length).toBe(51)
+    expect(tools.length).toBe(55)
   })
 })

@@ -34,6 +34,10 @@ export const MCP_TOOLS: ToolItem[] = [
   { name: 'studies_create', group: 'content', kind: 'write', zhLabel: '写入', enLabel: 'Write', zhDesc: '新建实验报告与可视化指标', enDesc: 'Create a study with animated metrics' },
   { name: 'studies_update', group: 'content', kind: 'write', zhLabel: '写入', enLabel: 'Write', zhDesc: '更新实验报告内容或状态', enDesc: 'Update a study by ID or slug' },
   { name: 'studies_delete', group: 'content', kind: 'delete', zhLabel: '删除', enLabel: 'Delete', zhDesc: '删除实验报告', enDesc: 'Delete a study' },
+  { name: 'moments_list', group: 'content', kind: 'read', zhLabel: '只读', enLabel: 'Read', zhDesc: '列出动态瞬间列表', enDesc: 'List short-form moments' },
+  { name: 'moments_create', group: 'content', kind: 'write', zhLabel: '写入', enLabel: 'Write', zhDesc: '发布或草稿一条动态瞬间', enDesc: 'Create a short-form moment' },
+  { name: 'moments_update', group: 'content', kind: 'write', zhLabel: '写入', enLabel: 'Write', zhDesc: '更新动态瞬间正文、标签或置顶状态', enDesc: 'Update a moment by ID' },
+  { name: 'moments_delete', group: 'content', kind: 'delete', zhLabel: '删除', enLabel: 'Delete', zhDesc: '永久删除动态瞬间', enDesc: 'Delete a moment by ID' },
   // Organization & Audience
   { name: 'members_list', group: 'org', kind: 'read', zhLabel: '只读', enLabel: 'Read', zhDesc: '查询组织成员资料', enDesc: 'List member profiles' },
   { name: 'members_update', group: 'org', kind: 'write', zhLabel: '写入', enLabel: 'Write', zhDesc: '编辑成员职务、简介与公开状态', enDesc: 'Update member role, bio, or directory visibility' },

@@ -5,7 +5,9 @@ import { navigationPanel } from '../../src/lib/navigation'
 const organization = NAV_GROUPS.find((group) => group.id === 'organization')!
 
 test('organization panel hides the More column when only primary links remain', () => {
-  const withoutAdmin = organization.items.filter((item) => !item.href.startsWith('/admin') && item.href !== '/news?category=organization')
+  const withoutAdmin = organization.items.filter(
+    (item) => !item.href.startsWith('/admin') && !item.href.startsWith('/console') && item.href !== '/news?category=organization',
+  )
   const panel = navigationPanel({ ...organization, items: withoutAdmin })
   expect(panel.secondaryItems).toEqual([])
   expect(panel.showSecondary).toBe(false)
@@ -15,7 +17,7 @@ test('organization panel hides the More column when only primary links remain', 
 test('organization panel keeps the More column while secondary links exist', () => {
   const panel = navigationPanel(organization)
   expect(panel.showSecondary).toBe(true)
-  expect(panel.secondaryItems.map((item) => item.href)).toEqual(['/news?category=organization', '/admin'])
+  expect(panel.secondaryItems.map((item) => item.href)).toEqual(['/news?category=organization', '/console'])
 })
 
 test('products panel always keeps its resource column', () => {

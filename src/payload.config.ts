@@ -1,4 +1,5 @@
 import { LandingReleases } from './collections/LandingReleases'
+import { Moments } from './collections/Moments'
 import { demo } from './lib/preset'
 import { Members } from './collections/Members'
 import { MailSettings } from './collections/MailSettings'
@@ -52,7 +53,7 @@ export default buildConfig({
     },
   },
   globals: [SiteSettings, MailSettings],
-  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Studies, Announcements, Subscribers, Webhooks, Redirects, Links, LandingReleases],
+  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Studies, Moments, Announcements, Subscribers, Webhooks, Redirects, Links, LandingReleases],
   editor: lexicalEditor(),
   i18n: {
     supportedLanguages: { zh, en },

@@ -42,7 +42,7 @@ const origins = [
   ['/', '#briefing a[href^="/news/"]'],
   ['/news', 'main a[href^="/news/"]:has(h3)'],
   ['/news?category=product','main a[href^="/news/"]:has(h2)'],
-  ['/news/archive', 'main a[href^="/news/"]:not([href^="/news/tag/"])'],
+  ['/news/archive', 'main a[href^="/news/"]:not([href^="/news/tag/"]):not([href^="/news/series/"])'],
   ['/news/tag/Argus', 'main a[href^="/news/"]:not([href="/news/archive"])'],
   ['/news/argus-dual-loop', 'article a[href^="/news/"]:has(h3)'],
   ['/news/introducing-argus', '.dp-paper a[href^="/news/"]'],
@@ -80,23 +80,48 @@ for (const [origin, selector] of origins) {
   })
 }
 
-test('subscription preferences round trip through the form and email management page', async ({page}) => {
+test('subscription preferences open in a modal after a new subscribe and stay closed on duplicates', async ({page}) => {
   const expected = { categories:['research'], featuredOnly:true, locale:'zh-CN' }
-  await page.route('**/api/subscribe',route => route.fulfill({ json:{ ok:true } }))
+  const mockKey = '7.' + 'a'.repeat(64)
+  await page.route('**/api/subscribe', async route => {
+    const body = route.request().postDataJSON()
+    if (body?.email === 'dup@example.invalid') {
+      return route.fulfill({ status: 409, json: { error: 'already_subscribed' } })
+    }
+    return route.fulfill({ json: { ok: true, key: mockKey } })
+  })
+  await page.route('**/api/subscribe/preferences', route =>
+    route.fulfill({ json: route.request().postDataJSON().preferences || expected }))
+
   await page.goto('/news')
   const band = page.locator('section[aria-label="Subscribe"]')
-  await band.locator('summary').click()
-  for (const label of ['Product','Organization','Science','Publication']) {
-    await band.getByLabel(label,{exact:true}).uncheck()
-  }
-  await band.getByLabel(/Only featured/).check()
-  await band.locator('select').selectOption('zh-CN')
-  await band.locator('input[type=email]').fill('reader@example.invalid')
-  const request = page.waitForRequest('**/api/subscribe')
+
+  // Duplicate email shows inline notice and does NOT open preferences modal
+  await band.locator('input[type=email]').fill('dup@example.invalid')
   await band.locator('button[type=submit]').click()
-  expect((await request).postDataJSON()).toMatchObject(expected)
+  await expect(band.getByRole('alert')).toContainText('Already subscribed')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // New email opens preferences modal automatically
+  await band.locator('input[type=email]').fill('reader@example.invalid')
+  const subReq = page.waitForRequest('**/api/subscribe')
+  await band.locator('button[type=submit]').click()
+  expect((await subReq).postDataJSON().email).toBe('reader@example.invalid')
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  for (const label of ['Product','Organization','Science','Publication']) {
+    await dialog.getByLabel(label,{exact:true}).uncheck()
+  }
+  await dialog.getByLabel(/Only featured/).check()
+  await dialog.locator('select').selectOption('zh-CN')
+  const modalSave = page.waitForRequest('**/api/subscribe/preferences')
+  await dialog.getByRole('button',{name:'Save preferences'}).click()
+  expect((await modalSave).postDataJSON()).toEqual({ key: mockKey, preferences: expected })
+  await expect(dialog).toHaveCount(0)
   await expect(band.getByRole('status')).toContainText('Subscribed')
-  await page.route('**/api/subscribe/preferences',route => route.fulfill({ json:route.request().postDataJSON().preferences || expected }))
+
+  // Direct email management page also still works
   await page.goto('/subscription#test')
   await expect(page.getByLabel('Research',{exact:true})).toBeChecked()
   await page.getByLabel(/Only featured/).uncheck()
@@ -108,14 +133,14 @@ test('subscription preferences round trip through the form and email management 
 
 test('news only requests the CMS after the admin link is clicked', async ({page}) => {
   const calls: string[] = []
-  await page.route('**/admin/collections/posts*', route => {
+  await page.route('**/console/posts*', route => {
     calls.push(route.request().url())
-    return route.fulfill({ contentType:'text/html', body:'Admin request' })
+    return route.fulfill({ contentType:'text/html', body:'Console request' })
   })
   await page.goto('/news')
   await page.waitForLoadState('networkidle')
   expect(calls).toHaveLength(0)
-  const admin = page.locator('main a[href="/admin/collections/posts"]')
+  const admin = page.locator('main a[href="/console/posts"]')
   await admin.click()
   await expect.poll(() => calls.length).toBeGreaterThan(0)
 })

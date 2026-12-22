@@ -67,11 +67,11 @@ export function NewsIndex({ posts, category }: { posts: EditorialPost[]; categor
             JSON Feed
           </a>
           {!s.hideAdminEntry && <Link
-            href="/admin/collections/posts"
+            href="/console/posts"
             prefetch={false}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] transition-opacity hover:opacity-80"
           >
-            <span>{lang === 'zh' ? '后台管理' : 'CMS Admin'}</span>
+            <span>{lang === 'zh' ? '后台管理' : 'Console'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>}
         </div>

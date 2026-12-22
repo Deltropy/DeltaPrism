@@ -1,5 +1,5 @@
-import { preferencesUrl } from '@/lib/subscription-link'
-import { preferenceFields } from '@/lib/subscription-preferences'
+import { preferenceKey, preferencesUrl } from '@/lib/subscription-link'
+import { preferenceFields, readPreferences } from '@/lib/subscription-preferences'
 import { createHash } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -49,7 +49,11 @@ export async function POST(request:Request) {
     } catch {
       client.logger.error('Welcome email delivery failed for subscriber '+subscriber.id)
     }
-    return Response.json({ok:true})
+    return Response.json({
+      ok: true,
+      key: preferenceKey(subscriber),
+      preferences: readPreferences(subscriber),
+    })
   } catch {
     return failure('delivery',503)
   }

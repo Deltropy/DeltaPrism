@@ -9,5 +9,5 @@ test('demo sitemap covers public product, research and organization routes', () 
 })
 
 test('blank sitemap stays on the generic site routes', () => {
-  expect(BLANK_PATHS).toEqual(['/', '/news', '/news/archive', '/organization/members'])
+  expect(BLANK_PATHS).toEqual(['/', '/news', '/news/archive', '/moments', '/organization/members'])
 })

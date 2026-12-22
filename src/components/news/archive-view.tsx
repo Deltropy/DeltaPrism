@@ -3,9 +3,10 @@
 import React, { useMemo } from 'react'
 import Link from 'next/link'
 import { ArticleLink } from './article-link'
-import { ArrowLeft, Calendar, Clock, Tag } from 'lucide-react'
+import { ArrowLeft, BookMarked, Calendar, Clock, Tag } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { getCategoryLabel, pickPostLocale, type EditorialPost } from '@/lib/content/posts'
+import { groupSeries } from '@/lib/series'
 
 export function ArchiveView({ posts }: { posts: EditorialPost[] }) {
   const { locale } = useSite()
@@ -33,6 +34,8 @@ export function ArchiveView({ posts }: { posts: EditorialPost[] }) {
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [posts])
 
+  const seriesList = useMemo(() => groupSeries(posts), [posts])
+
   return (
     <main className="mx-auto max-w-4xl px-5 py-14 sm:px-6 sm:py-20">
       <Link
@@ -51,6 +54,27 @@ export function ArchiveView({ posts }: { posts: EditorialPost[] }) {
           {zh ? `共 ${posts.length} 篇文章，按时间倒序排列` : `${posts.length} published articles, sorted newest first`}
         </p>
       </header>
+
+      {seriesList.length > 0 && (
+        <section className="mt-8" aria-label={zh ? '专栏合集' : 'Series'}>
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--dim)]">
+            <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{zh ? '专栏合集' : 'Series & Collections'}</span>
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {seriesList.map((series) => (
+              <Link
+                key={series.slug}
+                href={`/news/series/${encodeURIComponent(series.slug)}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--panel)] px-3.5 py-1 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{series.name}</span>
+                <span className="text-[var(--dim)]">{series.posts.length}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {tags.length > 0 && (
         <section className="mt-8" aria-label={zh ? '标签' : 'Tags'}>

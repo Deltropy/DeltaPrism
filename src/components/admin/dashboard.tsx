@@ -15,6 +15,7 @@ import {
   Rss,
   Send,
   Settings2,
+  Sparkles,
   UserCheck,
   Users,
   Webhook,
@@ -252,7 +253,11 @@ export async function Dashboard(props: { payload?: Payload; i18n?: { language?: 
           <p>{t('管理内容、成员、订阅与外部集成。', 'Manage content, members, subscribers, and integrations.')}</p>
         </div>
         <div className="dp-desk-actions">
-          <Link href="/admin/collections/posts/create" className="dp-btn dp-btn-primary">
+          <Link href="/console" className="dp-btn dp-btn-primary">
+            <Sparkles size={15} />
+            <span>{t('打开现代工作台', 'Modern Console')}</span>
+          </Link>
+          <Link href="/admin/collections/posts/create" className="dp-btn">
             <Plus size={15} />
             <span>{t('新建文章', 'New Post')}</span>
           </Link>

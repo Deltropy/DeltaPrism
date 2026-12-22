@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import React from 'react'
 import Link from 'next/link'
 import { ArticleLink } from './article-link'
-import { ArrowLeft, ArrowUpRight, Clock } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, Check, Clock, Link2 } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import { useSite } from '@/components/theme-provider'
 import {
@@ -31,12 +31,26 @@ const MarkdownArticle = dynamic(
 export function ArticleReader({
   post,
   related,
+  newer,
+  older,
+  series,
 }: {
   post: EditorialPost
   related: EditorialPost[]
+  newer?: EditorialPost | null
+  older?: EditorialPost | null
+  series?: { name: string; slug: string; posts: EditorialPost[]; index: number } | null
 }) {
   const { locale } = useSite()
   const lang = pickPostLocale(locale)
+  const [copiedLink, setCopiedLink] = React.useState(false)
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopiedLink(true)
+      window.setTimeout(() => setCopiedLink(false), 1800)
+    } catch {}
+  }
   const preferences: Locale[] = [locale, lang === 'zh' ? 'zh-CN' : 'en', 'en', 'zh-CN']
   const key = preferences.find(
     k => !!post.markdown?.[k]?.trim() || !!post.body?.[k],
@@ -79,7 +93,6 @@ export function ArticleReader({
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-
           <div className="flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
               <Link
@@ -91,10 +104,61 @@ export function ArticleReader({
               </Link>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={copyLink}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1 text-xs font-medium text-[var(--dim)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            {copiedLink ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
+            <span>{copiedLink ? (lang === 'zh' ? '已复制链接' : 'Link copied') : (lang === 'zh' ? '复制链接' : 'Copy link')}</span>
+          </button>
         </div>
       </header>
 
       <PostCover post={post} className="mt-10 aspect-[2/1] w-full rounded-2xl" />
+      {series && series.posts.length > 0 && (
+        <aside
+          aria-label={lang === 'zh' ? '所属专栏' : 'Article series'}
+          className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--panel)]/55 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              href={`/news/series/${encodeURIComponent(series.slug)}`}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)]"
+            >
+              <BookMarked className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>{series.name}</span>
+            </Link>
+            <span className="text-xs text-[var(--dim)]">
+              {lang === 'zh'
+                ? `第 ${series.index + 1} / ${series.posts.length} 篇`
+                : `Part ${series.index + 1} of ${series.posts.length}`}
+            </span>
+          </div>
+          <ol className="mt-3.5 grid gap-1.5 text-sm">
+            {series.posts.map((item, idx) => {
+              const current = item.slug === post.slug
+              return (
+                <li key={item.slug} className="flex items-baseline gap-2.5">
+                  <span className="w-5 shrink-0 font-mono text-xs text-[var(--dim)]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  {current ? (
+                    <span className="font-medium text-[var(--accent)]">{item.title[lang]}</span>
+                  ) : (
+                    <ArticleLink
+                      href={`/news/${item.slug}`}
+                      className="text-[var(--dim)] transition-colors hover:text-[var(--ink)] hover:underline"
+                    >
+                      {item.title[lang]}
+                    </ArticleLink>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </aside>
+      )}
       <div ref={content} className="dp-paper mt-10">
         {markdown ? <MarkdownArticle source={markdown} embeds={post.embeds} /> : body && <RichText data={body} />}
         {!markdown && !body && post.sections.map((section, idx) => (
@@ -161,6 +225,42 @@ export function ArticleReader({
             })}
           </div>
         </section>
+      )}
+
+      {(newer || older) && (
+        <nav
+          aria-label={lang === 'zh' ? '上下篇导航' : 'Article navigation'}
+          className="mt-12 grid gap-4 border-t border-[var(--line)] pt-8 sm:grid-cols-2"
+        >
+          {newer ? (
+            <ArticleLink
+              href={`/news/${newer.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--line)] p-5 transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--dim)]">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                {lang === 'zh' ? '上一篇（更新）' : 'Newer post'}
+              </span>
+              <span className="mt-2 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
+                {newer.title[lang]}
+              </span>
+            </ArticleLink>
+          ) : <div />}
+          {older ? (
+            <ArticleLink
+              href={`/news/${older.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--line)] p-5 text-right transition-colors hover:border-[var(--accent)]"
+            >
+              <span className="inline-flex items-center justify-end gap-1.5 text-xs font-medium text-[var(--dim)]">
+                {lang === 'zh' ? '下一篇（更早）' : 'Older post'}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span className="mt-2 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
+                {older.title[lang]}
+              </span>
+            </ArticleLink>
+          ) : <div />}
+        </nav>
       )}
 
       {related.length > 0 && (

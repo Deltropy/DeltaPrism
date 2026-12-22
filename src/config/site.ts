@@ -240,11 +240,11 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         },
       },
       {
-        href: '/admin',
+        href: '/console',
         label: { en: 'CMS Console', zh: '内容管理后台' },
         description: {
-          en: 'Payload CMS 3 admin panel for editors and publishers.',
-          zh: '面向编辑与发布者的 Payload CMS 3 可视化后台。',
+          en: 'Modern editorial, product, and operations console powered by Payload CMS 3.',
+          zh: '面向编辑与发布者的现代化内容管理、产品编排与运维工作台。',
         },
       },
     ],

@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.2.0 — 2026-12-22
+
+### Added
+
+- **Modern Management Console (`/console`)**. Built a dedicated management workspace with Next.js App Router, Tailwind CSS v4, and Radix UI primitives while keeping the underlying Payload CMS engine fully intact at `/admin` (with bidirectional navigation between `/console` and `/admin`):
+  - **Optical Prism Authentication (`/console/login`)**: Two-panel sign-in frame featuring an interactive high-DPI ASCII optical prism refraction canvas, 30-day stay-signed-in option, and integrated member self-registration tab when enabled.
+  - **Floating Workspace Shell & `⌘K` Command Palette**: Collapsible rounded sidebar (state persisted in `localStorage`), 48px translucent topbar, light/dark OKLCH surface ladder, bilingual ZH/EN toggle, and full keyboard-navigable (`↑`/`↓`/`↵`) `⌘K` command palette.
+  - **Dashboard & Content Modules**: Adaptive optical prism hero banner, `tabular-nums` KPI cards, article list with bulk publish/draft/delete, split-screen bilingual Markdown editor (`/console/posts/new` & `[id]`) with `⌘S` quick-save, live character/reading-time readout, series/scheduling/password controls, and Moments quick composer (`/console/moments`).
+  - **Products, Media, Audience, Integrations & Settings**: Visual homepage style switcher & independent landing release manager (`/console/products`), drag-and-drop multi-file Media Library (`/console/media`), Audience & Team workspace with subscriber management, batch email delivery modal, member approval queue, and directory visibility toggles (`/console/audience`), Integrations & Operations hub with searchable 55-tool MCP Center, Webhooks, URL Redirects, JSON Backup/Restore, and Obsidian Vault export (`/console/integrations`), plus Site & Mail SMTP Settings with live test-email verification (`/console/settings`).
+- **Editorial Reading Upgrades**:
+  - **Reading Progress Bar**: Smooth top reading progress bar on `/news/[slug]`, `/experiments/[slug]`, and `/developers/[slug]`.
+  - **Image & Mermaid Lightbox**: Click-to-zoom modal viewer with keyboard (`Escape` / `←` / `→`) navigation across article images and rendered Mermaid diagrams.
+  - **Previous / Next Article Navigation & Copy Link**: Chronological adjacent post links and one-click share URL copying on article pages.
+- **Moments Timeline (`/moments` & `/moments/rss.xml`)**: Short-form bilingual updates with tag filtering, pinned highlights, dedicated RSS feed, and 4 new MCP tools (`moments_list`, `moments_create`, `moments_update`, `moments_delete` — bringing the MCP server to **55 tools**).
+- **Article Series (`/news/series/[slug]`)**: Group multi-part posts by `series` and `seriesOrder` with dedicated ordered series landing pages, archive badges, and in-article series navigation cards.
+- **Password-Protected Posts**: Per-post password gate backed by `scrypt` salted hashes, `HttpOnly` signed unlock cookies bound to the current password hash, `POST /api/posts/unlock`, and automatic exclusion from public feeds, `/llms*.txt`, and search excerpts.
+- **AI-Readable Knowledge Endpoints (`/llms.txt` & `/llms-full.txt`)**: Standards-aligned plain-text Markdown site index and full-text corpus for LLM crawlers and agent tools (respecting visibility, scheduling, and password protection).
+
+### Changed
+
+- **Default Admin Entry (`/console`)**: Frontend admin links (navigation, newsroom, DeltaPrism product page, and landing preview return bar) now point to `/console` by default, while `/admin` remains accessible for low-level CMS operations. `hideAdminEntry` hides both `/console` and `/admin` links, and redirect validation protects `/console`.
+- **Subscription Preferences Modal**: Redesigned the homepage `SubscribeBand` with a balanced two-column layout; submitting a new email opens a post-submit preferences modal for topic/frequency/language customization while keeping duplicate submissions cleanly handled without reopening the modal.
+- **Member Registration Location**: Moved member self-registration from the public `/organization/members` directory into `/console/login` and `/admin/login` so the public directory stays focused on team profiles.
+
+### Upgrade from v0.1.9
+
+Back up PostgreSQL and apply [`deploy/v020-editorial-features.sql`](deploy/v020-editorial-features.sql) before starting v0.2.0 (adds the `moments` tables and `series` / password-protection columns on `posts` and `_posts_v`). No reseed is required.
+
 ## v0.1.9 — 2026-12-21
 
 ### Added
@@ -84,7 +112,7 @@ Back up PostgreSQL and apply [the five migrations in order](deploy/README.md#v01
 - **Full-collection bulk management (Admin UI + REST API + MCP)**: Added `POST /api/admin/bulk` and an inline `BulkActions` toolbar across Posts, Pages, Media, Announcements, Members, Subscribers, Users, and Webhooks. Supports batch updating post authors (replace/add/remove members or set fallback byline), category, tags, featured flag, publish/draft status, bulk approving/rejecting users, bulk toggling announcements/subscribers/webhooks/members, and protected bulk deletion (automatically skipping preset pages and preventing bulk user deletion).
 - **Expanded MCP server (9 → 34 tools)**: Added `site_stats`, `pages_*`, `announcements_*`, `members_list`/`members_update`, `users_list`/`users_approve`, `subscribers_list`/`subscribers_delete`, `media_list`/`media_delete`, `webhooks_*`, plus bulk tools `posts_bulk_update`, `posts_bulk_delete`, and `collection_bulk_action`.
 - **PWA & mobile optimization**: Added dynamic Web App Manifest (`/manifest.webmanifest`), offline-safe Service Worker (`/sw.js`) for public pages/assets (bypassing `/api/*` and `/admin*`), `viewportFit: 'cover'` + light/dark `themeColor` metadata, safe-area inset support, mobile-friendly touch targets, and responsive admin tables/modals.
-- **Halo-inspired reading & authoring polish**: Automatic CJK + Latin reading time estimation when saving posts without an explicit `readingMinutes`, and one-click copy buttons on Markdown fenced code blocks.
+- **Reading & authoring polish**: Automatic CJK + Latin reading time estimation when saving posts without an explicit `readingMinutes`, and one-click copy buttons on Markdown fenced code blocks.
 - **Admin header user avatar**: Added `AdminUserAvatar` wired to Payload's `admin.avatar` to display the current user's linked `members.avatar` photo in the top-right corner of `/admin`, with a clean initial badge fallback.
 
 ### Changed

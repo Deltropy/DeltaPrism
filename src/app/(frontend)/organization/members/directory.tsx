@@ -2,18 +2,11 @@
 
 import { useSite } from '@/components/theme-provider'
 import type { members } from '@/lib/public-content'
-import { MemberRegisterForm } from './register-form'
 
 export function Directory({
   people,
-  registrationOpen,
-  requireInvite,
-  requireApproval,
 }: {
   people: Awaited<ReturnType<typeof members>>
-  registrationOpen?: boolean
-  requireInvite?: boolean
-  requireApproval?: boolean
 }) {
   const zh = useSite().locale.startsWith('zh')
   return <main className="mx-auto min-h-[70svh] max-w-6xl px-6 py-20">
@@ -31,6 +24,5 @@ export function Directory({
         </div>
       </article>)}
     </div>
-    {registrationOpen && <MemberRegisterForm requireInvite={requireInvite} requireApproval={requireApproval} />}
   </main>
 }

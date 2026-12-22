@@ -8,8 +8,12 @@ function signature(sub: Identity) {
     .update(JSON.stringify(['manage-subscription', sub.id, sub.email, sub.requested || null])).digest('hex')
 }
 
+export function preferenceKey(sub: Identity) {
+  return sub.id + '.' + signature(sub)
+}
+
 export function preferencesUrl(base: string, sub: Identity) {
-  return base + '/subscription#' + sub.id + '.' + signature(sub)
+  return base + '/subscription#' + preferenceKey(sub)
 }
 
 export function validPreferenceKey(sub: Identity, key: string) {

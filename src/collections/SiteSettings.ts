@@ -234,8 +234,8 @@ export const SiteSettings: GlobalConfig = {
           defaultValue: false,
           admin: {
             description: {
-              zh: '开启后，成员页显示注册表单并自动生成成员资料；关闭时仅管理员可添加。',
-              en: 'Shows a sign-up form on the members page and creates a profile automatically. When off, only admins can add members.',
+              zh: '开启后，后台登录页（/admin/login）显示成员注册入口并自动生成成员资料；关闭时仅管理员可添加。',
+              en: 'Shows a member sign-up tab on /admin/login and creates a linked profile automatically. When off, only admins can add members.',
             },
           },
         },
