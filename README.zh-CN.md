@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/cover.svg" alt="DeltaPrism 封面概念图" width="100%" />
+<img src="docs/assets/cover.png" alt="DeltaPrism 封面" width="100%" />
 
 <h1>DeltaPrism</h1>
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/cover.svg" alt="DeltaPrism Cover" width="100%" />
+<img src="docs/assets/cover.png" alt="DeltaPrism Cover" width="100%" />
 
 <h1>DeltaPrism</h1>
 
