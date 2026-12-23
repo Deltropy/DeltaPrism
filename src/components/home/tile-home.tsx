@@ -30,7 +30,11 @@ export function TileHome({posts,notices,preset,covers}:{
   const {s,products,copy}=useOptions()
   const {locale}=useSite()
   const zh=locale.startsWith('zh')
-  const rows=s.showProducts===false?[]:products
+  const rows=s.showProducts===false?[]:[...products]
+  // Keep the site's navigation and custom catalog ordering independent of the tile layout.
+  if(preset && rows.map(p=>p.slug).join(',')==='deltarag,cli,argus,deltaseed,deltaprism'){
+    ;[rows[1],rows[4]]=[rows[4],rows[1]]
+  }
   const heading=copy('headline') || siteTitle(s,locale,preset)
   return <main className="tile-home" id="top">
     <AnnouncementBanner notices={notices}/>

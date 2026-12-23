@@ -33,6 +33,7 @@ export default async function ConsoleDashboardPage() {
     recentPosts,
     recentMoments,
     topPosts,
+    topStudies,
   ] = await Promise.all([
     payload.count({ collection: 'posts', where: { _status: { equals: 'published' } }, overrideAccess: true }),
     payload.count({ collection: 'posts', where: { _status: { equals: 'draft' } }, overrideAccess: true }),
@@ -65,12 +66,23 @@ export default async function ConsoleDashboardPage() {
     payload
       .find({
         collection: 'posts',
-        where: { views: { greater_than: 0 } },
+        where: { views: { greater_than: 0 }, _status: { equals: 'published' } },
         sort: '-views',
-        limit: 5,
+        limit: 6,
         depth: 0,
         overrideAccess: true,
         select: { slug: true, title: true, views: true },
+      })
+      .catch(() => ({ docs: [] })),
+    payload
+      .find({
+        collection: 'studies',
+        where: { views: { greater_than: 0 }, _status: { equals: 'published' } },
+        sort: '-views',
+        limit: 6,
+        depth: 0,
+        overrideAccess: true,
+        select: { code: true, slug: true, title: true, views: true },
       })
       .catch(() => ({ docs: [] })),
   ])
@@ -100,12 +112,20 @@ export default async function ConsoleDashboardPage() {
       pinned: Boolean(m.pinned),
       publishedAt: m.publishedAt || m.createdAt,
     })),
-    topContent: topPosts.docs.map((p) => ({
-      title: String((p as { title?: unknown }).title || p.slug),
-      href: `/news/${p.slug}`,
-      views: typeof p.views === 'number' ? p.views : 0,
-      kind: 'post',
-    })),
+    topContent: [
+      ...topPosts.docs.map(p => ({
+        title: p.title || p.slug,
+        href: `/news/${p.slug}`,
+        views: p.views ?? 0,
+        kind: 'post' as const,
+      })),
+      ...topStudies.docs.map(report => ({
+        title: [report.code, report.title || report.slug].filter(Boolean).join(' '),
+        href: `/experiments/${report.slug}`,
+        views: report.views ?? 0,
+        kind: 'study' as const,
+      })),
+    ].sort((a,b) => b.views - a.views).slice(0,6),
   }
 
   return <DashboardView data={data} />

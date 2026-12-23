@@ -8,6 +8,7 @@ import type { SiteSetting } from '../payload-types'
 export function deltropySettings(current: Partial<SiteSetting>) {
   const name = current.organization || SITE_CONFIG.organization
   return {
+    homeStyle: 'tiles',
     title: name, titleZh: current.title || name, titleZhTw: current.titleZh || current.title || name,
     titleJa: current.title || name, titleDe: current.title || name, titleFr: current.title || name, titleEs: current.title || name,
     organization: name, description: DELTROPY_SEARCH_DESCRIPTION,
@@ -38,8 +39,8 @@ export function deltropySettings(current: Partial<SiteSetting>) {
     prismIntroZh: '让官网、产品页和动态共用一套发布流程。用可视化后台编辑页面，再把更新交到读者手中。',
     prismAction: 'View the repository', prismActionZh: '查看仓库', prismUrl: SITE_CONFIG.githubRepo,
     seedCard: 'Agent-oriented full-stack low-code framework for SaaS', seedCardZh: '面向 Agent 的全栈低代码 SaaS 底座框架',
-    seedIntro: 'Start with one account and grow to multiple teams. Assemble sign-in, workspaces, roles and billing for your SaaS application.',
-    seedIntroZh: '从第一个账号到多个团队。按需组合登录、工作空间、权限和计费模块，搭建自己的 SaaS 应用。',
+    seedIntro: 'A full-stack low-code framework for coding agents and teams. Scaffold a SaaS module in one command with accounts, permissions and tenant isolation built in.',
+    seedIntroZh: '面向编程 Agent 和开发团队的全栈低代码框架。用一条命令生成业务模块，复用账号、权限和租户隔离，搭建多租户 SaaS。',
     seedAction: 'View source', seedActionZh: '查看源码', seedUrl: SITE_CONFIG.seedRepo,
     subscribeTitle: 'Get new posts by email', subscribeTitleZh: '订阅最新文章',
     subscribeIntro: 'Subscribe by email, or plug our RSS, Atom, and JSON Feeds directly into your reader or webhooks.',

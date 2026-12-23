@@ -44,9 +44,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         url: '/news',
       },
       {
-        name: 'Admin',
-        short_name: 'Admin',
-        url: '/admin',
+        name: 'Console',
+        short_name: 'Console',
+        url: '/console',
       },
     ],
   }

@@ -10,7 +10,7 @@ export const Subscribers: CollectionConfig = {
   },
   admin: {
     group: { zh: '组织', en: 'Organization' },
-    components: { beforeListTable: ['/components/admin/manual-mail#ManualMail', '/components/admin/bulk-actions#BulkActions'] },
+    components: { beforeListTable: ['/components/console/fields/manual-mail#ManualMail', '/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'email',
     defaultColumns: ['email', 'locale', 'active', 'requested', 'createdAt'],
     description: {

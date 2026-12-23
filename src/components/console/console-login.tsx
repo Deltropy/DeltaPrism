@@ -24,7 +24,7 @@ export function ConsoleLogin({
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [remember, setRemember] = useState(true)
+  const [remember, setRemember] = useState(false)
   const [loginBusy, setLoginBusy] = useState(false)
   const [loginError, setLoginError] = useState('')
 
@@ -106,8 +106,8 @@ export function ConsoleLogin({
   }
 
   const highlights = zh
-    ? ['双语分屏写作', '产品落地页沙箱', '55+ MCP 工具', 'Obsidian Vault']
-    : ['Split Markdown', 'Landing Sandbox', '55+ MCP Tools', 'Obsidian Vault']
+    ? ['双语文档编辑', '产品落地页沙箱', '55+ MCP 工具', 'Obsidian Vault']
+    : ['Rich text editor', 'Landing Sandbox', '55+ MCP Tools', 'Obsidian Vault']
 
   const loginForm = (
     <form onSubmit={onLogin} className="space-y-4">
@@ -139,7 +139,7 @@ export function ConsoleLogin({
       <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--c-fg-muted)]">
         <input
           type="checkbox"
-          checked={remember}
+          name="remember" checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
           className="size-3.5 rounded accent-[var(--c-accent)]"
         />
@@ -365,11 +365,10 @@ export function ConsoleLogin({
                 loginForm
               )}
 
-              <div className="mt-6 border-t border-[var(--c-hairline)] pt-4 text-center text-xs text-[var(--c-fg-muted)]">
-                <a href="/admin" className="transition-colors hover:text-[var(--c-fg)] hover:underline">
-                  {zh ? '切换到底层 Payload CMS 控制台 →' : 'Open raw Payload CMS admin →'}
-                </a>
-              </div>
+              <a href="/console/records/forgot" className="mt-5 block text-center text-xs text-[var(--dim)] hover:underline">
+                {zh?'忘记密码？':'Forgot password?'}
+              </a>
+
             </div>
           </section>
         </div>

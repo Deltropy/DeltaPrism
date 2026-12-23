@@ -128,7 +128,7 @@
   line-height: 1;
 }
 
-/* Mobile & PWA optimizations for /admin */
+/* Mobile & PWA optimizations for /console */
 @supports (padding: env(safe-area-inset-top)) {
   .app-header {
     padding-top: env(safe-area-inset-top);

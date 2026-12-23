@@ -8,7 +8,7 @@ export const LandingReleases:CollectionConfig={
   admin:{
     group:{zh:'内容',en:'Content'},useAsTitle:'releaseKey',
     defaultColumns:['releaseKey','source','publishAt','createdAt'],
-    components:{beforeListTable:['/components/admin/landing-panel#LandingPanel']},
+    components:{beforeListTable:['/components/console/fields/landing-panel#LandingPanel']},
     description:{zh:'仅管理员可上传和发布。代码包会在主站执行，请只上传已审查的构建产物。',en:'Admin only. Code runs on the site origin. Upload reviewed builds only.'},
   },
   // Writes go through the release service, including from the admin panel.

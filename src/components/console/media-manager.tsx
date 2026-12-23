@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -37,6 +38,7 @@ function formatBytes(bytes: number): string {
 
 export function MediaManager() {
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
   const [items, setItems] = useState<MediaItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -135,7 +137,7 @@ export function MediaManager() {
   }
 
   async function removeItem(item: MediaItem) {
-    const ok = window.confirm(
+    const ok = await confirmDelete(
       zh ? `确认删除媒体文件 “${item.filename || item.id}”？` : `Delete media asset "${item.filename || item.id}"?`,
     )
     if (!ok) return
@@ -171,7 +173,7 @@ export function MediaManager() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" asChild>
-            <a href="/admin/collections/media" target="_blank" rel="noopener noreferrer">
+            <a href="/console/records/collections/media" target="_blank" rel="noopener noreferrer">
               <span>{zh ? '底层媒体管理' : 'Payload Media'}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>

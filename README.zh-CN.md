@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.0-0750ff?style=flat-square" alt="Release v0.2.0" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.1-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
@@ -34,23 +34,24 @@
 
 **DeltaPrism** 是基于 Next.js 16、Payload CMS 3 与 PostgreSQL 16 构建的可自托管官网与发布平台。它驱动着 [deltarag.org](https://deltarag.org) 与 [deltropy.com](https://deltropy.com)，默认以纯净的**空白站点预设**启动，方便个人或团队快速部署独立站点。
 
-### v0.2.0 更新
+### v0.2.1 更新
 
-- **全新现代管理工作台（`/console`）** — 基于 Next.js App Router、Tailwind CSS v4 与 Radix UI 打造的默认后台入口：浮岛双面板壳层、可折叠侧边栏、支持键盘上下选择的 `⌘K` 命令面板、交互式 ASCII 光学棱镜登录舱、双语分屏 Markdown 写作台（支持 `⌘S` 快捷保存与实时预览）、动态瞬间速发器、产品与独立落地页编排、拖拽媒体库、受众审批与分批邮件群发、55 工具 MCP 中心与站点/SMTP 配置。底层 Payload CMS 数据台完整保留于 `/admin`，两者双向直达。
-- **动态瞬间、文章系列与密码保护** — 新增 `/moments` 动态时间线、标签筛选与 `/moments/rss.xml`（同步新增 4 个 MCP 工具，总计 **55 个**）；新增 `/news/series/[slug]` 系列专栏页与文内系列导航；支持基于 `scrypt` 哈希与签名 `HttpOnly` Cookie 的文章密码门禁。
-- **阅读体验与 AI 知识索引** — 文章页新增顶部阅读进度条、正文图片与 Mermaid 图表灯箱缩放、上一篇/下一篇导航与一键复制链接；优化首页订阅区并在首次订阅后弹出偏好设置弹窗；新增 `/llms.txt` 与 `/llms-full.txt` 机器可读索引。
-- **成员注册收口** — 成员自助注册统一收口至 `/console/login` 与 `/admin/login`，`/organization/members` 保持纯净的公开成员名录展示。
+- **一个后台入口**。从 `/console` 进入工作台，在 `/console/library` 管理页面、实验报告、公告、账号、API 密钥和站点设置。需要对照历史版本时，直接打开内容库中的表单。
+- **单栏写作**。可视化编辑、Markdown 源码和预览按需切换。用大纲跳转，插入表格和图片，选择代码语言后边写边看高亮。文章支持 40 多种语言、可缩放和下载 SVG 的 Mermaid 大图，以及实验页同款动画表格和指标图。
+- **产品展示**。新建 Deltropy 站点默认使用简约平铺。海底白门仍可选，空白预设和已有站点的首页选择保持不变。DeltaPrism 新增可放大的实拍截图和首页对比滑杆，Studio、CLI 和 Seed 分别演示检索、版本查询与项目脚手架。
 
-**从 v0.1.9 升级** 请先备份 PostgreSQL 并执行 [`deploy/v020-editorial-features.sql`](deploy/v020-editorial-features.sql)（增量添加 `moments` 表及 `posts` / `_posts_v` 的专栏与密码字段），无需重新导入预设。[完整更新日志](CHANGELOG.md)
+![DeltaPrism 单栏文章编辑器](public/promo/deltaprism/ui/editor.webp)
+
+**从 v0.2.0 升级**。备份数据库和媒体后更新镜像并重启 Web 服务，无需新增 SQL 或重新初始化。旧的 `/admin` 页面已移除，请将书签和反向代理规则改为 `/console`。原有管理 API 仍可用。从 v0.1.9 升级还需先执行 [编辑功能迁移脚本](deploy/v020-editorial-features.sql)。参见[部署说明](deploy/README.md#v021)和[更新日志](CHANGELOG.md)。
 
 ### 核心特性
 
 - **统一阅读体验** — 常规文章（`/news/[slug]`）、开发者文档（`/developers/[slug]`）与交互式实验报告（`/experiments/[slug]`）统一采用左侧「作者 + 实时目录」边栏，支持自动阅读时长估算、KaTeX 数学公式、Mermaid 图表与代码块一键复制。
-- **全量内容管理与组织** — 在 `/admin` 统一管理文章、页面（普通页 / 开发者文档）、实验报告（`Studies`）、首页通知、成员、友情链接、媒体库、订阅者、Webhook 与 301/308 重定向规则；支持文章定时发布、`/news/archive` 时间线归档、`/news/tag/[tag]` 标签聚合以及按需接入 `Giscus` / `Waline` / `Twikoo` 评论区。
+- **全量内容管理与组织** — 在 `/console` 统一管理文章、页面（普通页 / 开发者文档）、实验报告（`Studies`）、首页通知、成员、友情链接、媒体库、订阅者、Webhook 与 301/308 重定向规则；支持文章定时发布、`/news/archive` 时间线归档、`/news/tag/[tag]` 标签聚合以及按需接入 `Giscus` / `Waline` / `Twikoo` 评论区。
 - **Obsidian Vault 与知识图谱** — 支持从本地目录、ZIP 压缩包或 GitHub / GitLab 公开与私有仓库手动/定时同步笔记，支持 `[[双向链接]]`、标题/块引用、带上下文摘要的反向链接、非多媒体文件卡片预览（PDF / UTF-8 文本）、Vault 全量导出，以及交互式力导向知识图谱（`/organization/graph`）。
 - **中英双语后台、备份恢复与批量管理** — 后台支持简体中文与英文切换，配备实时统计仪表盘、热门阅读排行、多文件拖放上传、一键整站 JSON 备份导出与恢复（`/api/admin/export`、`/api/admin/import`）、右上角关联成员头像、PWA 适配，以及全集合批量管理（`POST /api/admin/bulk`）。
 - **SEO、动态 OG 卡片与增强 `⌘K` 检索** — 内置 1200×630 动态 Open Graph 分享图（`/api/og`）、Google/Bing 站长验证、Umami/Plausible 隐私统计、可选无 Cookie 阅读统计（`/api/views`），以及支持分类筛选、关键词高亮与知识图谱直达的 `⌘K` 全站搜索面板。
-- **原生 MCP 服务（55 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，在 `/console/integrations` 与 `/admin` 均提供「MCP 中心」供复制配置与检索工具目录。
+- **原生 MCP 服务（55 个工具）** — 内置 Streamable HTTP（`/api/mcp`）与 SSE（`/api/mcp/sse`）端点与管理员 API Key 鉴权，在 `/console/integrations`提供「MCP 中心」供复制配置与检索工具目录。
 - **订阅源与品牌化邮件** — 原生提供 `/rss.xml`、`/atom.xml`、`/feed.json`、`/sitemap.xml` 与 `/robots.txt`；支持 SMTP 订阅通知、严格防重复订阅（`409 Conflict`）、适配亮暗模式的 HTML 邮件模板与一键退订。
 - **七语言前台与主题系统** — 前台界面内置英、简中、繁中、日、德、法、西七种语言，支持亮/深色主题切换与跟随主题的 favicon。
 
@@ -85,7 +86,7 @@ pnpm seed        # 可选：当 SITE_PRESET=deltropy 时写入 Deltropy 预设�
 pnpm dev
 ```
 
-打开 `http://localhost:3000` 访问前台，打开 `http://localhost:3000/admin` 创建首个管理员账号。
+打开 `http://localhost:3000` 访问前台，打开 `http://localhost:3000/console` 创建首个管理员账号。
 
 ```bash
 pnpm typecheck   # TypeScript 类型检查（tsc --noEmit）
@@ -105,7 +106,7 @@ docker compose up -d --build web
 官方多架构镜像（`linux/amd64`、`linux/arm64`）已发布至 `ghcr.io/deltropy/deltaprism`：
 
 ```bash
-# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9
+# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -119,7 +120,7 @@ docker compose up -d --no-build web
 
 通过环境变量 `SITE_PRESET` 可切换两套彼此隔离的站点预设：
 
-- **`blank`（默认）** — 空白站点，仅初始化表结构（使用 PostgreSQL `prism` schema 与 `media/prism` 目录）。进入 `/admin` 创建账号后，在站点设置配置品牌与导航，即可发布文章或自定义页面（`/p/<slug>`）。
+- **`blank`（默认）** — 空白站点，仅初始化表结构（使用 PostgreSQL `prism` schema 与 `media/prism` 目录）。进入 `/console` 创建账号后，在站点设置配置品牌与导航，即可发布文章或自定义页面（`/p/<slug>`）。
 - **`deltropy`** — 启用 Deltropy 产品页、交互式实验报告与可编辑预设页面（`deltropy-*`）。执行 `pnpm seed` 或运行 `init` 容器会补齐缺失的默认设置与预设内容，不会覆盖人工修改过的文章或草稿。使用 PostgreSQL `public` schema 与 `media` 目录。
 
 ---
@@ -128,7 +129,7 @@ docker compose up -d --no-build web
 
 | 路径 | 说明 |
 | --- | --- |
-| `/` | 全视口首页与资讯简报 |
+| `/` | 简约平铺或经典首页与资讯简报 |
 | `/news` | 文章列表（支持搜索、分类与分页） |
 | `/news/archive` | 按年 / 月展示的文章时间线归档 |
 | `/news/tag/[tag]` | 标签聚合页 |
@@ -139,7 +140,8 @@ docker compose up -d --no-build web
 | `/products`、`/changelog` | 产品索引与多产品 GitHub 更新日志（离线回退内置快照） |
 | `/p/[slug]` | 自定义 CMS 页面 |
 | `/rss.xml`、`/atom.xml`、`/feed.json` | 订阅源（默认英文，中文追加 `?lang=zh`） |
-| `/admin` | Payload CMS 管理后台（简中 / 英文） |
+| `/console`, `/console/login` | 工作台与账号登录 |
+| `/console/library` | 内容库与 Payload 表单（简中 / 英文） |
 
 ---
 
@@ -163,13 +165,13 @@ docker compose up -d --no-build web
 
 - **Streamable HTTP**：`https://<你的域名>/api/mcp`
 - **SSE**：`https://<你的域名>/api/mcp/sse`（消息发送至 `/api/mcp/messages`）
-- **鉴权方式**：在 `/admin/account` 为管理员账号生成 API Key，请求头携带 `Authorization: Bearer <API_KEY>`（或 `X-API-Key`）。
-- **51 个内置工具**：覆盖 `posts`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在后台侧栏「MCP 接入」弹窗一键复制客户端配置并测试连通性。
+- **鉴权方式**：在 `/console/records/account` 为管理员账号生成 API Key，请求头携带 `Authorization: Bearer <API_KEY>`（或 `X-API-Key`）。
+- **55 个内置工具**：覆盖 `posts`、`moments`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在后台侧栏「MCP 接入」弹窗一键复制客户端配置并测试连通性。
 
 ### 邮件订阅、成员权限与运维
 
 - **邮件与订阅**：在「网站管理 → 邮件推送 · SMTP」配置发信参数（465 TLS / 587 STARTTLS）。同一邮箱重复订阅返回 `409 Conflict` 并提示已订阅；欢迎信、新文章通知与测试邮件采用适配亮暗模式的 HTML 模板，附带纯文本回退与一键退订。
-- **成员与账号**：`Members` 与 `Users` 1:1 唯一绑定，支持按需在 `/admin/login` 开启成员自助注册、邀请码与管理员审批；后台登录支持「保持登录（30 天）」。
+- **成员与账号**：`Members` 与 `Users` 1:1 唯一绑定，支持按需在 `/console/login` 开启成员自助注册、邀请码与管理员审批；后台登录支持「保持登录（30 天）」。
 - **备份与重定向**：可在后台工作台一键导出整站 JSON 备份（`GET /api/admin/export`），并在「重定向规则」中可视化管理 301/302/307/308 跳转。
 
 ---
@@ -179,7 +181,7 @@ docker compose up -d --no-build web
 - [自托管指南](docs/self-hosting.md) — 生产部署、环境变量与发布检查清单
 - [部署与数据库迁移](deploy/README.md) — 各版本 SQL 增量升级脚本（`deploy/*.sql`）与 Nginx 错误页配置
 - [主题与品牌预设](docs/themes.md) — 配色、字体、Logo 与图标定制
-- [路线图](ROADMAP.md) — 已发布里程碑与后续规划（`v0.2.0` / `v0.3.0`）
+- [路线图](ROADMAP.md) — 已发布里程碑与后续规划（`v0.2.1` / `v0.3.0`）
 - [更新日志](CHANGELOG.md) — 完整版本历史（发版前运行 `pnpm changelog:sync` 同步内置快照）
 - [贡献指南](CONTRIBUTING.md) — 开发流程与 PR 规范
 

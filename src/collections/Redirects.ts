@@ -21,7 +21,7 @@ export const Redirects: CollectionConfig = {
   },
   admin: {
     group: { zh: '设置', en: 'Settings' },
-    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
+    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'from',
     defaultColumns: ['from', 'to', 'code', 'active', 'updatedAt'],
     description: {

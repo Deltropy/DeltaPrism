@@ -1,15 +1,17 @@
 'use client'
+import { OptionSelect, Option, useConfirm } from './controls'
 
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import Markdown from 'react-markdown'
-import gfm from 'remark-gfm'
+import { MarkdownArticle } from '../news/markdown'
+import { DocumentEditor } from './document-editor'
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
-  Columns2,
+  SlidersHorizontal,
   Eye,
   Lock,
   PenLine,
@@ -72,11 +74,13 @@ const EMPTY: PostDraft = {
 export function PostEditor({ postId }: { postId?: number }) {
   const router = useRouter()
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
 
   const [form, setForm] = useState<PostDraft>(EMPTY)
   const [editLang, setEditLang] = useState<'zh' | 'en'>(zh ? 'zh' : 'en')
-  const [pane, setPane] = useState<'write' | 'split' | 'preview'>('split')
+  const [preview,setPreview]=useState(false)
+  const [settingsOpen,setSettingsOpen]=useState(false)
   const [loading, setLoading] = useState(Boolean(postId))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -187,7 +191,7 @@ export function PostEditor({ postId }: { postId?: number }) {
 
   async function remove() {
     if (!form.id) return
-    if (!window.confirm(zh ? '确定永久删除这篇文章？' : 'Delete this article permanently?')) return
+    if (!await confirmDelete(zh ? '确定永久删除这篇文章？' : 'Delete this article permanently?')) return
     await fetch(`/api/console/posts/${form.id}`, { method: 'DELETE' })
     router.push('/console/posts')
   }
@@ -216,7 +220,7 @@ export function PostEditor({ postId }: { postId?: number }) {
   return (
     <div className="space-y-5">
       {/* Top toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--c-hairline)] bg-[var(--c-canvas)]/95 py-3 backdrop-blur">
         <div className="flex items-center gap-3">
           <Button asChild variant="ghost" size="sm">
             <Link href="/console/posts">
@@ -236,6 +240,9 @@ export function PostEditor({ postId }: { postId?: number }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="ghost" onClick={()=>setSettingsOpen(true)}>
+            <SlidersHorizontal size={14}/>{zh?'发布设置':'Settings'}
+          </Button>
           {form.slug && form.status === 'published' && (
             <Button asChild variant="outline" size="sm">
               <a href={`/news/${form.slug}`} target="_blank" rel="noopener noreferrer">
@@ -262,9 +269,9 @@ export function PostEditor({ postId }: { postId?: number }) {
         </p>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mx-auto w-full max-w-[960px]">
         {/* Left: Writing canvas */}
-        <Card className="overflow-hidden">
+        <Card className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--panel)]/60 px-5 py-2.5">
             <div className="flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5">
               {(['zh', 'en'] as const).map((l) => (
@@ -286,28 +293,10 @@ export function PostEditor({ postId }: { postId?: number }) {
               <span className="hidden font-mono text-[11px] text-[var(--c-fg-muted)] tabular-nums sm:inline">
                 {zh ? `${charCount} 字 · 约 ${estMinutes} 分钟` : `${charCount} chars · ~${estMinutes} min`}
               </span>
-              <div className="flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5">
-              {(
-                [
-                  ['write', PenLine, zh ? '写作' : 'Write'],
-                  ['split', Columns2, zh ? '分屏' : 'Split'],
-                  ['preview', Eye, zh ? '预览' : 'Preview'],
-                ] as const
-              ).map(([mode, Icon, label]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setPane(mode)}
-                  className={
-                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ' +
-                    (pane === mode ? 'bg-[var(--panel)] text-[var(--ink)]' : 'text-[var(--dim)] hover:text-[var(--ink)]')
-                  }
-                >
-                  <Icon className="h-3 w-3" />
-                  <span>{label}</span>
-                </button>
-              ))}
-              </div>
+              <Button size="sm" variant="ghost" onClick={()=>setPreview(!preview)}>
+                {preview?<PenLine size={14}/>:<Eye size={14}/>}
+                {preview?(zh?'继续写作':'Edit'):(zh?'预览':'Preview')}
+              </Button>
             </div>
           </div>
 
@@ -330,37 +319,18 @@ export function PostEditor({ postId }: { postId?: number }) {
               className="min-h-[60px] resize-none text-xs"
             />
 
-            <div className={pane === 'split' ? 'grid gap-4 lg:grid-cols-2' : ''}>
-              {pane !== 'preview' && (
-                <Textarea
-                  value={activeMarkdown}
-                  onChange={(e) =>
-                    setForm((p) => (editLang === 'zh' ? { ...p, markdownZh: e.target.value } : { ...p, markdownEn: e.target.value }))
-                  }
-                  placeholder={
-                    editLang === 'zh'
-                      ? '使用 Markdown 撰写正文，支持 [[双向链接]]、表格、代码块、KaTeX 公式与 Mermaid 图表...'
-                      : 'Write in Markdown (supports [[wikilinks]], tables, KaTeX, Mermaid)...'
-                  }
-                  className="min-h-[480px] font-mono text-xs leading-6"
-                />
-              )}
-              {pane !== 'write' && (
-                <div className="min-h-[480px] overflow-y-auto rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] p-5">
-                  {activeMarkdown.trim() ? (
-                    <div className="dp-console-preview">
-                      <Markdown remarkPlugins={[gfm]}>{activeMarkdown}</Markdown>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[var(--dim)]">{zh ? '实时预览区（在左侧输入 Markdown 即可查看效果）' : 'Live Markdown preview'}</p>
-                  )}
-                </div>
-              )}
+            <div hidden={preview}>
+              <DocumentEditor key={editLang} initialContent={activeMarkdown}
+                onChange={text=>setForm(p=>editLang==='zh'?{...p,markdownZh:text}:{...p,markdownEn:text})}/>
             </div>
+            {preview && <article className="dp-console-preview min-h-96">
+              <MarkdownArticle source={activeMarkdown}/>
+            </article>}
           </div>
         </Card>
-
-        {/* Right: Publishing Inspector */}
+        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle className="mb-4">{zh?'发布设置':'Publishing settings'}</DialogTitle>
         <div className="space-y-4">
           <Card>
             <CardHeader>
@@ -379,17 +349,17 @@ export function PostEditor({ postId }: { postId?: number }) {
 
               <div className="space-y-1">
                 <Label>{zh ? '分类' : 'Category'}</Label>
-                <select
+                <OptionSelect
                   value={form.category}
-                  onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                  onValueChange={(value) => setForm((p) => ({ ...p, category: value }))}
                   className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
                 >
-                  <option value="product">{zh ? '产品 (Product)' : 'Product'}</option>
-                  <option value="research">{zh ? '研究 (Research)' : 'Research'}</option>
-                  <option value="organization">{zh ? '组织 (Organization)' : 'Organization'}</option>
-                  <option value="science">{zh ? '科学 (Science)' : 'Science'}</option>
-                  <option value="publication">{zh ? '出版 (Publication)' : 'Publication'}</option>
-                </select>
+                  <Option value="product">{zh ? '产品 (Product)' : 'Product'}</Option>
+                  <Option value="research">{zh ? '研究 (Research)' : 'Research'}</Option>
+                  <Option value="organization">{zh ? '组织 (Organization)' : 'Organization'}</Option>
+                  <Option value="science">{zh ? '科学 (Science)' : 'Science'}</Option>
+                  <Option value="publication">{zh ? '出版 (Publication)' : 'Publication'}</Option>
+                </OptionSelect>
               </div>
 
               <div className="space-y-1">
@@ -489,12 +459,15 @@ export function PostEditor({ postId }: { postId?: number }) {
           </Card>
 
           {form.id && (
-            <Button variant="outline" className="w-full text-red-600 hover:bg-red-500/10 hover:text-red-600" onClick={remove}>
+            <Button variant="outline" className="w-full text-red-600 hover:bg-red-500/10 hover:text-red-600" onClick={()=>{setSettingsOpen(false);void remove()}}>
               <Trash2 className="h-3.5 w-3.5" />
               <span>{zh ? '删除这篇文章' : 'Delete article'}</span>
             </Button>
           )}
+          <Button className="w-full" onClick={()=>setSettingsOpen(false)}>{zh?'完成':'Done'}</Button>
         </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   )

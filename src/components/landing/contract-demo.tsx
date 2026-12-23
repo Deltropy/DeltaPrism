@@ -1,45 +1,22 @@
 'use client'
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
+import React, { useMemo } from 'react'
+import { useStory } from './use-story'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { ChevronRight, ArrowRight, RotateCcw } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 
 const REVISIONS = [0, 1, 2, 1] as const
 
 export function ContractDemo() {
   const { locale, t } = useSite()
-  const [scene, setScene] = useState(0)
-  const [autoPlay, setAutoPlay] = useState(true)
-  const [inView, setInView] = useState(false)
-  const containerRef = useRef<HTMLElement>(null)
+  const {step:scene,choose,pinned,track,stage,trackStyle,stageStyle}=useStory(4)
+  const zh=locale.startsWith('zh')
 
   const dateLabels = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
     return [0, 1, 2].map((i) => fmt.format(new Date(2026, i * 3, 1)))
   }, [locale])
-
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el || !('IntersectionObserver' in window)) {
-      setInView(true)
-      return
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.35),
-      { threshold: [0, 0.35] },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!autoPlay || !inView) return
-    const timer = window.setTimeout(() => {
-      setScene((prev) => (prev + 1) % 4)
-    }, 6200)
-    return () => window.clearTimeout(timer)
-  }, [autoPlay, inView, scene])
 
   const revision = REVISIONS[scene]
   const days = revision === 2 ? 45 : 30
@@ -48,16 +25,9 @@ export function ContractDemo() {
   const citeText = `${t.cite.replace('#', String(revision + 1)).replace('@', String(page))} · § 4.2`
 
   const handleDateClick = (idx: number) => {
-    setAutoPlay(false)
-    setScene(idx === 1 && scene === 2 ? 3 : idx)
+    choose(idx === 1 && scene === 2 ? 3 : idx)
   }
-
-  const handleToggle = () => {
-    if (!autoPlay && scene === 3) setScene(0)
-    setAutoPlay((prev) => !prev)
-  }
-
-  const actionLabel = autoPlay ? t.demoPause : scene === 3 ? t.demoReplay : t.demoPlay
+  const actionLabel = scene === 3 ? t.demoReplay : (zh?'下一步':'Next step')
 
   return (
     <section
@@ -69,9 +39,11 @@ export function ContractDemo() {
         {t.due}
       </h2>
 
-      <article
-        ref={containerRef}
-        className="mt-10 overflow-hidden rounded-3xl p-5 sm:p-9"
+      <div ref={track} style={trackStyle} className="mt-10">
+        <div ref={stage} style={stageStyle}>
+        <MotionConfig reducedMotion="user">
+        <article
+        className="overflow-hidden rounded-3xl p-4 sm:p-7"
         style={{ background: 'linear-gradient(130deg, var(--panel), var(--end))' }}
       >
         <small className="text-[13px] text-[var(--dim)]">{t.sample}</small>
@@ -87,7 +59,7 @@ export function ContractDemo() {
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => handleDateClick(i)}
-                  className={`min-h-[44px] rounded-full px-3 py-2 text-sm font-medium transition-all ${
+                  className={`min-h-[44px] rounded-full px-1 py-2 text-xs sm:px-3 sm:text-sm font-medium transition-all ${
                     pressed
                       ? 'bg-[var(--ink)] text-[var(--surface)]'
                       : 'bg-[var(--surface)] text-[var(--ink)] hover:opacity-80'
@@ -100,17 +72,15 @@ export function ContractDemo() {
           </div>
           <button
             type="button"
-            onClick={handleToggle}
+            onClick={()=>choose((scene+1)%4)}
             aria-label={actionLabel}
             title={actionLabel}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--dim)] text-[var(--ink)] transition-opacity hover:opacity-75"
           >
-            {autoPlay ? (
-              <Pause className="h-4 w-4" aria-hidden="true" />
-            ) : scene === 3 ? (
+            {scene === 3 ? (
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -169,7 +139,7 @@ export function ContractDemo() {
               cy="12"
               r="5"
               fill="currentColor"
-              className={autoPlay ? 'dp-trace-dot' : undefined}
+              className={pinned ? 'dp-trace-dot' : undefined}
             />
           </svg>
 
@@ -217,16 +187,19 @@ export function ContractDemo() {
           <b className="font-mono text-xs whitespace-nowrap text-[var(--accent)]">
             0{scene + 1} / 04
           </b>
-          <div>
-            <h3 className="text-lg font-semibold tracking-normal sm:text-xl">
-              {t.demoTitles[scene]}
-            </h3>
-            <p className="mt-1.5 min-h-[3.2em] text-[16px] leading-relaxed text-[var(--dim)]">
-              {t.demoNotes[scene]}
-            </p>
+          <div className="grid min-w-0 flex-1">
+            {t.demoTitles.map((title,i)=>
+              <div key={i} className="col-start-1 row-start-1 transition-opacity motion-reduce:transition-none"
+                aria-hidden={i!==scene} style={{opacity:i===scene?1:0,visibility:i===scene?'visible':'hidden'}}>
+                <h3 className="text-lg font-semibold tracking-normal sm:text-xl">{title}</h3>
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[var(--dim)]">{t.demoNotes[i]}</p>
+              </div>)}
           </div>
         </div>
       </article>
+        </MotionConfig>
+        </div>
+      </div>
 
       <p className="my-7 text-lg leading-relaxed tracking-normal sm:text-xl">{t.mechanism}</p>
 

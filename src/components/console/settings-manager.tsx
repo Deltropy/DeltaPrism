@@ -1,4 +1,5 @@
 'use client'
+import { OptionSelect, Option } from './controls'
 
 import React, { useCallback, useEffect, useState } from 'react'
 import {
@@ -173,7 +174,7 @@ export function SettingsManager() {
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
-          <a href="/admin/globals/site-settings" target="_blank" rel="noopener noreferrer">
+          <a href="/console/records/globals/site-settings" target="_blank" rel="noopener noreferrer">
             <span>{zh ? '完整底层全局配置' : 'Payload Globals'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
@@ -287,14 +288,14 @@ export function SettingsManager() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label>{zh ? '首页风格' : 'Homepage Style'}</Label>
-                  <select
+                  <OptionSelect
                     value={str('homeStyle') === 'tiles' ? 'tiles' : 'classic'}
-                    onChange={(e) => setSiteField('homeStyle', e.target.value)}
+                    onValueChange={(value) => setSiteField('homeStyle', value)}
                     className="h-8 w-full rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] px-2.5 text-[13px] text-[var(--c-fg)]"
                   >
-                    <option value="classic">{zh ? '深海门扉 / 经典风格 (classic)' : 'Ocean Doorway / Classic'}</option>
-                    <option value="tiles">{zh ? '简约平铺风 (tiles)' : 'Minimal Tiles'}</option>
-                  </select>
+                    <Option value="classic">{zh ? '深海门扉 / 经典风格 (classic)' : 'Ocean Doorway / Classic'}</Option>
+                    <Option value="tiles">{zh ? '简约平铺风 (tiles)' : 'Minimal Tiles'}</Option>
+                  </OptionSelect>
                 </div>
                 <div className="space-y-1.5">
                   <Label>{zh ? '首页显示文章数' : 'Homepage Post Count'}</Label>
@@ -365,16 +366,16 @@ export function SettingsManager() {
             <CardContent className="space-y-4">
               <div className="max-w-xs space-y-1.5">
                 <Label>{zh ? '评论引擎' : 'Comments Provider'}</Label>
-                <select
+                <OptionSelect
                   value={str('commentsProvider') || 'none'}
-                  onChange={(e) => setSiteField('commentsProvider', e.target.value)}
+                  onValueChange={(value) => setSiteField('commentsProvider', value)}
                   className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
                 >
-                  <option value="none">{zh ? '关闭评论 (none)' : 'Disabled'}</option>
-                  <option value="giscus">Giscus (GitHub Discussions)</option>
-                  <option value="waline">Waline</option>
-                  <option value="twikoo">Twikoo</option>
-                </select>
+                  <Option value="none">{zh ? '关闭评论 (none)' : 'Disabled'}</Option>
+                  <Option value="giscus">Giscus (GitHub Discussions)</Option>
+                  <Option value="waline">Waline</Option>
+                  <Option value="twikoo">Twikoo</Option>
+                </OptionSelect>
               </div>
 
               {str('commentsProvider') === 'giscus' && (
@@ -457,15 +458,15 @@ export function SettingsManager() {
                 </div>
                 <div className="space-y-1.5">
                   <Label>{zh ? '隐私统计服务' : 'Analytics Provider'}</Label>
-                  <select
+                  <OptionSelect
                     value={str('analyticsProvider') || 'none'}
-                    onChange={(e) => setSiteField('analyticsProvider', e.target.value)}
+                    onValueChange={(value) => setSiteField('analyticsProvider', value)}
                     className="h-8 w-full rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] px-2.5 text-[13px] text-[var(--c-fg)]"
                   >
-                    <option value="none">{zh ? '关闭' : 'None'}</option>
-                    <option value="umami">Umami</option>
-                    <option value="plausible">Plausible</option>
-                  </select>
+                    <Option value="none">{zh ? '关闭' : 'None'}</Option>
+                    <Option value="umami">Umami</Option>
+                    <Option value="plausible">Plausible</Option>
+                  </OptionSelect>
                 </div>
                 <div className="space-y-1.5">
                   <Label>{zh ? '脚本地址 (Script URL)' : 'Analytics Script URL'}</Label>
@@ -501,8 +502,8 @@ export function SettingsManager() {
               <CardTitle>{zh ? '成员自助注册规则' : 'Member Self-Registration'}</CardTitle>
               <CardDescription>
                 {zh
-                  ? '开启后，注册入口将显示在 /console/login 与 /admin/login 登录页（公开成员名录页仅展示名录）。'
-                  : 'When enabled, the registration tab appears on /console/login and /admin/login (public /organization/members stays directory-only).'}
+                  ? '开启后，注册入口将显示在 /console/login 登录页（公开成员名录页仅展示名录）。'
+                  : 'When enabled, the registration tab appears on /console/login (public /organization/members stays directory-only).'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

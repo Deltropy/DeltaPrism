@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 for (const width of [375,1440]) {
   test('door opens, reveals clickable news and reverses at '+width, async ({page}) => {
     await page.setViewportSize({width,height:812})
-    await page.goto('/')
+    await page.goto('/?homeStyle=classic')
     const hero = page.locator('.ocean-hero')
     const angle = () => hero.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--swing')))
     const seek = (f: number) => page.evaluate(p => scrollTo({top:innerHeight*p,behavior:'instant'}),f)
@@ -32,7 +32,7 @@ for (const width of [375,1440]) {
 
 test('reduced motion goes straight to briefing and preferences support keyboard', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/?homeStyle=classic')
   const theme = page.getByRole('combobox',{name:'Appearance'})
   await theme.press('ArrowDown')
   await theme.press('End')
@@ -56,7 +56,7 @@ test('archived papers hydrate cleanly before returning to the ocean',async({page
     await page.getByRole('combobox',{name:'Language'}).click()
     await page.keyboard.press('Escape')
   }
-  await page.goto('/')
+  await page.goto('/?homeStyle=classic')
   await expect(page.locator('.ocean-hero')).toBeVisible()
   expect(errors).toEqual([])
 })

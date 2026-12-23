@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useStory } from '../landing/use-story'
 import { MotionConfig, useReducedMotion } from 'motion/react'
 import { useSite } from '../theme-provider'
 import type { ProductPoint } from '../landing/product-shell'
@@ -14,11 +14,12 @@ export type ProductKind = 'cli' | 'seed' | 'prism'
 export function ProductTour({ kind, heading, steps }: {
   kind: ProductKind; heading: string; steps: ProductPoint[]
 }) {
-  const [step, setStep] = useState(0)
+  const {step,choose:setStep,track,stage,trackStyle,stageStyle}=useStory(steps.length,kind!=='prism')
   const { locale } = useSite()
   const zh = locale.startsWith('zh')
   const reduced = useReducedMotion()
   return (
+    <div ref={track} style={trackStyle}><div ref={stage} style={stageStyle}>
     <section className="dp-tour" data-product={kind}>
       <div className="dp-stage" aria-hidden="true">
         <MotionConfig reducedMotion="user">
@@ -39,12 +40,16 @@ export function ProductTour({ kind, heading, steps }: {
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="leading-relaxed text-[var(--dim)]">{steps[step].body}</p>
+        <div className="grid leading-relaxed text-[var(--dim)]">
+          <p aria-live="polite" className="col-start-1 row-start-1">{steps[step].body}</p>
+          {kind!=='prism' && steps.map(item=><p aria-hidden="true" key={item.title}
+            className="invisible col-start-1 row-start-1">{item.body}</p>)}
+        </div>
         <button type="button" onClick={() => setStep((step + 1) % steps.length)}
           className="mt-4 min-h-11 text-sm font-medium text-[var(--accent)]">
           {step === steps.length - 1 ? (zh ? '重新查看' : 'Start over') : (zh ? '下一步 →' : 'Next step →')}
         </button>
       </div>
-    </section>
+    </section></div></div>
   )
 }

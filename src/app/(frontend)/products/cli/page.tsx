@@ -11,7 +11,10 @@ echo 'The lease timeout is 30 seconds.' > docs/lease.md
 deltarag kb create notes
 deltarag sync ./docs --kb notes
 deltarag search "lease timeout" --kb notes
-deltarag doc history lease.md --kb notes`
+echo 'The lease timeout is 60 seconds.' > docs/lease.md
+deltarag sync ./docs --kb notes
+deltarag doc history lease.md --kb notes
+deltarag sync ./docs --kb notes`
 
 export default function CliProductPage() {
   const { locale } = useSite()

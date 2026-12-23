@@ -169,6 +169,6 @@ test('the category lead link is already filtered in the server HTML',async({page
   const html=await response!.text()
   const lead=await page.evaluate(source=>new DOMParser().parseFromString(source,'text/html')
     .querySelector('main a[href^="/news/"]:has(h2)')?.getAttribute('href'),html)
-  expect(lead).toBe('/news/introducing-argus')
+  expect(lead).toBe('/news/deltaprism-from-0-1-to-0-2')
   await expect(page.locator('main a[href^="/news/"]:has(h2)').first()).toHaveAttribute('href',lead!)
 })

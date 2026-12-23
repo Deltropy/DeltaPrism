@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { ArrowUpRight, Check, LockKeyhole } from 'lucide-react'
+import { ProductPreview } from './product-preview'
 import { useSite } from '../theme-provider'
 import type { ProductKind } from './product-tour'
 
@@ -41,10 +42,11 @@ function Membership({zh}: {zh: boolean}) {
   const [team,setTeam] = useState(0)
   const [write,setWrite] = useState(false)
   const teams=zh ? ['设计组','工程组'] : ['Design','Engineering']
-  return <div className="rounded-3xl bg-[#10352d] p-6 text-white sm:p-10">
+  return <>
+    <div className="mb-6"><ProductPreview kind="seed" onTeam={setTeam}/></div>
+    <div className="rounded-3xl bg-[#10352d] p-6 text-white sm:p-10">
     <div className="flex flex-wrap items-center gap-2">
-      {teams.map((name,i)=><button key={name} onClick={()=>setTeam(i)} aria-pressed={i===team}
-        className="rounded-full border border-white/30 px-5 py-2 aria-pressed:bg-lime-200 aria-pressed:text-emerald-950">{name}</button>)}
+      <strong>{zh?'新成员加入':'New member joins'} · {teams[team]}</strong>
       <label className="flex items-center gap-2 py-2 sm:ml-auto">
         <input type="checkbox" className="size-4 accent-lime-300" checked={write} onChange={e=>setWrite(e.target.checked)} />
         {zh?'允许编辑':'Allow editing'}
@@ -55,19 +57,23 @@ function Membership({zh}: {zh: boolean}) {
         const Icon=i===team?Check:LockKeyhole
         return <div key={name} className="rounded-2xl border border-white/15 bg-white/5 p-6">
           <Icon className={i===team?'text-lime-200':'opacity-50'}/>
-          <p className="mt-12 text-xl">{name}</p>
+          <p className="mt-12 text-xl">{name} · {zh?'工单':'Tickets'}</p>
           <p className="mt-1 text-sm text-white/75">{i!==team?(zh?'无权访问':'No access'):
             write?(zh?'可读写':'Read and write'):(zh?'只读':'Read only')}</p>
         </div>
       })}
     </div>
-  </div>
+  </div></>
 }
 
 function Draft({zh}: {zh:boolean}) {
   const [draft,setSource]=useState<string>()
-  const source=draft ?? (zh ? '## 本周更新\n\n**版本对照**已上线。\n\n- 查看历史\n- 核对引用\n\n$E = mc^2$' :
-    '## This week\n\n**Version comparison** is live.\n\n- Review history\n- Check citations\n\n$E = mc^2$')
+  const source=draft ?? [
+    zh?'## 本周更新':'## This week',
+    zh?'**示例** · 翻译进度':'**Example** · Translation progress',
+    '```metrics\n'+JSON.stringify([{label:'English',value:100,suffix:'%'},{label:'中文',value:80,suffix:'%'}],null,2)+'\n```',
+    zh?'| 语言 | 已完成 |\n| --- | ---: |\n| English | 10 / 10 |\n| 中文 | 8 / 10 |':'| Language | Complete |\n| --- | ---: |\n| English | 10 / 10 |\n| 中文 | 8 / 10 |',
+  ].join('\n\n')
   return <div className="grid gap-px overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
     <textarea aria-label="Markdown" maxLength={4000} value={source} onChange={e=>setSource(e.target.value)}
       className="min-h-64 resize-y bg-[var(--panel)] p-6 font-mono text-sm leading-7 focus:outline-offset-[-3px]" />
@@ -84,8 +90,8 @@ export function Playground({kind}: {kind:ProductKind}) {
   const [title,detail]={
     cli: zh?['在修订记录里搜一句话','输入关键词筛选四条示例记录。这个演示只做浏览器内的文本匹配。']:
       ['Find a line across revisions','Filter four sample entries by keyword. This example matches text in your browser.'],
-    seed: zh?['一份邀请，两个工作空间','切换受邀团队和编辑权限，查看示例成员能访问哪些资料。']:
-      ['One invitation, two workspaces','Change the invited team and editing permission to preview a member’s access.'],
+    seed: zh?['同一个人，在两个工作区能做什么？','先切换团队，看看 Kai Chen 的角色如何变化。再用下方的工单权限模拟器，试试只读成员和可编辑成员各自能做什么。']:
+      ['One person, two workspace roles','Switch teams to compare Kai Chen’s roles. Then simulate ticket access for a viewer or a member below.'],
     prism: zh?['试写一篇更新','编辑 Markdown，预览文章。内容只保留在当前页面。']:
       ['Write a release note','Edit the Markdown to preview your article. Your draft stays on this page.'],
   }[kind]

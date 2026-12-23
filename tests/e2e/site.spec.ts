@@ -4,7 +4,7 @@ import { brand } from '../../src/config/brand'
 for (const width of [390, 1440]) {
   test(`brand and first screen at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 844 })
-    await page.goto('/')
+    await page.goto('/?homeStyle=classic')
     const mark = page.locator('header img').first()
     await expect(mark).toHaveAttribute('src', brand.logo)
     await expect.poll(() => mark.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -75,7 +75,8 @@ test('sitemap, robots, search and public collection access', async ({ request })
 })
 
 test('Payload console and bilingual demo data', async ({ page, request }) => {
-  await page.goto('/admin')
+  expect((await request.get('/admin')).status()).toBe(404)
+  await page.goto('/console')
   await expect(page.locator('input[type=email], input[name=email]').first()).toBeVisible({ timeout: 20000 })
   const response = await request.get('/api/posts?locale=all&limit=100')
   expect(response.ok()).toBe(true)

@@ -1,9 +1,10 @@
 import { useSite } from '../theme-provider'
-import { BookOpen, FileText, Folder, History, Layers, Search, Settings2, Star } from 'lucide-react'
+import { BookOpen, FileText, Folder, History, KeyRound, Users, ShieldCheck, Search, Settings2, Star } from 'lucide-react'
 import { useArgusCanvas } from '../../../landings/argus/src/use-argus-canvas'
 import { SiteLogo } from '../../../landings/argus/src/site-logo'
 import '../../../landings/argus/src/hero.css'
 import './tile-art.css'
+import './tile-motion.css'
 
 function Radar() {
   const {heroRef,canvasRef}=useArgusCanvas(useSite().resolvedTheme)
@@ -46,13 +47,11 @@ export function TileArt({slug,cover,zh}:{slug:string;cover:string;zh:boolean}) {
   if(slug==='argus') return <Radar/>
   if(slug==='cli') return <div className="tile-terminal">
     <div className="tile-bar"><i/>Terminal</div>
-    <p><b>❯</b> deltarag sync ./docs</p>
+    <p><b>❯</b> <span>deltarag sync ./docs</span></p>
     <p>✓ 24 {zh?'份文档已同步':'documents indexed'}</p>
-    <p><b>❯</b> deltarag search "timeout"</p>
+    <p><b>❯</b> <span>deltarag search "timeout"</span></p>
     <p>↳ config.md · § 3.2</p><p><b>❯</b> ▋</p>
   </div>
-  if(slug==='deltaseed') return <div className="tile-stack">{[0,1,2].map(n=><div key={n}>{n===2 && <Layers/>}</div>)}</div>
-  return <div className="tile-spectrum">{Array.from({length:13},(_,i)=>
-    <i key={i} style={{transform:'translateY('+Math.sin(i*.48)*23+'%) rotate(24deg)',background:
-      'linear-gradient(145deg,#fff9,hsl('+(182+i*10)+' 80% 66% / .78) 44%,hsl('+(230+i*10)+' 95% 55% / .9) 72%,#ffffff66)'}}/>)}</div>
+  if(slug==='deltaseed') return <div className="tile-stack">{[KeyRound,Users,ShieldCheck].map((Icon,n)=><div key={n}><Icon/></div>)}</div>
+  return <div className="tile-spectrum">{Array.from({length:13},(_,i)=><i key={i}/>)}</div>
 }

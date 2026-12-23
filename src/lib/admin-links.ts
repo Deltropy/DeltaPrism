@@ -2,7 +2,7 @@
 export function isAdminLink(href: string) {
   try {
     const { pathname } = new URL(href, 'https://site.invalid/')
-    return /^\/admin(?:\/|$)/.test(decodeURIComponent(pathname))
+    return /^\/(?:admin|console)(?:\/|$)/.test(decodeURIComponent(pathname))
   } catch {
     return false
   }

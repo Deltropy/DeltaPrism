@@ -12,26 +12,32 @@
 .product-tour-wrap .dp-tour { margin:0; padding:0; }
 .product-intro a:hover { opacity:.76; }
 [data-landing=cli] .product-intro {
-  color:#e4fffc; text-align:center;
-  background:radial-gradient(ellipse at 50% 103%,#025248 0%,transparent 55%),#030e16;
+  text-align:center; align-content:center; padding:clamp(36px,6vh,84px) 5% 72px;
+  background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,#53bde7 23%,transparent),transparent 74%);
 }
-[data-landing=cli] .product-lead { padding-bottom:30svh; }
-[data-landing=cli] .product-art { inset:0; width:100%; height:100%; }
-[data-landing=cli] .product-lead h1 { font-family:ui-monospace,Menlo,monospace; font-size:clamp(38px,7.4vw,112px); letter-spacing:-.055em; }
-[data-landing=cli] .product-lead h1::after { content:''; display:inline-block; width:.12em; height:.78em; background:#64f8c9; margin-left:.1em; }
-[data-landing=cli] .product-lead p { margin:auto; }
+[data-landing=cli] .product-lead { width:100%; padding:0 0 42px; }
+[data-landing=cli] .product-art { inset:0; width:100%; height:100%; opacity:.65; }
+[data-landing=cli] .product-lead h1 { font-size:clamp(38px,6.6vw,92px); letter-spacing:-.05em; margin:24px 0 18px; }
+[data-landing=cli] .product-lead p { margin:auto; color:var(--dim); opacity:1; font-size:clamp(16px,1.35vw,21px); }
 [data-landing=cli] .product-actions { justify-content:center; }
-[data-landing=cli] .product-actions a { border-radius:9px; }
-[data-landing=cli] .product-actions a:first-child { color:#071616; background:#77ffd1; border-color:#77ffd1; }
-[data-landing=cli] .dp-stage { border-radius:12px; }
-[data-landing=cli] .feature-grid h3 { font-family:ui-monospace,monospace; color:var(--accent); }
-[data-landing=seed] .feature-grid > div { background:color-mix(in srgb,#7bac66 10%,var(--surface)); border-radius:28px; border:none; }
+[data-landing=cli] .product-actions a { border-color:var(--line); }
+[data-landing=cli] .product-actions a:first-child { color:var(--surface); background:var(--ink); }
+.cli-preview {
+  width:min(100%,740px); margin:auto; overflow:hidden; min-width:0; border-radius:20px; text-align:left;
+  color:#edfbff; background:linear-gradient(115deg,#101d31,#062b36);
+  font:clamp(12px,1.2vw,15px)/1.7 ui-monospace,Menlo,monospace;
+  box-shadow:0 0 0 8px #6085a414,0 30px 60px -22px #073a6155;
+}
+[data-landing=cli] .feature-grid > div { border:0; border-top:1px solid var(--line); border-radius:0; padding:26px 0; }
+[data-landing=cli] .feature-grid h3 { font-family:ui-monospace,Menlo,monospace; color:var(--accent); }
+[data-landing=seed] .feature-grid { gap:0 6%; counter-reset:module; }
+[data-landing=seed] .feature-grid > div { border:0; border-top:1px solid var(--line); border-radius:0; padding:28px 0; }
+[data-landing=seed] .feature-grid h3::before { counter-increment:module; content:counter(module,decimal-leading-zero); margin-right:18px; font:13px monospace; color:var(--dim); }
 [data-landing=prism] .feature-grid { grid-template-columns:1fr; }
 [data-landing=prism] .feature-grid > div { border:0; border-top:1px solid var(--line); border-radius:0; display:grid; grid-template-columns:1fr 2fr; gap:20px; padding-inline:0; }
 [data-landing=prism] .feature-grid p { margin-top:0; }
 @media(prefers-reduced-motion:no-preference) {
   .product-lead { animation:product-arrive .85s cubic-bezier(.15,1,.3,1); }
-  [data-landing=cli] .product-lead h1::after { animation:dp-blink 1.15s steps(2) infinite; }
   @keyframes product-arrive { from { opacity:0; translate:0 24px; } }
 }
 @media(max-width:850px) {
@@ -39,15 +45,33 @@
   .product-actions { margin-top:22px; gap:9px; }
   .product-actions a { font-size:13px; padding-inline:14px; }
   [data-landing=cli] .product-lead h1 { font-size:9.9vw; }
-  [data-landing=cli] .product-lead { padding-bottom:33svh; }
   [data-landing=prism] .feature-grid > div { grid-template-columns:1fr; gap:8px; }
 }
 
 [data-landing=seed] .product-intro {
-  grid-template-columns: 1fr 1.08fr; gap:6%; width:min(88%,1170px); margin:auto;
+  text-align:center; padding:clamp(36px,6vh,84px) 5% 60px; align-content:center;
+  background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,#60d7a2 19%,transparent),transparent 70%);
 }
-[data-landing=seed] .product-lead { width:100%; }
-[data-landing=seed] .dp-stage { order:2; border-radius:16px; }
+.seed-orbit { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+@media(prefers-reduced-motion:no-preference) {
+  .seed-frond { animation:seed-breathe 12s ease-in-out infinite alternate; transform-origin:bottom; }
+  @keyframes seed-breathe { to { transform:skewX(-7deg) scaleY(.93); } }
+}
+[data-landing=seed] .product-lead { width:100%; padding:0 0 44px; }
+[data-landing=seed] .product-lead p { margin:auto; }
+[data-landing=seed] .product-actions { justify-content:center; }
+[data-landing=seed] .product-preview { max-width:790px; }
+.seed-board { display:grid; grid-template-columns:29% 1fr; }
+.seed-board aside { background:color-mix(in srgb,#54bb91 8%,var(--surface)); padding:25px 16px; border-radius:0 0 0 18px; }
+.seed-board aside>* { display:flex; align-items:center; gap:10px; padding:12px; color:var(--dim); }
+.seed-board aside strong { background:var(--surface); color:var(--ink); border-radius:10px; margin-bottom:12px; }
+[data-landing=seed] .seed-roster { padding:5% 7%; }
+[data-landing=seed] .seed-person { padding:12px 0; }
+@media(max-width:640px) {
+  .seed-board { display:block; }
+  .seed-board aside { display:none; }
+  .seed-orbit { width:190%; left:-45%; }
+}
 [data-landing=prism] .product-intro { text-align:center; padding:clamp(44px,7vh,100px) 5% 0; align-content:center; }
 [data-landing=prism] .product-lead { padding:0 0 46px; width:100%; }
 [data-landing=prism] .product-lead p { margin:auto; }
@@ -86,7 +110,7 @@
 }
 @media(max-width:850px) {
   [data-landing=seed] .product-intro { grid-template-columns:100%; gap:0; padding-bottom:40px; }
-  [data-landing=seed] .product-lead { padding:40px 0; }
+
   [data-landing=seed] .dp-stage { order:0; }
   .preview-toolbar { font-size:12px; gap:5px; padding:12px 4%; }
   .preview-toolbar button { padding:5px 7px; }

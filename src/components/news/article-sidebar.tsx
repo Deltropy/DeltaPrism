@@ -67,7 +67,6 @@ export function ArticleSidebar({
           while (used.has(id)) id += '-next'
           used.add(id)
           node.id = id
-          node.style.scrollMarginTop = '92px'
           return { id, label: cleanHeadingText(node), level: Number(node.tagName[1]) }
         }),
       )

@@ -41,7 +41,7 @@ for (const item of items.slice(0, 5)) console.log(item.id, item.title, item.url)
         'git clone https://github.com/Deltropy/DeltaPrism.git\ncd DeltaPrism\npnpm install --frozen-lockfile\ncp .env.example .env'],
       [['Initialize and start','初始化并启动'],['Wait for PostgreSQL, then initialize the sample posts. On an existing production site, back up first and use reviewed schema migrations.','等待 PostgreSQL 就绪，再初始化示例文章。已有生产站点请先备份并使用审核过的数据库迁移。'],
         'docker compose up -d --wait postgres\npnpm seed\ndocker compose up -d --build web\ndocker compose ps'],
-      [['Publish a first post','首次发布'],['Open http://localhost:3000/admin privately and register the first account. Save Site settings, then publish a post with a unique slug. Check /news and /feed.json.','先在受限环境打开 http://localhost:3000/admin 注册首个账号。保存站点设置，在 Posts 中填写唯一 slug 并发布，检查 /news 和 /feed.json。']],
+      [['Publish a first post','首次发布'],['Open http://localhost:3000/console privately and register the first account. Save Site settings, then publish a post with a unique slug. Check /news and /feed.json.','先在受限环境打开 http://localhost:3000/console 注册首个账号。保存站点设置，在 Posts 中填写唯一 slug 并发布，检查 /news 和 /feed.json。']],
     ]
   },
   argus: {

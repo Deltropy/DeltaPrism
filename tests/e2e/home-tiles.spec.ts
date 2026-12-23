@@ -1,7 +1,7 @@
 import { test,expect } from '@playwright/test'
 
 test('minimal tiles have a full-width lead, paired desktop products and single-column mobile links',async({page})=>{
-  await page.goto('/?homeStyle=tiles')
+  await page.goto('/')
   const rows=page.locator('.tile-product')
   await expect(rows).toHaveCount(5)
   await expect(page.locator('.tile-new')).toHaveCount(1)

@@ -4,6 +4,12 @@ const ADMIN_EMAIL = 'e2e-admin@example.com'
 const ADMIN_PASS = 'e2e-password-123'
 
 test.describe('Modern Console (/console)', () => {
+  test.beforeAll(async ({request}) => {
+    await request.post('/api/users/first-register', {
+      data: { email: ADMIN_EMAIL, password: ADMIN_PASS, name: 'E2E Admin' },
+    })
+  })
+
   test('unauthenticated requests redirect to /console/login and reject console APIs', async ({ page, request }) => {
     await page.goto('/console')
     await expect(page).toHaveURL(/\/console\/login/)
@@ -16,12 +22,7 @@ test.describe('Modern Console (/console)', () => {
     }
   })
 
-  test('authenticated administrator can sign in and use all Phase 1-3 console workspaces', async ({ page, request }) => {
-    // Ensure admin exists (idempotent if errors-auth already created it)
-    await request.post('/api/users/first-register', {
-      data: { email: ADMIN_EMAIL, password: ADMIN_PASS, name: 'E2E Admin' },
-    })
-
+  test('authenticated administrator can sign in and use all Phase 1-3 console workspaces', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (err) => errors.push(err.message))
     page.on('response', (res) => {
@@ -41,6 +42,7 @@ test.describe('Modern Console (/console)', () => {
 
     // Navigate through every Phase 1-3 module
     const routes = [
+      '/console/library',
       '/console/posts',
       '/console/posts/new',
       '/console/moments',

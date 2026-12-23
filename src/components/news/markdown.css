@@ -1,3 +1,4 @@
+@import './code-colors.css';
 .dp-markdown { overflow-wrap:anywhere; }
 .dp-markdown :is(h1,h2,h3,h4) { margin:1.55em 0 .65em; font-weight:550; line-height:1.25; }
 .dp-markdown h1 { font-size:2em; }
@@ -23,3 +24,9 @@
 .dp-code-block pre { margin:0; padding-top:2.4em; }
 .dp-code-copy { position:absolute; top:.6rem; right:.6rem; z-index:2; display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--dim); font-size:12px; font-weight:500; cursor:pointer; transition:color .15s, border-color .15s; }
 .dp-code-copy:hover { color:var(--ink); border-color:var(--accent); }
+.dp-zoom-tools { display:flex; align-items:center; justify-content:center; padding:10px; border-bottom:1px solid var(--line); }
+.dp-zoom-tools :is(button,a) { display:grid; place-items:center; width:42px; height:42px; cursor:pointer; border-radius:10px; }
+.dp-zoom-tools :is(button,a):hover { background:var(--panel); }
+.dp-zoom-tools svg { width:18px; }
+.dp-code-language {position:absolute;top:.85rem;left:1.3rem;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px/1.4 ui-monospace,monospace;color:var(--dim)}
+.dp-markdown .dp-code-block pre {padding-top:3rem}

@@ -6,6 +6,10 @@ import { findAsset, isNonMediaFile } from '@/lib/content/vault-files'
 import type { EditorialPost } from '@/lib/content/posts'
 import { ArticleLink, isArticle } from './article-link'
 import Markdown from 'react-markdown'
+import highlight from 'rehype-highlight'
+import { codeLanguages } from './code-languages'
+import { MarkdownMetrics, ResultRows, ResultRow } from '../studies/result-graphics'
+import { DiagramViewer } from './diagram-viewer'
 import gfm from 'remark-gfm'
 import math from 'remark-math'
 import katex from 'rehype-katex'
@@ -38,7 +42,7 @@ function Diagram({ source }: { source: string }) {
       const { default: engine } = await import('mermaid')
       if (!active) return
       engine.initialize({
-        startOnLoad: false, securityLevel: 'strict', theme: resolvedTheme === 'dark' ? 'dark' : 'neutral',
+        startOnLoad: false, suppressErrorRendering: true, securityLevel: 'strict', theme: resolvedTheme === 'dark' ? 'dark' : 'neutral',
       })
       const { svg } = await engine.render('dpChart' + ++serial, source)
       if (active) setImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))
@@ -47,9 +51,9 @@ function Diagram({ source }: { source: string }) {
     return () => { active = false }
   }, [source, resolvedTheme])
   const zh = locale.startsWith('zh')
-  if (image) return <img className="dp-diagram" src={image} alt={zh ? 'Mermaid 图表' : 'Mermaid diagram'} />
+  if (image) return <DiagramViewer zh={zh} src={image} alt={zh ? 'Mermaid 图表' : 'Mermaid diagram'} />
   return <>{failed && <span role="alert">{zh ? '图表无法渲染，请检查语法。' : 'Could not render diagram. Check the syntax.'}</span>}
-    <code>{source}</code></>
+    <pre><code>{source}</code></pre></>
 }
 
 function CodePre({ children }: { children?: ReactNode }) {
@@ -57,14 +61,16 @@ function CodePre({ children }: { children?: ReactNode }) {
   const zh = locale.startsWith('zh')
   const [copied, setCopied] = useState(false)
   const raw = textOf(children).replace(/\n$/, '')
-  const isMermaid =
+  const language =
     children &&
     typeof children === 'object' &&
     'props' in children &&
-    (children as { props?: { className?: string } }).props?.className === 'language-mermaid'
+    (children as { props?: { className?: string } }).props?.className
 
-  if (isMermaid) return <pre>{children}</pre>
+  if (language === 'language-metrics') return <MarkdownMetrics source={raw}/>
+  if (language === 'language-mermaid') return <>{children}</>
 
+  const label = typeof language === 'string' && language.match(/(?:^|\s)language-([^\s]+)/)?.[1]
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(raw)
@@ -77,6 +83,7 @@ function CodePre({ children }: { children?: ReactNode }) {
 
   return (
     <div className="dp-code-block">
+      {label && <span className="dp-code-language">{label}</span>}
       <button type="button" className="dp-code-copy" onClick={copy} aria-label={zh ? '复制代码' : 'Copy code'}>
         {copied ? <Check size={13} /> : <Copy size={13} />}
         <span>{copied ? (zh ? '已复制' : 'Copied') : (zh ? '复制' : 'Copy')}</span>
@@ -92,7 +99,7 @@ export function MarkdownArticle({ source, embeds }: { source: string; embeds?:Ed
     try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView() } catch { return }
   },[source])
   return <div className="dp-markdown">
-    <Markdown remarkPlugins={[gfm, math, noteAnchors]} rehypePlugins={[[katex,{ trust:false, maxSize: 20, maxExpand: 1000 }]]}
+    <Markdown remarkPlugins={[gfm, math, noteAnchors]} rehypePlugins={[[highlight, codeLanguages], [katex,{ trust:false, maxSize: 20, maxExpand: 1000 }]]}
       components={{
         img({src,alt}) { return typeof src === 'string' && src ? <VaultEmbed src={src} alt={alt || ''} embeds={embeds}/> : alt },
         a({href,children,...rest}) {
@@ -112,6 +119,11 @@ export function MarkdownArticle({ source, embeds }: { source: string; embeds?:Ed
           return className === 'language-mermaid'
             ? <Diagram source={String(children).trim()} />
             : <code className={className}>{children}</code>
+        },
+        tbody({children}) { return <ResultRows>{children}</ResultRows> },
+        tr({children,node}) {
+          return node?.children.some(cell=>cell.type==='element' && cell.tagName==='th')
+            ? <tr>{children}</tr> : <ResultRow>{children}</ResultRow>
         },
         table({ children }) { return <div className="dp-table"><table>{children}</table></div> },
       }}>

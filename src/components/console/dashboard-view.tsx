@@ -19,7 +19,7 @@ import { useSite } from '@/components/theme-provider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { PrismHeroArt } from './prism-hero-art'
+import { AsciiRefraction } from './ascii-refraction'
 
 export type DashboardData = {
   counts: {
@@ -97,8 +97,8 @@ export function DashboardView({ data }: { data: DashboardData }) {
             </h2>
             <p className="max-w-lg text-xs leading-relaxed text-[var(--c-fg-secondary)] sm:text-[13px] dark:text-neutral-300">
               {zh
-                ? '在一个高密度工作区中完成双语文章写作、动态瞬间发布、产品落地页编排、订阅者邮件触达与 55 项 MCP Agent 集成。'
-                : 'Author bilingual articles, publish moments, orchestrate product landings, reach subscribers, and operate 55 built-in MCP tools in one workspace.'}
+                ? '撰写双语文章、发布动态、管理产品页和订阅邮件。按 ⌘K 快速跳转到各项工具。'
+                : 'Write bilingual posts, share moments, manage product pages and email subscribers. Press ⌘K to jump to a tool.'}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1.5">
               <Button asChild variant="primary" size="default" className="rounded-lg px-3.5 text-xs">
@@ -133,7 +133,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
           </div>
 
           <div className="relative z-10 flex items-center justify-center px-4 pb-4 md:py-3 md:pr-6">
-            <PrismHeroArt className="h-auto w-full max-w-[230px] sm:max-w-[320px]" />
+            <AsciiRefraction className="h-[150px] w-full max-w-[480px] md:h-[190px]" />
           </div>
         </div>
       </section>

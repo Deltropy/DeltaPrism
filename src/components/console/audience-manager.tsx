@@ -1,4 +1,5 @@
 'use client'
+import { OptionSelect, Option, useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -63,6 +64,7 @@ type MailTarget = { id: number; email: string }
 
 export function AudienceManager() {
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
   const [isAdmin, setIsAdmin] = useState(false)
   const [subscribers, setSubscribers] = useState<SubscriberRow[]>([])
@@ -148,7 +150,7 @@ export function AudienceManager() {
   }
 
   async function deleteSubscriber(sub: SubscriberRow) {
-    const ok = window.confirm(zh ? `确认移除订阅邮箱 ${sub.email}？` : `Remove subscriber ${sub.email}?`)
+    const ok = await confirmDelete(zh ? `确认移除订阅邮箱 ${sub.email}？` : `Remove subscriber ${sub.email}?`)
     if (!ok) return
     setError(null)
     try {
@@ -526,20 +528,20 @@ export function AudienceManager() {
                               <div className="text-xs text-[var(--dim)]">{u.email}</div>
                             </td>
                             <td className="px-4 py-3">
-                              <select
+                              <OptionSelect
                                 value={u.role || 'member'}
-                                onChange={(e) =>
+                                onValueChange={(value) =>
                                   void patchAudience(
-                                    { kind: 'user', id: u.id, role: e.target.value },
+                                    { kind: 'user', id: u.id, role: value },
                                     zh ? '已更新账号角色' : 'Role updated',
                                   )
                                 }
                                 className="h-8 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink)]"
                               >
-                                <option value="admin">{zh ? '管理员 (admin)' : 'Admin'}</option>
-                                <option value="editor">{zh ? '编辑 (editor)' : 'Editor'}</option>
-                                <option value="member">{zh ? '成员 (member)' : 'Member'}</option>
-                              </select>
+                                <Option value="admin">{zh ? '管理员 (admin)' : 'Admin'}</Option>
+                                <Option value="editor">{zh ? '编辑 (editor)' : 'Editor'}</Option>
+                                <Option value="member">{zh ? '成员 (member)' : 'Member'}</Option>
+                              </OptionSelect>
                             </td>
                             <td className="px-4 py-3">
                               {status === 'pending' ? (
@@ -609,7 +611,7 @@ export function AudienceManager() {
                 : 'Control which team profiles are visible on the public /organization/members directory.'}
             </span>
             <Button size="sm" variant="outline" asChild>
-              <a href="/admin/collections/members" target="_blank" rel="noopener noreferrer">
+              <a href="/console/records/collections/members" target="_blank" rel="noopener noreferrer">
                 <span>{zh ? '新建 / 编辑成员档案' : 'Manage in Payload'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
@@ -676,7 +678,7 @@ export function AudienceManager() {
                         <span />
                       )}
                       <a
-                        href={`/admin/collections/members/${m.id}`}
+                        href={`/console/records/collections/members/${m.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[var(--dim)] hover:text-[var(--ink)]"

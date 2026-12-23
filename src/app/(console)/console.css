@@ -260,3 +260,9 @@
   border: 0;
   border-top: 1px solid var(--c-hairline);
 }
+.dp-console-root .vault-modal {
+  --theme-bg:var(--c-card); --theme-text:var(--c-fg); --theme-elevation-50:var(--c-muted);
+  --theme-elevation-100:var(--c-muted); --theme-elevation-150:var(--c-hairline);
+  --theme-elevation-200:var(--c-hairline-strong); --theme-elevation-250:var(--c-hairline-strong);
+  --theme-elevation-650:var(--c-fg-secondary);
+}

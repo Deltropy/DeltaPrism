@@ -142,7 +142,7 @@ export function MediaUpload() {
                   {row.state === 'failed' && <XCircle size={14} />}
                   {row.state === 'uploading' && <Loader2 size={14} className="dp-spin" />}
                   {row.id ? (
-                    <a href={'/admin/collections/media/' + row.id + '?locale=' + code}>{t('编辑', 'Edit')}</a>
+                    <a href={'/console/records/collections/media/' + row.id + '?locale=' + code}>{t('编辑', 'Edit')}</a>
                   ) : (
                     <span>{row.error || stateLabel(row.state)}</span>
                   )}

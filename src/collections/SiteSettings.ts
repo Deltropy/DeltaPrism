@@ -104,7 +104,7 @@ export const SiteSettings: GlobalConfig = {
     {
       label: { zh: '首页', en: 'Home' },
       fields: [
-        {name:'homeStyle',type:'select',label:{zh:'首页风格',en:'Homepage style'},defaultValue:'classic',required:true,
+        {name:'homeStyle',type:'select',label:{zh:'首页风格',en:'Homepage style'},defaultValue:demo ? 'tiles' : 'classic',required:true,
           options:[
             {value:'classic',label:demo ? {zh:'海底白门',en:'Ocean doorway'} : {zh:'经典首页',en:'Classic'}},
             {value:'tiles',label:{zh:'简约平铺',en:'Minimal tiles'}},
@@ -134,8 +134,8 @@ export const SiteSettings: GlobalConfig = {
           defaultValue: false,
           admin: {
             description: {
-              zh: '开启后隐藏公开页上的后台按钮，仍可直接访问 /admin 登录。',
-              en: 'Hides admin shortcuts on public pages. /admin remains directly accessible.',
+              zh: '开启后隐藏公开页上的后台按钮，仍可直接访问 /console 登录。',
+              en: 'Hides admin shortcuts on public pages. /console remains directly accessible.',
             },
           },
         },
@@ -234,8 +234,8 @@ export const SiteSettings: GlobalConfig = {
           defaultValue: false,
           admin: {
             description: {
-              zh: '开启后，后台登录页（/admin/login）显示成员注册入口并自动生成成员资料；关闭时仅管理员可添加。',
-              en: 'Shows a member sign-up tab on /admin/login and creates a linked profile automatically. When off, only admins can add members.',
+              zh: '开启后，后台登录页（/console/login）显示成员注册入口并自动生成成员资料；关闭时仅管理员可添加。',
+              en: 'Shows a member sign-up tab on /console/login and creates a linked profile automatically. When off, only admins can add members.',
             },
           },
         },

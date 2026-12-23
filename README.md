@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.0-0750ff?style=flat-square" alt="Release v0.2.0" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.1-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
@@ -34,23 +34,24 @@
 
 **DeltaPrism** is a modern, self-hosted web and editorial publishing platform built with Next.js 16, Payload CMS 3, and PostgreSQL 16. It powers [deltarag.org](https://deltarag.org) and [deltropy.com](https://deltropy.com), and ships with a clean **blank preset** by default so any team or individual can deploy their own publication in minutes.
 
-### What's new in v0.2.0
+### What's new in v0.2.1
 
-- **Modern Console (`/console`)** — New default management workspace built with Next.js App Router, Tailwind CSS v4, and Radix UI primitives: floating twin-panel layout, collapsible sidebar, keyboard-navigable `⌘K` command palette, optical prism login chamber, split-screen bilingual Markdown editor (`⌘S` save + live preview), Moments composer, visual product & landing manager, drag-and-drop Media Library, Audience & batch mail tools, 55-tool MCP Center, and Site/SMTP Settings. The full low-level Payload CMS interface remains accessible at `/admin`.
-- **Moments, Series & Password-Protected Posts** — Short-form `/moments` timeline with tag filtering and `/moments/rss.xml` (plus 4 new MCP tools, **55 total**), ordered multi-part article series (`/news/series/[slug]`), and `scrypt`-hashed password-protected posts with signed `HttpOnly` unlock cookies.
-- **Reading & AI Discovery** — Top reading progress bar, image & Mermaid lightbox viewer, prev/next article navigation with copy-link button, redesigned subscription band with post-submit Preferences Modal, and `/llms.txt` + `/llms-full.txt` endpoints.
-- **Streamlined Registration** — Member self-registration now lives inside `/console/login` and `/admin/login` while `/organization/members` remains a clean public team directory.
+- **One Console**. Start at `/console`. The content library at `/console/library` brings together pages, studies, announcements, accounts, API keys and site settings. Open a record to review earlier versions.
+- **Single-pane writing**. Switch between visual editing, Markdown source and preview. Jump by heading, insert tables and images, and select a code language for live highlighting. Articles support over 40 languages, zoomable Mermaid diagrams with SVG downloads, animated tables and metric bars.
+- **Product tours**. New Deltropy sites start with Minimal Tiles. Ocean Doorway is still available. Existing homepage choices and the blank preset are unchanged. Compare layouts and enlarge real screenshots on the Prism page, then explore retrieval in Studio, revision search in CLI and scaffolding in Seed.
 
-**Upgrading from v0.1.9?** Back up PostgreSQL and apply [`deploy/v020-editorial-features.sql`](deploy/v020-editorial-features.sql) before starting v0.2.0. No reseed is required. [Full changelog](CHANGELOG.md)
+![DeltaPrism single-pane article editor](public/promo/deltaprism/ui/editor.webp)
+
+**Upgrading from v0.2.0?** Back up PostgreSQL and media, update the image and restart the web service. No additional SQL or reseed is needed. The `/admin` pages have been removed. Update bookmarks and proxy rules to `/console`. Management APIs remain available. From v0.1.9, apply the [editorial migration](deploy/v020-editorial-features.sql) first. See the [deployment guide](deploy/README.md#v021) and [changelog](CHANGELOG.md).
 
 ### Key Features
 
 - **Unified Reading Experience** — Articles (`/news/[slug]`), developer guides (`/developers/[slug]`), and interactive research studies (`/experiments/[slug]`) share a consistent left sidebar (author attribution + live table of contents), automatic reading-time estimation, KaTeX math, Mermaid diagrams, and one-click code copy.
-- **Full Content CRUD & Organization** — Manage Posts, Pages (General & Developer Docs), Studies, Announcements, Members, Links, Media, Subscribers, Webhooks, and 301/308 Redirects from `/admin`. Supports scheduled publishing, `/news/archive` timelines, `/news/tag/[tag]` indices, and optional external comments (`Giscus` / `Waline` / `Twikoo`).
+- **Full Content CRUD & Organization** — Manage Posts, Pages (General & Developer Docs), Studies, Announcements, Members, Links, Media, Subscribers, Webhooks, and 301/308 Redirects from `/console`. Supports scheduled publishing, `/news/archive` timelines, `/news/tag/[tag]` indices, and optional external comments (`Giscus` / `Waline` / `Twikoo`).
 - **Obsidian Vault & Knowledge Graph** — Sync Markdown notes from local folders, ZIP archives, or public/private GitHub & GitLab repositories (manual or scheduled). Supports `[[wikilinks]]`, block/heading embeds, context-rich backlinks, file preview cards (PDF / UTF-8 text), full Vault export, and an interactive force-directed Knowledge Graph (`/organization/graph`).
-- **Bilingual Admin Console, Backup & Bulk Management** — Simplified Chinese and English `/admin` interface with live dashboard metrics, Top Content ranking, drag-and-drop multi-file uploads, one-click full-site JSON backup export & restore (`/api/admin/export`, `/api/admin/import`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
+- **Bilingual Admin Console, Backup & Bulk Management** — Simplified Chinese and English `/console` interface with live dashboard metrics, Top Content ranking, drag-and-drop multi-file uploads, one-click full-site JSON backup export & restore (`/api/admin/export`, `/api/admin/import`), linked member avatars, PWA support, and cross-collection bulk actions (`POST /api/admin/bulk`).
 - **SEO, Dynamic OG Cards & Enhanced `⌘K` Search** — Built-in 1200×630 dynamic Open Graph image generator (`/api/og`), Google/Bing verification tags, optional Umami/Plausible privacy scripts, optional cookie-free view counts (`/api/views`), and unified `⌘K` search with category filters, keyword highlighting, and Knowledge Graph results.
-- **Native MCP Server (55 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus a searchable **MCP Center** inside `/console/integrations` and `/admin`.
+- **Native MCP Server (55 Tools)** — Built-in Model Context Protocol endpoints (Streamable HTTP `/api/mcp` & SSE `/api/mcp/sse`) secured with admin API keys, plus a searchable **MCP Center** inside `/console/integrations`.
 - **Feeds, Subscriptions & Branded Emails** — Built-in `/rss.xml`, `/atom.xml`, `/feed.json`, `/sitemap.xml`, and `/robots.txt`. SMTP subscription delivery with duplicate-email protection, light/dark-mode HTML email templates, and one-click unsubscribe.
 - **7-Language Frontend & Light/Dark Themes** — Interface copy in English, Simplified Chinese, Traditional Chinese, Japanese, German, French, and Spanish, with theme-aware favicons and brand presets.
 
@@ -85,7 +86,7 @@ pnpm seed        # Optional: seeds Deltropy content when SITE_PRESET=deltropy
 pnpm dev
 ```
 
-Open `http://localhost:3000` for the site and `http://localhost:3000/admin` to create the initial admin account.
+Open `http://localhost:3000` for the site and `http://localhost:3000/console` to create the initial admin account.
 
 ```bash
 pnpm typecheck   # Run TypeScript checks (tsc --noEmit)
@@ -105,7 +106,7 @@ docker compose up -d --build web
 Prebuilt multi-arch images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/deltropy/deltaprism`:
 
 ```bash
-# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.9 in .env
+# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1 in .env
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -119,7 +120,7 @@ docker compose up -d --no-build web
 
 DeltaPrism supports two isolated presets via `SITE_PRESET`:
 
-- **`blank` (default)** — Starts with an empty schema (`prism` PostgreSQL schema, `media/prism` directory). Create your first admin at `/admin`, configure brand details in Site Settings, and publish posts or custom pages (`/p/<slug>`).
+- **`blank` (default)** — Starts with an empty schema (`prism` PostgreSQL schema, `media/prism` directory). Create your first admin at `/console`, configure brand details in Site Settings, and publish posts or custom pages (`/p/<slug>`).
 - **`deltropy`** — Enables Deltropy product pages, interactive research studies, and editable preset pages (`deltropy-*`). Running `pnpm seed` or the `init` container fills missing defaults and preset articles without overwriting edited content. Uses PostgreSQL `public` schema and `media` directory.
 
 ---
@@ -128,7 +129,7 @@ DeltaPrism supports two isolated presets via `SITE_PRESET`:
 
 | Path | Description |
 | --- | --- |
-| `/` | Full-viewport hero homepage and editorial briefing |
+| `/` | Minimal Tiles or Classic homepage with editorial briefing |
 | `/news` | Published articles with search, categories, and pagination |
 | `/news/archive` | Chronological year/month article archive |
 | `/news/tag/[tag]` | Tag aggregation view |
@@ -139,7 +140,8 @@ DeltaPrism supports two isolated presets via `SITE_PRESET`:
 | `/products`, `/changelog` | Product index and live GitHub changelog viewer with offline snapshots |
 | `/p/[slug]` | Custom CMS pages |
 | `/rss.xml`, `/atom.xml`, `/feed.json` | Syndication feeds (English default; append `?lang=zh` for Chinese) |
-| `/admin` | Payload CMS console (ZH / EN) |
+| `/console`, `/console/login` | Workspace and sign-in |
+| `/console/library` | Content library and Payload forms (ZH / EN) |
 
 ---
 
@@ -163,14 +165,14 @@ Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or
 
 - **Streamable HTTP**: `https://<your-domain>/api/mcp`
 - **SSE**: `https://<your-domain>/api/mcp/sse` (messages posted to `/api/mcp/messages`)
-- **Authentication**: Generate an API Key under `/admin/account` (Admin role required) and pass `Authorization: Bearer <API_KEY>` (or `X-API-Key`).
-- **51 Built-in Tools**: Full CRUD and bulk actions across `posts`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open **MCP Connect** in `/admin` to copy ready-to-use client configs and test connectivity.
+- **Authentication**: Generate an API Key under `/console/records/account` (Admin role required) and pass `Authorization: Bearer <API_KEY>` (or `X-API-Key`).
+- **55 Built-in Tools**: Full CRUD and bulk actions across `posts`, `moments`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open **MCP Connect** in `/console` to copy ready-to-use client configs and test connectivity.
 
 ### Email, Subscriptions & Access Control
 
 - **Subscriptions**: Configure SMTP (465 TLS / 587 STARTTLS) in `Admin → Mail Settings`. Duplicate emails are rejected cleanly (`409 Conflict`). Welcome, new-post, and test emails render responsive light/dark HTML templates with plain-text fallbacks and one-click unsubscribe.
-- **Members & Auth**: 1:1 binding between `Members` and `Users`. Optional member sign-up on `/admin/login` with invite codes and admin approval. 30-day "Keep me signed in" support on `/admin`.
-- **Backup & Redirects**: Export a full-site JSON backup from the `/admin` dashboard (`GET /api/admin/export`), and manage 301/302/307/308 redirect rules in `Admin → Redirects`.
+- **Members & Auth**: 1:1 binding between `Members` and `Users`. Optional member sign-up on `/console/login` with invite codes and admin approval. 30-day "Keep me signed in" support on `/console`.
+- **Backup & Redirects**: Export a full-site JSON backup from the `/console` dashboard (`GET /api/admin/export`), and manage 301/302/307/308 redirect rules in `Admin → Redirects`.
 
 ---
 
@@ -179,7 +181,7 @@ Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or
 - [Self-Hosting Guide](docs/self-hosting.md) — Production setup, environment variables, and verification checks
 - [Deployment & SQL Migrations](deploy/README.md) — Incremental SQL upgrade scripts (`deploy/*.sql`) and Nginx error page setup
 - [Theme & Brand Presets](docs/themes.md) — Customizing colors, fonts, logos, and icons
-- [Roadmap](ROADMAP.md) — Completed milestones and upcoming plans (`v0.2.0` / `v0.3.0`)
+- [Roadmap](ROADMAP.md) — Completed milestones and upcoming plans (`v0.2.1` / `v0.3.0`)
 - [Changelog](CHANGELOG.md) — Full version history (`pnpm changelog:sync` syncs snapshots before tagging)
 - [Contributing](CONTRIBUTING.md) — Development workflow and PR guidelines
 

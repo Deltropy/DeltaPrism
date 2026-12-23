@@ -1,4 +1,5 @@
 'use client'
+import { ConfirmProvider } from './controls'
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -45,6 +46,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/console', zh: '概览仪表盘', en: 'Overview', icon: LayoutDashboard, group: 'main' },
   { href: '/console/posts', zh: '文章写作台', en: 'Articles', icon: FileText, group: 'content' },
   { href: '/console/moments', zh: '动态瞬间', en: 'Moments', icon: Sparkles, group: 'content' },
+  { href: '/console/library', zh:'内容与数据', en:'Content library', icon:Database, group:'content' },
   { href: '/console/media', zh: '媒体库', en: 'Media', icon: Images, group: 'content' },
   { href: '/console/products', zh: '产品与落地页', en: 'Products', icon: Boxes, group: 'growth' },
   { href: '/console/audience', zh: '成员与订阅', en: 'Audience', icon: Users, group: 'growth' },
@@ -127,12 +129,6 @@ export function ConsoleShell({
       sub: '/console/posts/new',
       icon: PenSquare,
       run: () => router.push('/console/posts/new'),
-    },
-    {
-      label: zh ? '打开底层 Payload CMS 数据台' : 'Open raw Payload CMS admin',
-      sub: '/admin',
-      icon: Database,
-      run: () => window.location.assign('/admin'),
     },
     {
       label: zh ? '切换亮色 / 深色主题' : 'Toggle light / dark theme',
@@ -272,8 +268,8 @@ export function ConsoleShell({
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a
-                href="/admin"
-                title={zh ? '底层数据台 (/admin)' : 'Raw CMS (/admin)'}
+                href="/console/records/account"
+                title={zh ? '账号与密钥' : 'Account & API keys'}
                 className="inline-flex size-8 items-center justify-center rounded-lg text-[var(--c-fg-muted)] transition-colors hover:bg-[var(--c-muted)] hover:text-[var(--c-fg)]"
               >
                 <Database className="h-3.5 w-3.5" />
@@ -301,11 +297,11 @@ export function ConsoleShell({
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
                 <a
-                  href="/admin"
+                  href="/console/records/account"
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--c-hairline)] bg-[var(--c-sidebar)]/70 px-2 py-1.5 text-[11.5px] font-medium text-[var(--c-fg-secondary)] transition-colors hover:border-[var(--c-hairline-strong)] hover:text-[var(--c-fg)]"
                 >
                   <Database className="h-3 w-3" />
-                  <span>{zh ? '数据台' : 'Raw CMS'}</span>
+                  <span>{zh ? '个人账号' : 'Account'}</span>
                 </a>
               </div>
 
@@ -412,7 +408,7 @@ export function ConsoleShell({
 
         {/* Scrollable Workspace Canvas */}
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1320px] px-4 py-5 sm:px-6 sm:py-6">{children}</div>
+          <div className="mx-auto w-full max-w-[1320px] px-4 py-5 sm:px-6 sm:py-6"><ConfirmProvider>{children}</ConfirmProvider></div>
         </main>
       </div>
 

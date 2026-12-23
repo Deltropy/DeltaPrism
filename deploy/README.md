@@ -4,12 +4,12 @@ Clone the release tag into the deployment directory. Copy `.env.example` to `.en
 
 ```sh
 export COMPOSE_PROJECT_NAME=deltaprism
-git clone --branch v0.2.0 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
+git clone --branch v0.2.1 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
 cd /www/wwwroot/deltarag.org
 cp .env.example .env
 # edit .env: POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
 # SITE_PRESET=blank for a new generic site; SITE_PRESET=deltropy for Deltropy
-# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.0
+# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1
 docker compose pull web
 docker compose up -d --wait postgres
 docker compose run --rm --build init
@@ -20,7 +20,11 @@ The `init` container runs Payload in development mode once to create the schema 
 
 The web service binds to `127.0.0.1:3000`. Put the reverse proxy block in [`nginx/deltarag.org.conf`](nginx/deltarag.org.conf) in front of it, preserving the existing TLS certificate paths, Baota `.well-known` include and HTTPS/HTTP redirects. Keep the `deltaprism_pgdata` and `deltaprism_media` volumes across releases.
 
-GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.0` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+
+## v0.2.1
+
+From v0.2.0, back up PostgreSQL and media, set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1`, then run `docker compose pull web` and `docker compose up -d web` in the deployment directory. No SQL changes or reseed are required. Update proxy rules and bookmarks to `/console` including its subpaths. Verify sign-in, `/console/library` and account access at `/console/records/account`. Legacy UI paths return 404. Keep `/api/admin/*` and `/api/admin-login` available.
 
 ## v0.2.0
 
@@ -35,7 +39,7 @@ docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USE
 docker compose up -d --no-build web
 ```
 
-从 v0.1.9 升级时，先备份数据库与媒体卷并更新镜像标签至 `v0.2.0`，执行 `deploy/v020-editorial-features.sql` 增量脚本后重启 `web` 即可。管理后台默认入口现为 `/console`，原 Payload 底层数据台继续保留在 `/admin`。
+从 v0.1.9 升级时，先备份数据库与媒体卷并更新镜像标签至 `v0.2.0`，执行 `deploy/v020-editorial-features.sql` 增量脚本后重启 `web` 即可。管理后台默认入口现为 `/console`，集合表单已迁入 `/console/library`。
 
 ## v0.1.9
 
@@ -107,7 +111,7 @@ docker compose pull web
 docker compose up -d --no-build web
 ```
 
-After startup, create or edit member profiles in `/admin/collections/members` only by selecting an existing backend account; one account can own at most one member profile. Enable "允许新成员注册" under Site settings → 成员 to show the registration form on `/organization/members`. Registrations create a `member` account and its linked profile automatically; `member` accounts cannot enter `/admin` or read staff collections. Leave the setting off to allow only administrators to create accounts. Set "发件人名称" next to the sender address in Mail settings to control the display name shown by mail clients; subscription confirmations, post notifications and test messages use it and are sent as branded HTML with a plain-text alternative. Check `/product/deltaprism` for the latest release notes block and verify the changelog snapshot in the image matches v0.1.5.
+After startup, create or edit member profiles in `/console/records/collections/members` only by selecting an existing backend account; one account can own at most one member profile. Enable "允许新成员注册" under Site settings → 成员 to show the registration form on `/organization/members`. Registrations create a `member` account and its linked profile automatically; `member` accounts cannot enter `/console` or read staff collections. Leave the setting off to allow only administrators to create accounts. Set "发件人名称" next to the sender address in Mail settings to control the display name shown by mail clients; subscription confirmations, post notifications and test messages use it and are sent as branded HTML with a plain-text alternative. Check `/product/deltaprism` for the latest release notes block and verify the changelog snapshot in the image matches v0.1.5.
 
 ## Upgrade from v0.1.3
 
@@ -122,11 +126,11 @@ docker compose pull web
 docker compose up -d --no-build web
 ```
 
-After startup, verify the footer credit shows `Powered by DeltaPrism v0.1.5` and links to the GitHub repository, `/product/deltaprism` lists `v0.1.5`, `/admin` shows the task dashboard and the drag-and-drop media uploader, and `/organization/graph` renders the knowledge graph. Follow the next sections to make the developer guides and organization page editable in Payload and to upgrade untouched preset articles to the linked Markdown version.
+After startup, verify the footer credit shows `Powered by DeltaPrism v0.1.5` and links to the GitHub repository, `/product/deltaprism` lists `v0.1.5`, `/console` shows the task dashboard and the drag-and-drop media uploader, and `/organization/graph` renders the knowledge graph. Follow the next sections to make the developer guides and organization page editable in Payload and to upgrade untouched preset articles to the linked Markdown version.
 
 ## Preset pages in existing Deltropy installations
 
-No SQL migration is required for editable preset pages or the default site settings. Until `pnpm seed` runs against an existing database, the developer guides and organization page keep rendering their built-in content. To make them editable in `/admin/collections/pages`, back up the database and run `pnpm seed` once from a development checkout with `SITE_PRESET=deltropy` and the production `DATABASE_URL` (verify on a restored copy first). It only creates missing `deltropy-*` pages, fills empty site settings, and upgrades untouched preset articles and reports to the linked Markdown version; editor-modified posts, drafts, pages and saved values stay unchanged. Preset pages keep their original URLs (`/developers/*`, `/organization`), `/p/deltropy-*` redirects to them with HTTP 308, and unpublishing a preset page takes it offline. The admin console also adds a task dashboard and drag-and-drop multi-file uploads in Media, with alt text defaulting to the filename when left empty.
+No SQL migration is required for editable preset pages or the default site settings. Until `pnpm seed` runs against an existing database, the developer guides and organization page keep rendering their built-in content. To make them editable in `/console/records/collections/pages`, back up the database and run `pnpm seed` once from a development checkout with `SITE_PRESET=deltropy` and the production `DATABASE_URL` (verify on a restored copy first). It only creates missing `deltropy-*` pages, fills empty site settings, and upgrades untouched preset articles and reports to the linked Markdown version; editor-modified posts, drafts, pages and saved values stay unchanged. Preset pages keep their original URLs (`/developers/*`, `/organization`), `/p/deltropy-*` redirects to them with HTTP 308, and unpublishing a preset page takes it offline. The admin console also adds a task dashboard and drag-and-drop multi-file uploads in Media, with alt text defaulting to the filename when left empty.
 
 ## SMTP and public URL update after v0.1.1
 
@@ -148,10 +152,10 @@ docker compose up -d --no-build web
 All scripts are idempotent and target both the `public` and `prism` schemas.
 
 - `registration-settings.sql` adds `users.approval_status` (default `approved`, so existing accounts keep working) and the site settings `require_registration_invite`, `registration_invite_code` and `require_registration_approval` (all off by default). Leave the new settings off to keep the previous registration behavior. When "注册需要邀请码" is enabled without any configured code, registration is refused until a code is saved.
-- `mcp-api-keys.sql` adds Payload's API key columns (`enable_a_p_i_key`, `api_key`, `api_key_index`) to `users`. Generate a key for an administrator account in `/admin/account` (or the user edit page) and send it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The MCP server is available at `/api/mcp` (Streamable HTTP) and `/api/mcp/sse` (SSE, messages posted to `/api/mcp/messages`). Only administrator API keys are accepted; editor and member keys receive HTTP 403.
+- `mcp-api-keys.sql` adds Payload's API key columns (`enable_a_p_i_key`, `api_key`, `api_key_index`) to `users`. Generate a key for an administrator account in `/console/records/account` (or the user edit page) and send it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The MCP server is available at `/api/mcp` (Streamable HTTP) and `/api/mcp/sse` (SSE, messages posted to `/api/mcp/messages`). Only administrator API keys are accepted; editor and member keys receive HTTP 403.
 - `vault-autopublish.sql` adds `vault_jobs.auto_publish` (default `false`). New scheduled vault jobs enable "自动发布同步的文章" by default in the admin dialog: pushed notes are published directly instead of staying drafts. Existing jobs keep their previous draft-only behavior until the option is saved.
 
-Email subscriptions no longer require clicking a confirmation link: a submitted address becomes active immediately and receives a welcome email branded with the site name, logo and public URL from Site settings, plus an "退订" button. Repeating an active address returns the "already subscribed" prompt without sending another email. All submitted addresses are listed in `/admin/collections/subscribers` (订阅列表).
+Email subscriptions no longer require clicking a confirmation link: a submitted address becomes active immediately and receives a welcome email branded with the site name, logo and public URL from Site settings, plus an "退订" button. Repeating an active address returns the "already subscribed" prompt without sending another email. All submitted addresses are listed in `/console/records/collections/subscribers` (订阅列表).
 
 The media upload failure ("There was a problem while uploading the file.") was caused by the media volume being owned by root while the container runs as `nextjs` (uid 1001). The new image entrypoint repairs ownership of `/app/media` on every start before dropping privileges, so existing volumes are fixed automatically and no manual `chown` is needed. The media library also accepts non-media files (Markdown, JSON, Office documents, archives, and similar) while still rejecting executables, HTML and script files.
 
@@ -161,7 +165,7 @@ Published articles support Obsidian-style bidirectional links: `[[note]]` and re
 
 Update the Nginx server block from `deploy/nginx/deltarag.org.conf`. The added `proxy_intercept_errors on`, `error_page` entries and internal `location` blocks serve `public/500.html` through `public/504.html` when the upstream fails or times out. Apply the same directives to every server block that proxies to the web container (on the current host both `deltarag.org.conf` and `deltropy.com.conf`), then run `nginx -t && nginx -s reload`.
 
-After startup, verify that a homepage subscription sends a welcome email immediately, a second submission shows "您已订阅" and sends nothing, `/admin/login` shows the "保持登录状态" checkbox, unknown URLs render the branded 404 page, media uploads succeed for images and non-media files, `/admin/account` can generate an API key that authenticates `POST /api/mcp`, the Vault dialog exports all posts in the selected language, the Git job dialog shows the auto-publish option, `/organization/graph` renders the citation graph, articles show backlinks and file cards with working previews, and the preset articles link to each other after running the seed upgrade.
+After startup, verify that a homepage subscription sends a welcome email immediately, a second submission shows "您已订阅" and sends nothing, `/console/login` shows the "保持登录状态" checkbox, unknown URLs render the branded 404 page, media uploads succeed for images and non-media files, `/console/records/account` can generate an API key that authenticates `POST /api/mcp`, the Vault dialog exports all posts in the selected language, the Git job dialog shows the auto-publish option, `/organization/graph` renders the citation graph, articles show backlinks and file cards with working previews, and the preset articles link to each other after running the seed upgrade.
 
 ### 产品与落地页
 
@@ -234,7 +238,7 @@ LANDING_VERSION=1.2.0 LANDING_SOURCE="$(git rev-parse HEAD)" pnpm --dir landings
 
 ### 后台
 
-管理员进入 `/admin/collections/landing-releases`，选择产品，上传 JSON 后打开预览。留空时间可立即发布，选择时间后按钮变为定时发布，时间按浏览器时区输入。可取消排期、回滚到历史版本或恢复 CMS。预览链接需要管理员登录。脚本或样式加载失败、注册失败或加载超过 15 秒时，公开页面回退到 CMS。预览页显示错误。
+管理员进入 `/console/records/collections/landing-releases`，选择产品，上传 JSON 后打开预览。留空时间可立即发布，选择时间后按钮变为定时发布，时间按浏览器时区输入。可取消排期、回滚到历史版本或恢复 CMS。预览链接需要管理员登录。脚本或样式加载失败、注册失败或加载超过 15 秒时，公开页面回退到 CMS。预览页显示错误。
 
 **只上传经过审核的可信代码。** 预览和发布都会在主站同源执行脚本，管理员 API Key 具备发布代码的权限。第三方内容请使用「第三方沙箱」和 HTTPS 地址，仅开放脚本权限，禁用同源访问。目标站点须允许嵌入。数据库保存完整包和 SHA-256 摘要，每包上限 4 MiB，反向代理需为请求封装预留余量。不要对预览和版本资源启用共享缓存。
 

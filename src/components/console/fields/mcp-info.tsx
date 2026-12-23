@@ -162,7 +162,7 @@ function McpModal({ open, onClose, origin, zh }: { open: boolean; onClose: () =>
           <span className="dp-mcp-badge">{t('运行中', 'Active')}</span>
         </h2>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <Link href="/admin/account" className="dp-btn dp-btn-sm" onClick={() => dialogRef.current?.close()}>
+          <Link href="/console/records/account" className="dp-btn dp-btn-sm" onClick={() => dialogRef.current?.close()}>
             <KeyRound size={14} />
             <span>{t('管理 API Key', 'Manage API Key')}</span>
           </Link>
@@ -326,7 +326,7 @@ export function McpInfo() {
           </div>
         </div>
         <div className="dp-mcp-card-actions">
-          <Link href="/admin/account" className="dp-btn dp-btn-sm">
+          <Link href="/console/records/account" className="dp-btn dp-btn-sm">
             <KeyRound size={13} />
             <span>{t('API Key', 'API Key')}</span>
           </Link>

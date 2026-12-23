@@ -13,8 +13,8 @@ export default function DeltaSeedProductPage() {
     <ProductShell
       title="DeltaSeed"
       lede={isZh
-        ? '从第一个账号到多个团队。按需组合登录、工作空间、权限和计费模块，搭建自己的 SaaS 应用。'
-        : 'Start with one account and grow to multiple teams. Assemble sign-in, workspaces, roles and billing for your SaaS application.'}
+        ? '面向编程 Agent 和开发团队的全栈低代码框架。用一条命令生成业务模块，复用账号、权限和租户隔离，搭建多租户 SaaS。'
+        : 'A full-stack low-code framework for coding agents and teams. Scaffold a SaaS module in one command with accounts, permissions and tenant isolation built in.'}
       kind="seed"
       actions={[
         {
@@ -25,19 +25,19 @@ export default function DeltaSeedProductPage() {
         { href: '#start', label: isZh ? '本地启动' : 'Run locally' },
       ]}
       example={{
-        heading: isZh ? "为两个团队搭建独立工作空间" : "Set up two teams in one application",
+        heading: isZh ? '和 Agent 一起搭建工单模块' : 'Build a ticket module with your coding agent',
         steps: [
           {
-            title: isZh ? "创建" : "Create",
-            body: isZh ? "用首个账号完成平台初始化，为设计组和工程组各建一个工作空间。" : "Initialize the platform with the first account. Create separate workspaces for design and engineering.",
+            title: isZh ? '生成' : 'Scaffold',
+            body: isZh ? '让 Agent 先读 AGENTS.md，再运行 make scaffold NAME=tickets。脚手架生成 FastAPI 路由、React 页面骨架和跨工作区隔离测试。' : 'Ask your agent to read AGENTS.md and run make scaffold NAME=tickets. It generates FastAPI routes, a React module skeleton and a workspace isolation test.',
           },
           {
-            title: isZh ? "邀请" : "Invite",
-            body: isZh ? "邀请同事加入设计组，赋予只读角色。用受邀账号确认工作空间列表里只有设计组。" : "Invite a colleague to design as a viewer. Sign in with the invited account and check that only design appears in the workspace list.",
+            title: isZh ? '注册' : 'Register',
+            body: isZh ? '在后端 features/registry.py 注册 Feature，在前端 modules/registry.ts 添加 ticketsModule。用 make api-types 同步接口类型。' : 'Register the Feature in features/registry.py and add ticketsModule in modules/registry.ts. Run make api-types to sync the API types.',
           },
           {
-            title: isZh ? "验证" : "Verify",
-            body: isZh ? "复制工程组的私有资源链接，用设计组账号打开。验证服务端拒绝访问，再检查只读账号无法修改设计组资源。" : "Open a private engineering resource with the design account. Check that the server denies access and that the viewer cannot edit design resources.",
+            title: isZh ? '验证' : 'Verify',
+            body: isZh ? '运行 uv run pytest -q tests/test_tickets.py。设计组创建的工单，即使知道 ID，切换到工程组查询也应返回 404。' : 'Run uv run pytest -q tests/test_tickets.py. A ticket created in Design should return 404 when requested by ID from Engineering.',
           },
         ],
       }}
@@ -55,7 +55,7 @@ DELTASEED_PORT=127.0.0.1:8000 docker compose up --build` }],
         },
         {
           kind: 'grid',
-          heading: isZh ? '模块注册表' : 'Module registry',
+          heading: isZh ? '按需启用的模块' : 'Optional modules',
           intro: isZh
             ? '关掉的模块不会挂上路由，请求会得到 404，而不是一个空壳页面。需要的能力用配置打开。'
             : 'A module that is off is not mounted. Requests to it return 404 instead of an empty screen. Turn a capability on in configuration when you need it.',
@@ -88,31 +88,23 @@ DELTASEED_PORT=127.0.0.1:8000 docker compose up --build` }],
         },
         {
           kind: 'grid',
-          heading: isZh ? '底座里一并带上的部分' : 'What else the base carries',
+          heading: isZh ? '从工单示例到业务应用' : 'From sample tickets to a SaaS product',
           items: [
             {
-              title: isZh ? '工作空间与角色' : 'Workspaces and roles',
-              body: isZh
-                ? '成员、邀请和 API Key 都落在工作空间上，而不是挂在单个用户账号下。'
-                : 'Members, invitations, and API keys belong to a workspace rather than to a single user account.',
+              title: 'svc.collection',
+              body: isZh ? '用工作区对应的租户 ID 读写工单集合。默认使用 SQLite，也可选择 PostgreSQL 和行级安全策略。' : 'Read and write tickets by tenant ID. Start with SQLite or use PostgreSQL with row-level security.',
             },
             {
-              title: isZh ? '内容寻址的文件' : 'Content-addressed files',
-              body: isZh
-                ? '上传文件按内容寻址存放，同一份字节不会因为重复上传再存一遍。'
-                : 'Uploaded files are stored by content hash, so the same bytes are not written twice.',
+              title: 'access.enforce_quota',
+              body: isZh ? '为不同套餐设置工单额度。创建前检查配额，按租户记录实际用量。' : 'Set ticket quotas by plan, check the allowance at creation and meter usage by tenant.',
             },
             {
-              title: isZh ? '技术栈' : 'Stack',
-              body: isZh
-                ? '服务端是 FastAPI，界面是 React 19 与 Tailwind。模块边界按路由注册，而不是按页面文案区分。'
-                : 'The server is FastAPI. The interface is React 19 and Tailwind. Module boundaries are route registrations, not labels on a page.',
+              title: 'svc.audit',
+              body: isZh ? '将工单操作写入工作区审计日志，方便团队追溯谁在什么时候做了什么。' : 'Record ticket activity in the workspace audit log so the team can trace who did what and when.',
             },
             {
-              title: isZh ? '用量记录' : 'Usage tracking',
-              body: isZh
-                ? '按工作空间记录调用量，方便团队核对哪些请求计入了自己的用量。'
-                : 'Record usage by workspace so each team can account for its own requests.',
+              title: 'svc.jobs',
+              body: isZh ? '把批量导出交给后台任务，通过进度更新跟踪处理状态。完整示例见 examples/tickets_blueprint.py。' : 'Queue exports in the background and report progress. See examples/tickets_blueprint.py for the full implementation.',
             },
           ],
         },

@@ -30,23 +30,21 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   cookiePrefix: demo ? 'payload' : 'prism',
+  routes: { admin: '/console/records' },
   admin: {
     user: Users.slug,
     avatar: {
-      Component: '/components/admin/user-avatar#AdminUserAvatar',
+      Component: '/components/console/fields/user-avatar#AdminUserAvatar',
     },
     components: {
       beforeNavLinks: [
-        '/components/admin/vault-manager#VaultManager',
-        '/components/admin/mcp-info#McpCenter',
+        '/components/console/fields/return-links#ReturnLinks',
+        '/components/console/fields/mcp-info#McpCenter',
       ],
-      beforeDashboard: ['/components/admin/dashboard#Dashboard'],
-      views: {
-        login: { Component: '/components/admin/login-view#AdminLoginView' },
-      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
+      importMapFile: path.resolve(dirname, 'app/(payload)/console/records/importMap.js'),
     },
     meta: {
       titleSuffix: ' — DeltaPrism',

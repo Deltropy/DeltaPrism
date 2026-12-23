@@ -13,8 +13,8 @@ export const Media: CollectionConfig = {
     group: { zh: '内容', en: 'Content' },
     components: {
       beforeListTable: [
-        '/components/admin/media-upload#MediaUpload',
-        '/components/admin/bulk-actions#BulkActions',
+        '/components/console/fields/media-upload#MediaUpload',
+        '/components/console/fields/bulk-actions#BulkActions',
       ],
     },
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'createdAt'],
@@ -55,7 +55,7 @@ export const Media: CollectionConfig = {
           zh: '留空自动使用文件名。',
           en: 'Defaults to the filename if left blank.',
         },
-        components: { Field: '/components/admin/media-upload#MediaAlt' },
+        components: { Field: '/components/console/fields/media-upload#MediaAlt' },
       },
     },
   ],

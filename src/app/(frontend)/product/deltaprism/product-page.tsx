@@ -41,7 +41,7 @@ export default function DeltaPrismProductContent({
           external: true,
         },
         { href: '/console', label: isZh ? '打开内容后台' : 'Open Console' },
-        { href: '/news', label: isZh ? '阅读资讯' : 'Read the briefing' },
+        { href: '/news/deltaprism-from-0-1-to-0-2', label: isZh ? '阅读资讯' : 'Read the story' },
       ]}
       example={{
         heading: isZh ? '发布一次产品更新' : 'Publish a product update',
@@ -67,7 +67,7 @@ export default function DeltaPrismProductContent({
           items: [
             {
               title: isZh ? '可视化编辑' : 'Visual editing',
-              body: isZh ? '在 Payload 后台组合首屏、正文与按钮，保存草稿，查看历史版本。' : 'Arrange headlines, rich text and buttons in Payload. Save drafts and review earlier versions.',
+              body: isZh ? '在 Console 内容库里组合首屏、正文与按钮，保存草稿，查看历史版本。' : 'Arrange headlines, rich text and buttons in the Console library. Save drafts and review earlier versions.',
             },
             {
               title: isZh ? '版本管理' : 'Versioned articles',
@@ -80,6 +80,24 @@ export default function DeltaPrismProductContent({
             {
               title: isZh ? '读者订阅' : 'Reader subscriptions',
               body: isZh ? '为读者提供三种订阅源，在后台管理邮箱订阅和 Webhook 地址。' : 'Offer three feed formats and manage email subscriptions and webhook destinations in the CMS.',
+            },
+          ],
+        },
+        {
+          kind: 'grid',
+          heading: isZh ? '从笔记到读者的收件箱' : 'From your notebook to a reader’s inbox',
+          items: [
+            {
+              title: isZh ? '在 Obsidian 里写初稿' : 'Start in Obsidian',
+              body: isZh ? '导入 Vault，保留笔记之间的双向链接。团队用 Git 管理稿件时，可以定时同步，先把新文章留在草稿箱。' : 'Import a vault with its wiki links intact. Schedule a Git sync and keep new posts in drafts until an editor has reviewed them.',
+            },
+            {
+              title: isZh ? '给发布选个时间' : 'Time the release',
+              body: isZh ? '提前为文章和产品页安排上线时间。产品页需要临时撤回时，可以切回历史版本。' : 'Schedule the announcement and product page ahead of launch. Roll the landing page back to a previous release if plans change.',
+            },
+            {
+              title: isZh ? '让读者自己选订阅方式' : 'Let readers choose',
+              body: isZh ? '配置 SMTP 后可以给订阅者发邮件。偏爱阅读器的读者可以直接添加下方的订阅源。' : 'Connect an SMTP account to deliver updates by email. Readers who prefer a feed reader can subscribe through the links below.',
             },
           ],
         },

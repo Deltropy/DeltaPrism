@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, Eye, EyeOff, Pin, Send, Sparkles, Trash2 } from 'lucide-react'
@@ -21,6 +22,7 @@ type MomentRow = {
 
 export function MomentsManager() {
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
 
   const [rows, setRows] = useState<MomentRow[]>([])
@@ -81,7 +83,7 @@ export function MomentsManager() {
   }
 
   async function deleteMoment(id: number) {
-    if (!window.confirm(zh ? '删除这条动态？' : 'Delete this moment?')) return
+    if (!await confirmDelete(zh ? '删除这条动态？' : 'Delete this moment?')) return
     await fetch(`/api/console/moments/${id}`, { method: 'DELETE' })
     load()
   }

@@ -1,6 +1,6 @@
 # DeltaPrism 路线图
 
-DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与研究发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.2.0**。
+DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与研究发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.2.1**。
 
 产品边界保持不变：做好可自托管的官网、资讯、开发者文档、研究档案与订阅通道。DeltaRAG Studio、DeltaRAG-CLI、Argus 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
@@ -8,7 +8,7 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与�
 
 | 项目 | 状态 |
 | --- | --- |
-| 当前发布版本 | `v0.2.0`，多架构镜像 `ghcr.io/deltropy/deltaprism:v0.2.0`（`linux/amd64`、`linux/arm64`） |
+| 当前发布版本 | `v0.2.1`，多架构镜像 `ghcr.io/deltropy/deltaprism:v0.2.1`（`linux/amd64`、`linux/arm64`） |
 | 远程 CI/CD | `main` 与发布标签的 `verify` / `image` / `release` 流水线持续校验并发布多架构镜像 |
 | 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由；支持后台 `Redirects` 规则扩展 |
 | 首页与阅读体验 | 海洋首屏 / 简约平铺双风格、全站亮暗主题适配、产品「新」字样配置、七语言界面、统一左侧「作者 + 目录」阅读边栏、PWA 支持 |
@@ -16,13 +16,19 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与�
 | 内容与研究档案 | 常规文章、开发者文档（`/developers/*`）与 Stage 0–Exp 10 实验报告（`/experiments/*`）均支持全量 CRUD |
 | 更新日志页 | 实时拉取 DeltaRAG Studio、DeltaSeed 与 DeltaPrism 的 GitHub `CHANGELOG.md`，离线回退本地快照 |
 | 成员与权限 | 成员资料 1:1 绑定后台账号，支持邀请码注册、管理员审批、30 天登录与右上角成员头像 |
-| 后台与 AI 接入 | 默认现代管理工作台（`/console`）+ 底层 Payload 数据台（`/admin`），内置 55 个 MCP 工具（Streamable HTTP / SSE）、`/llms.txt`、Obsidian Vault 同步、Webhook 与批量管理 |
+| 后台与 AI 接入 | 统一管理工作台（`/console`）与内容库（`/console/library`），内置 55 个 MCP 工具（Streamable HTTP / SSE）、`/llms.txt`、Obsidian Vault 同步、Webhook 与批量管理 |
 
 ---
 
 ## 后续规划
 
 围绕现代自托管出版平台的阅读体验、内容组织、安全治理与 AI 时代内容分发趋势，按优先级分阶段推进：
+
+### v0.2.1 — 统一后台与文章编辑（已发布）
+
+- [x] 将集合表单、版本历史与账号管理迁入 Console，移除旧后台页面。
+- [x] 单栏编辑器、实时语法高亮、Mermaid 大图与文章动态图表。
+- [x] 更新简约平铺首页与四款产品的交互演示。
 
 ### v0.2.0 — 现代管理工作台、沉浸式阅读体验与轻量内容形态（已发布）
 
@@ -119,7 +125,7 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与�
 按顺序推进，前一项收口后再打开下一阶段：
 
 1. **生产升级到 `v0.1.9`**：备份生产库与媒体卷，在恢复副本验证 [deploy/README.md#v019](deploy/README.md#v019) 中的五份增量迁移脚本后，将镜像切换至 `ghcr.io/deltropy/deltaprism:v0.1.9` 并重建容器。
-2. **推进 `v0.2.0`**：全部 8 项特性均已开发落地（订阅偏好弹窗、阅读进度条、图片灯箱、上下篇导航、`/llms.txt`、Moments 轻量动态、Series 文章专栏与加密文章），待测试收口与升级脚本验证后发版。
+2. **升级至 `v0.2.1`**：从 v0.1.9 升级先应用编辑功能迁移脚本。v0.2.0 用户无需新增 SQL，更新镜像和后台入口后验证登录与内容库。详见[部署说明](deploy/README.md#v021)。
 3. **快照维护**：每次 DeltaRAG Studio 发版更新 `content/changelog/snapshot.md`；每次 DeltaPrism 发版前运行 `pnpm changelog:sync` 更新 `content/changelog/deltaprism.md`。
 4. **归档清理**：确认一段时间没有旧链接流量后，再移除 `legacy/` 目录。
 

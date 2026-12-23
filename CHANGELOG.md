@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.2.1 — 2026-12-23
+
+### Changed
+
+- **One Console for all content**. Open `/console/library` for the 13 collections, site and mail settings, account and API keys. Payload forms, revisions and bulk actions live under `/console/records`. The dashboard uses the sign-in prism and ranks published articles and studies together. Vault import is available from the library and integrations.
+- **Single-pane writing**. Edit bilingual Markdown in a TipTap document, switch to source or preview, navigate by outline and insert images, tables, links, diagrams and charts. Code blocks use a custom language picker with live highlighting. Console forms also use shared selectors and confirmation dialogs.
+- **Deltropy homepage**. New Deltropy sites start with Minimal Tiles. The transparent header blends into the first card. Prism and CLI swap positions in the default grid. Studio shows revision matching, Prism a moving spectrum, Seed a layered access model and CLI a terminal session. Ocean Doorway remains available. The blank preset keeps its existing default.
+
+### Added
+
+- **Article graphics and code**. Highlight over 40 languages with common aliases, automatic detection and light/dark colors. Open Mermaid diagrams full screen to zoom, pan, reset or download SVG. Articles can reuse animated study tables and metric bars via fenced `metrics` JSON.
+- **Product walkthroughs**. Explore DeltaPrism through ten light-mode English screenshots, scroll-driven chapters, enlarged views and a draggable homepage comparison. Studio explains retrieval as you scroll. CLI demonstrates revision search. Seed walks through scaffolding and workspace isolation, with copy and download actions for `AGENTS.md`.
+- **Deltropy content**. Added a bilingual product retrospective covering v0.1.x through v0.2.x, linked from the Prism page, plus promotional artwork and a new README cover.
+
+### Fixed
+
+- Moved spectrum styles to CSS to avoid hydration mismatches. Reduced wave motion, kept Seed layers clear of the action buttons and aligned the terminal cursor with typed commands.
+- Kept announcements clickable above tile links, removed a duplicate top-level heading in the library and moved article heading offsets to CSS to avoid changing markup during hydration.
+
+### Upgrade
+
+- **Retired UI routes**. Replace bookmarks and proxy rules for `/admin` and `/admin/login` with `/console` and `/console/login`. The old pages return 404. Existing `/api/admin/*` and `/api/admin-login` endpoints remain available.
+- From v0.2.0, back up PostgreSQL and media, deploy the new image and restart the web service. No new SQL migration or reseed is required. Existing homepage selections are preserved. See [deployment instructions](deploy/README.md#v021).
+
 ## v0.2.0 — 2026-12-22
 
 ### Added

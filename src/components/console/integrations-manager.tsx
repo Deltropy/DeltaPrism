@@ -1,4 +1,5 @@
 'use client'
+import { OptionSelect, Option, useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -17,7 +18,8 @@ import {
   Upload,
   Webhook as WebhookIcon,
 } from 'lucide-react'
-import { MCP_TOOLS, type ToolGroup } from '@/components/admin/mcp-catalog'
+import { VaultManager } from './fields/vault-manager'
+import { MCP_TOOLS, type ToolGroup } from '@/components/console/fields/mcp-catalog'
 import { useSite } from '@/components/theme-provider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -57,6 +59,7 @@ type VaultJobRow = {
 
 export function IntegrationsManager() {
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
   const [forbidden, setForbidden] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -229,7 +232,7 @@ export function IntegrationsManager() {
   }
 
   async function deleteIntegration(kind: 'webhook' | 'redirect', id: number) {
-    const ok = window.confirm(zh ? '确认删除该规则？' : 'Delete this entry?')
+    const ok = await confirmDelete(zh ? '确认删除该规则？' : 'Delete this entry?')
     if (!ok) return
     setError(null)
     try {
@@ -393,7 +396,7 @@ export function IntegrationsManager() {
                 ))}
                 <div className="pt-1">
                   <Button variant="outline" size="sm" asChild>
-                    <a href="/admin/account" target="_blank" rel="noopener noreferrer">
+                    <a href="/console/records/account" target="_blank" rel="noopener noreferrer">
                       <span>{zh ? '前往个人账号生成 / 重置 API Key' : 'Manage API Key in Account'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
@@ -529,18 +532,18 @@ export function IntegrationsManager() {
                 </div>
                 <div className="space-y-1 md:col-span-3">
                   <Label htmlFor="wh-channel">{zh ? '通道类型' : 'Channel'}</Label>
-                  <select
+                  <OptionSelect
                     id="wh-channel"
                     value={whChannel}
-                    onChange={(e) => setWhChannel(e.target.value)}
+                    onValueChange={(value) => setWhChannel(value)}
                     className="h-8 w-full rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] px-2.5 text-[13px] text-[var(--c-fg)]"
                   >
-                    <option value="custom">{zh ? '自定义 JSON' : 'Custom JSON'}</option>
-                    <option value="feishu">{zh ? '飞书 / Lark' : 'Feishu / Lark'}</option>
-                    <option value="slack">Slack</option>
-                    <option value="discord">Discord</option>
-                    <option value="telegram">Telegram</option>
-                  </select>
+                    <Option value="custom">{zh ? '自定义 JSON' : 'Custom JSON'}</Option>
+                    <Option value="feishu">{zh ? '飞书 / Lark' : 'Feishu / Lark'}</Option>
+                    <Option value="slack">Slack</Option>
+                    <Option value="discord">Discord</Option>
+                    <Option value="telegram">Telegram</Option>
+                  </OptionSelect>
                 </div>
                 <div className="space-y-1 md:col-span-6">
                   <Label htmlFor="wh-url">{zh ? '接收地址 (HTTPS)' : 'Target URL'}</Label>
@@ -654,17 +657,17 @@ export function IntegrationsManager() {
                 </div>
                 <div className="space-y-1 md:col-span-2">
                   <Label htmlFor="rd-code">{zh ? '状态码' : 'Status'}</Label>
-                  <select
+                  <OptionSelect
                     id="rd-code"
                     value={rdCode}
-                    onChange={(e) => setRdCode(e.target.value)}
+                    onValueChange={(value) => setRdCode(value)}
                     className="h-8 w-full rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] px-2.5 text-[13px] text-[var(--c-fg)]"
                   >
-                    <option value="308">308</option>
-                    <option value="301">301</option>
-                    <option value="307">307</option>
-                    <option value="302">302</option>
-                  </select>
+                    <Option value="308">308</Option>
+                    <Option value="301">301</Option>
+                    <Option value="307">307</Option>
+                    <Option value="302">302</Option>
+                  </OptionSelect>
                 </div>
                 <div className="flex items-end md:col-span-1">
                   <Button type="submit" variant="primary" size="default" className="w-full" disabled={submittingRd}>
@@ -742,14 +745,14 @@ export function IntegrationsManager() {
                   <div className="flex flex-wrap items-center gap-4 text-xs">
                     <label className="inline-flex items-center gap-2">
                       <span className="text-[var(--dim)]">{zh ? '冲突策略：' : 'Conflict:'}</span>
-                      <select
+                      <OptionSelect
                         value={restoreStrategy}
-                        onChange={(e) => setRestoreStrategy(e.target.value as 'skip' | 'overwrite')}
+                        onValueChange={(value) => setRestoreStrategy(value as 'skip' | 'overwrite')}
                         className="h-8 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink)]"
                       >
-                        <option value="skip">{zh ? '跳过已存在记录 (skip)' : 'Skip existing'}</option>
-                        <option value="overwrite">{zh ? '覆盖已存在记录 (overwrite)' : 'Overwrite existing'}</option>
-                      </select>
+                        <Option value="skip">{zh ? '跳过已存在记录 (skip)' : 'Skip existing'}</Option>
+                        <Option value="overwrite">{zh ? '覆盖已存在记录 (overwrite)' : 'Overwrite existing'}</Option>
+                      </OptionSelect>
                     </label>
                     <label className="inline-flex items-center gap-2">
                       <Switch checked={restoreSettings} onCheckedChange={setRestoreSettings} />
@@ -810,15 +813,7 @@ export function IntegrationsManager() {
                     <span className="font-medium text-[var(--ink)]">
                       {zh ? `Git 同步任务 (${vaultJobs.length})` : `Git Sync Jobs (${vaultJobs.length})`}
                     </span>
-                    <a
-                      href="/admin/collections/vault-jobs"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
-                    >
-                      <span>{zh ? '配置同步任务' : 'Configure Jobs'}</span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
+                    <VaultManager/>
                   </div>
                   {vaultJobs.length === 0 ? (
                     <p className="rounded-xl border border-[var(--line)] bg-[var(--panel)]/40 px-3 py-4 text-xs text-[var(--dim)]">

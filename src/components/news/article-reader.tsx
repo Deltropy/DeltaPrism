@@ -115,7 +115,7 @@ export function ArticleReader({
         </div>
       </header>
 
-      <PostCover post={post} className="mt-10 aspect-[2/1] w-full rounded-2xl" />
+      <PostCover post={post} className={post.cover ? 'mt-10 h-auto w-full rounded-2xl' : 'mt-10 aspect-[2/1] w-full rounded-2xl'} />
       {series && series.posts.length > 0 && (
         <aside
           aria-label={lang === 'zh' ? '所属专栏' : 'Article series'}

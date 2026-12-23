@@ -4,7 +4,7 @@ import { ChevronRight, Terminal } from 'lucide-react'
 const commands = [
   ['sync ./docs --kb notes', 'updated: 1    skipped: 0', 'lease.md    +1'],
   ['search "lease timeout" --kb notes', 'lease.md    v1', 'The lease timeout is 30 seconds.'],
-  ['doc history lease.md --kb notes', 'lease.md    v2    60 seconds', 'lease.md    v1    30 seconds'],
+  ['doc history lease.md --kb notes', 'external_id: lease.md', 'versions: v2 → v1'],
 ]
 
 export function CliScene({ step }: { step: number }) {

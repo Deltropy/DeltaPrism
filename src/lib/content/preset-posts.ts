@@ -1,8 +1,10 @@
+import { retrospective, retrospectiveEnd } from './prism-retrospective'
 import type { EditorialPost } from './posts'
 import { BLOG_CATEGORIES } from '@/config/site'
 import { ARGUS_PRESET_EXPANSIONS, ARGUS_PRESET_POSTS } from './argus-posts'
 
 const PRESET_POSTS: EditorialPost[] = [
+  retrospective,
   ...ARGUS_PRESET_POSTS,
   {
     slug: 'introducing-deltropy-and-deltaprism',
@@ -223,6 +225,7 @@ interface PresetExpansion {
 // Curated Markdown expansions with [[wikilinks]] so the Deltropy preset ships
 // with a connected citation graph and working backlinks out of the box.
 const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
+  [retrospective.slug]: retrospectiveEnd,
   ...ARGUS_PRESET_EXPANSIONS,
   'introducing-deltropy-and-deltaprism': {
     heading: { en: 'From notes to a living knowledge graph', zh: '从笔记到活的知识图谱' },
@@ -231,6 +234,7 @@ const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
       zh: '在 DeltaPrism 中，每篇文章都可以像 Obsidian 笔记一样用 `[[笔记名]]` 引用其他文章与附件。被引用的文章会在文末自动列出带上下文的反向链接，完整的引用网络也可以在「组织 → 知识图谱」中以交互图谱查看。你还可以把全部文章导出为 Obsidian Vault，在本地写作后通过 Git 定时同步自动拉取并发布。',
     },
     links: [
+      { slug: retrospective.slug, zh: 'DeltaPrism 从 v0.1.x 走进 v0.2.x', en: 'DeltaPrism from v0.1.x to v0.2.x' },
       { slug: 'introducing-argus', en: 'Introducing Argus: Keeping Long-Running Research Alive', zh: 'Deltropy 推出 Argus：让长期调研持续跑下去' },
       { slug: 'deltarag-studio-and-cli', en: 'Working with DeltaRAG Studio and DeltaRAG-CLI', zh: '用 DeltaRAG Studio 审阅文档，用 DeltaRAG-CLI 自动同步' },
       { slug: 'citation-drift-across-revisions', en: '96.44% Citation Drift across revisions', zh: '96.44% 的引用漂移：文档修订后旧索引为何失效' },

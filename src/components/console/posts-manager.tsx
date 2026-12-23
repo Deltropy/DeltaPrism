@@ -1,4 +1,5 @@
 'use client'
+import { OptionSelect, Option, useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -45,6 +46,7 @@ const CATEGORIES = [
 
 export function PostsManager() {
   const { locale } = useSite()
+  const confirmDelete = useConfirm()
   const zh = locale.startsWith('zh')
   const [rows, setRows] = useState<PostRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -81,7 +83,7 @@ export function PostsManager() {
 
   async function runBulk(action: 'publish' | 'draft' | 'delete') {
     if (!selected.length) return
-    if (action === 'delete' && !window.confirm(zh ? `确定永久删除选中的 ${selected.length} 篇文章？` : `Delete ${selected.length} posts permanently?`)) {
+    if (action === 'delete' && !await confirmDelete(zh ? `确定永久删除选中的 ${selected.length} 篇文章？` : `Delete ${selected.length} posts permanently?`)) {
       return
     }
     setBusy(true)
@@ -147,17 +149,17 @@ export function PostsManager() {
               </button>
             ))}
           </div>
-          <select
+          <OptionSelect
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onValueChange={(value) => setCategory(value)}
             className="h-8 rounded-md border border-[var(--c-hairline)] bg-[var(--c-canvas)] px-2.5 text-xs text-[var(--c-fg)] outline-none focus:border-[var(--c-hairline-strong)]"
           >
             {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
+              <Option key={c.value} value={c.value}>
                 {zh ? c.zh : c.en}
-              </option>
+              </Option>
             ))}
-          </select>
+          </OptionSelect>
         </CardContent>
       </Card>
 

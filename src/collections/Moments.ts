@@ -10,7 +10,7 @@ export const Moments: CollectionConfig = {
   },
   admin: {
     group: { zh: '内容', en: 'Content' },
-    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
+    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'content',
     defaultColumns: ['content', 'published', 'pinned', 'publishedAt'],
     description: {

@@ -30,7 +30,7 @@ export const productFieldsList: Field[] = [
   {
     name:'products',type:'array', label:{zh:'产品与落地页',en:'Products and landing pages'},
     labels:{singular:{zh:'产品',en:'product'},plural:{zh:'产品',en:'products'}},
-    admin:{initCollapsed:true,components:{RowLabel:'/components/admin/product-label#ProductLabel'},
+    admin:{initCollapsed:true,components:{RowLabel:'/components/console/fields/product-label#ProductLabel'},
       description:{zh:'拖动排序。保存后通过 /product/路径标识 访问。CLI 沿用 /products/cli。关闭发布可保留配置并下线。',en:'Drag to reorder. Save to publish at /product/slug. CLI retains /products/cli. Turn off publishing to hide a page.'}},
     validate:(rows:unknown)=>{
       if (!Array.isArray(rows)) return true
@@ -69,7 +69,7 @@ export const productFieldsList: Field[] = [
       pair('action','按钮文字','Button label'),url('url','按钮链接','Button URL'),
       {name:'scenes',type:'array',label:{zh:'落地页场景',en:'Landing page scenes'},
         labels:{singular:{zh:'场景',en:'scene'},plural:{zh:'场景',en:'scenes'}},
-        admin:{initCollapsed:true,components:{RowLabel:'/components/admin/product-label#SceneLabel'},
+        admin:{initCollapsed:true,components:{RowLabel:'/components/console/fields/product-label#SceneLabel'},
           description:{zh:'按展示顺序排列。留空时使用产品名称和简介。调研演示的标题为示例问题，正文为开场说明。',en:'Arrange in display order. Empty pages use the product summary. For research, enter the sample question and introduction.'}},
         fields:[
           {name:'kind',type:'select',required:true,defaultValue:'hero',label:{zh:'场景类型',en:'Scene'},

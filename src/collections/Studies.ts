@@ -9,7 +9,7 @@ export const Studies: CollectionConfig = {
   },
   admin: {
     group: { zh: '内容', en: 'Content' },
-    components: { beforeListTable: ['/components/admin/bulk-actions#BulkActions'] },
+    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'title',
     preview: (doc) =>
       typeof doc.slug !== 'string' || doc._status !== 'published'

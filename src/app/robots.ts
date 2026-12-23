@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = siteUrl(await settings())
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/console', '/api/'] },
     sitemap: base + '/sitemap.xml',
     host: base,
   }

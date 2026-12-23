@@ -1,72 +1,24 @@
 'use client'
 
-import { isAdminLink } from '@/lib/admin-links'
+import { ActionLink } from './product-action'
+import { CliPreview } from '../products/cli-preview'
+import { SeedScaffold } from '../products/seed-scaffold'
+import { useSite } from '../theme-provider'
+import { SeedManual } from '../products/seed-manual'
+import { SeedOrbit } from '../products/seed-orbit'
 import { Playground } from '../products/playground'
-import { ProductPreview } from '../products/product-preview'
+import { PrismStage, PrismWalkthrough, PrismLayouts, PrismLibrary } from '../products/prism-showcase'
 import { TerminalArt } from '../products/hero-art'
 import '../products/product-pages.css'
 import { CustomSections } from '@/components/custom-sections'
 import { useOptions } from '@/components/site-options'
 import { ProductTour, type ProductKind } from '../products/product-tour'
 import { CodeSnippet } from '../ui/code-snippet'
-import Link from 'next/link'
 import { AllProducts } from './all-products'
 import { ArrowUpRight } from 'lucide-react'
 import { ChangelogView } from '@/components/changelog-view'
-import type { ChangelogEntry } from '@/lib/changelog-parser'
-
-export interface ProductAction {
-  href: string
-  label: string
-  external?: boolean
-}
-
-export interface ProductPoint {
-  title: string
-  body: string
-}
-
-export interface ProductChangelog {
-  heading: string
-  intro?: string
-  entries: ChangelogEntry[]
-  sourceUrl: string
-  linkBase: string
-  repositoryUrl: string
-  viewAllLabel: string
-}
-
-export type ProductBlock =
-  | { kind: 'prose'; heading: string; body: string }
-  | { kind: 'grid'; heading: string; intro?: string; items: ProductPoint[] }
-  | { kind: 'code'; heading: string; intro?: string; samples: Array<{ caption?: string; code: string }> }
-  | { kind: 'links'; heading: string; intro?: string; items: ProductAction[] }
-
-function ActionLink({ action, solid }: { action: ProductAction; solid?: boolean }) {
-  const { s } = useOptions()
-  if (s.hideAdminEntry && isAdminLink(action.href)) return null
-  const className = solid
-    ? 'inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-medium text-[var(--surface)] hover:opacity-80'
-    : 'inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[var(--line)] px-6 py-2.5 text-sm font-medium hover:bg-[var(--panel)]'
-  const inner = (
-    <>
-      <span>{action.label}</span>
-      {action.external ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
-    </>
-  )
-  if (action.external) {
-    return (
-      <a href={action.href} target="_blank" rel="noopener noreferrer" className={className}>
-        {inner}
-      </a>
-    )
-  }
-  return (
-    <Link href={action.href} className={className}>
-      {inner}
-    </Link>
-  )
-}
+import type { ProductAction, ProductBlock, ProductChangelog, ProductPoint } from './product-types'
+export type { ProductAction, ProductBlock, ProductChangelog, ProductPoint } from './product-types'
 
 export function ProductShell({
   title,
@@ -86,10 +38,12 @@ export function ProductShell({
   changelog?: ProductChangelog
 }) {
   const { s, copy } = useOptions()
+  const zh = useSite().locale.startsWith('zh')
   return (
     <main data-landing={kind}>
       <section className="product-intro">
         {kind === 'cli' && <TerminalArt />}
+        {kind === 'seed' && <SeedOrbit/>}
         <div className="product-lead">
           <AllProducts />
 
@@ -107,14 +61,20 @@ export function ProductShell({
               }} solid={index === 0} />
             ))}
           </div>
+          {kind === 'seed' && <SeedManual zh={zh}/>}
         </div>
-        {kind !== 'cli' && <ProductPreview kind={kind} />}
+        {kind === 'cli' && <CliPreview zh={zh}/>}
+        {kind === 'seed' && <SeedScaffold zh={zh}/>}
+        {kind === 'prism' && <PrismStage zh={zh}/>}
       </section>
+      {kind==='prism' && <PrismWalkthrough zh={zh}/>}
+      {kind==='prism' && <PrismLayouts zh={zh}/>}
       <section className="product-tour-wrap">
         <ProductTour kind={kind} {...example} />
       </section>
 
       <Playground kind={kind} />
+      {kind==='prism' && <PrismLibrary zh={zh}/>}
       <CustomSections target={kind} />
       {blocks.map((block) => {
         if (block.kind === 'prose') {

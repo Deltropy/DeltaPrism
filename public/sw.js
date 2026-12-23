@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   // Never intercept API, admin, or Next.js dev HMR traffic
   if (
     url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/console') ||
     url.pathname.startsWith('/_next/webpack-hmr') ||
     url.pathname.startsWith('/_next/static/development/')
   ) {

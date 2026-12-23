@@ -16,8 +16,8 @@ test('bundled DeltaRAG Studio changelog snapshot includes the current release', 
 
 test('bundled DeltaPrism changelog snapshot includes the current release', () => {
   const released = getDeltaprismChangelog().filter(entry => entry.released)
-  expect(released[0]?.id).toBe('v0.2.0')
-  expect(released[0]?.date).toBe('2026-12-22')
+  expect(released[0]?.id).toBe('v0.2.1')
+  expect(released[0]?.date).toBe('2026-12-23')
   expect(released.some(entry => entry.id === 'v0.1.9')).toBe(true)
 })
 

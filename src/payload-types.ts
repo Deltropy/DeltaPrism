@@ -1089,7 +1089,7 @@ export interface SiteSetting {
   showResearch?: boolean | null;
   showSubscribe?: boolean | null;
   /**
-   * Hides admin shortcuts on public pages. /admin remains directly accessible.
+   * Hides admin shortcuts on public pages. /console remains directly accessible.
    */
   hideAdminEntry?: boolean | null;
   nav_research?: boolean | null;
@@ -1231,7 +1231,7 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * Shows a member sign-up tab on /admin/login and creates a linked profile automatically. When off, only admins can add members.
+   * Shows a member sign-up tab on /console/login and creates a linked profile automatically. When off, only admins can add members.
    */
   allowMemberRegistration?: boolean | null;
   /**

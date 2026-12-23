@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 for (const width of [390, 1440]) {
   test(`transparent header, menus and reversible helix at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
-    await page.goto('/')
+    await page.goto('/?homeStyle=classic')
     const header = page.locator('.dp-header')
     const glass = () => header.evaluate(el => getComputedStyle(el, '::before').opacity)
     await expect.poll(glass).toBe('0')

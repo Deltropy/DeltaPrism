@@ -36,14 +36,15 @@ test('admin login offers a 30-day stay signed in option', async ({ page, request
   await request.post('/api/users/first-register', {
     data: { email: 'e2e-admin@example.com', password: 'e2e-password-123', name: 'E2E Admin' },
   })
-  await page.goto('/admin/login')
-  await expect(page.locator('.dp-admin-login')).toBeVisible()
+  expect((await request.get('/admin/login')).status()).toBe(404)
+  await page.goto('/console/login')
+  await expect(page.locator('form').first()).toBeVisible()
   const email = page.locator('input[type=email], input[name=email]').first()
   await expect(email).toBeVisible()
   const remember = page.locator('input[name=remember]')
   await expect(remember).toBeVisible()
   await expect(remember).not.toBeChecked()
-  await expect(page.getByText(/Keep me signed in \(30 days\)|保持登录（30 天）/)).toBeVisible()
+  await expect(page.getByText(/Keep me signed in \(30 days\)|保持登录状态（30 天）/)).toBeVisible()
   await expect(page.locator('button[type=submit]')).toBeVisible()
 })
 

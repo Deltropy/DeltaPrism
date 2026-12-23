@@ -25,7 +25,7 @@ export const MailSettings: GlobalConfig = {
       name: 'password',
       label: { zh: '密码 / 授权码（留空保留原值）', en: 'Password / App Token (blank keeps current)' },
       virtual: true,
-      admin: { readOnly: false, components: { Field: '/components/admin/smtp-password#SmtpPassword' } },
+      admin: { readOnly: false, components: { Field: '/components/console/fields/smtp-password#SmtpPassword' } },
       hooks: { afterRead: [() => ''] },
     },
     { type: 'text', name: 'credential', hidden: true, access: { read: () => false } },
@@ -42,7 +42,7 @@ export const MailSettings: GlobalConfig = {
       },
     },
     { type: 'checkbox', name: 'notify', label: { zh: '允许编辑在发布时通知订阅者', en: 'Allow per-post subscriber notifications' }, defaultValue: true },
-    { type: 'ui', name: 'test', admin: { components: { Field: '/components/admin/smtp-test#SmtpTest' } } },
+    { type: 'ui', name: 'test', admin: { components: { Field: '/components/console/fields/smtp-test#SmtpTest' } } },
   ],
   hooks: { beforeChange: [({ data, originalDoc }) => {
     const next = { ...originalDoc, ...data }

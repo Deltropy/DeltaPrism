@@ -1,0 +1,93 @@
+/* Studio searches the document, then reveals the revision. */
+@keyframes studio-scan {
+  0%,65%,100% {opacity:0;transform:translateY(0)}
+  10% {opacity:1}
+  47% {opacity:1;transform:translateY(12em)}
+  54% {opacity:0;transform:translateY(12em)}
+}
+@keyframes studio-match {
+  0%,12%,100% {box-shadow:0 0 0 0 #648cff00}
+  22%,40% {box-shadow:0 0 0 3px #648cff88,0 6px 24px #648cff44;translate:4%}
+}
+@keyframes studio-reveal {
+  0%,32%,98%,100% {clip-path:inset(0 100% 0 0)}
+  49%,87% {clip-path:inset(0)}
+}
+@keyframes studio-float {
+  0%,100% {transform:perspective(1200px) rotateX(5deg)}
+  52% {transform:perspective(1200px) translateY(-12px) rotateX(0)}
+}
+@keyframes command-type {
+  0%,5% {width:0}
+  24%,92% {width:var(--length)}
+  93%,100% {width:0}
+}
+@keyframes command-result {
+  0%,25%,93%,100% {opacity:0;translate:0 6px}
+  30%,92% {opacity:1;translate:0}
+}
+@keyframes command-search {
+  0%,38% {width:0}
+  62%,92% {width:var(--length)}
+  93%,100% {width:0}
+}
+@keyframes command-found {
+  0%,63%,93%,100% {opacity:0;translate:0 6px}
+  69%,92% {opacity:1;translate:0}
+}
+@keyframes first-caret {0%,93% {opacity:1} 25% {opacity:0}}
+@keyframes second-caret {0%,64% {opacity:0} 33% {opacity:1}}
+@keyframes second-prompt {0%,93% {opacity:0} 33% {opacity:1}}
+@keyframes final-prompt {0%,79%,93% {opacity:0} 71%,85% {opacity:1}}
+@keyframes provision {
+  0%,15%,100% {translate:0 0}
+  42%,68% {translate:var(--offset) calc(-1 * var(--offset));box-shadow:-14px 14px 28px #03544955,inset 0 0 32px #fff9}
+}
+@keyframes spectrum-wave {
+  0%,100% {translate:0 -5%;scale:1 .95}
+  50% {translate:0 5%;scale:1 1.03}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tile-window {animation:studio-float 6s ease-in-out infinite}
+  .tile-workbench>div:last-child {position:relative}
+  .tile-workbench>div:last-child::after {
+    content:'';position:absolute;inset:2em 0 auto;height:2px;background:linear-gradient(90deg,transparent,#739bff,transparent);
+    box-shadow:0 3px 14px #6396ff99;animation:studio-scan 6s ease-in-out infinite
+  }
+  .tile-workbench>div:nth-child(2) span:nth-child(2) {animation:studio-match 6s ease infinite}
+  .tile-workbench :is(del,mark) {display:inline-block;animation:studio-reveal 6s ease infinite}
+  .tile-workbench mark {animation-delay:.65s}
+  .tile-terminal p span {display:inline-block;vertical-align:bottom;white-space:pre;overflow:hidden;--length:20ch;animation:command-type 8s steps(20) infinite}
+  .tile-terminal p:nth-child(3) {animation:command-result 8s infinite}
+  .tile-terminal p:nth-child(4) span {--length:25ch;animation:command-search 8s steps(25) infinite}
+  .tile-terminal p:nth-child(5) {animation:command-found 8s infinite}
+  .tile-terminal p:nth-child(2)::after,.tile-terminal p:nth-child(4)::after {
+    content:"▋";color:#80ffd4;animation:first-caret 8s steps(1) infinite
+  }
+  .tile-terminal p:nth-child(4)::after {animation-name:second-caret}
+  .tile-terminal p:nth-child(4) {animation:second-prompt 8s steps(1) infinite}
+  .tile-terminal p:last-child {animation:final-prompt 8s steps(1) infinite}
+  .tile-terminal p:last-child b {color:#80ffd4}
+  .tile-stack>div {--offset:-13%;animation:provision 5s ease-in-out infinite}
+  .tile-stack>div:nth-child(2) {--offset:2%;animation-delay:.18s}
+  .tile-stack>div:last-child {--offset:19%;animation-delay:.36s}
+  .tile-spectrum i {animation:spectrum-wave 5s ease-in-out infinite;animation-delay:calc(var(--bar) * -230ms)}
+}
+
+.tile-spectrum i {
+  transform:translateY(var(--wave)) rotate(24deg);
+  background:linear-gradient(145deg,#fff9,hsl(calc(182 + var(--bar)*10) 80% 66% / .78) 44%,hsl(calc(230 + var(--bar)*10) 95% 55% / .9) 72%,#ffffff66)
+}
+.tile-spectrum i:nth-child(1) {--bar:0;--wave:0.00%}
+.tile-spectrum i:nth-child(2) {--bar:1;--wave:10.62%}
+.tile-spectrum i:nth-child(3) {--bar:2;--wave:18.84%}
+.tile-spectrum i:nth-child(4) {--bar:3;--wave:22.80%}
+.tile-spectrum i:nth-child(5) {--bar:4;--wave:21.61%}
+.tile-spectrum i:nth-child(6) {--bar:5;--wave:15.54%}
+.tile-spectrum i:nth-child(7) {--bar:6;--wave:5.95%}
+.tile-spectrum i:nth-child(8) {--bar:7;--wave:-4.98%}
+.tile-spectrum i:nth-child(9) {--bar:8;--wave:-14.79%}
+.tile-spectrum i:nth-child(10) {--bar:9;--wave:-21.25%}
+.tile-spectrum i:nth-child(11) {--bar:10;--wave:-22.91%}
+.tile-spectrum i:nth-child(12) {--bar:11;--wave:-19.39%}
+.tile-spectrum i:nth-child(13) {--bar:12;--wave:-11.49%}

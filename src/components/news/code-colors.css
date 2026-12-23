@@ -1,0 +1,9 @@
+.hljs { color:var(--ink); }
+.hljs :is(.hljs-keyword,.hljs-tag,.hljs-selector-tag,.hljs-meta) { color:light-dark(#a52155,#ff96b4); }
+.hljs :is(.hljs-string,.hljs-regexp,.hljs-attr,.hljs-addition) { color:light-dark(#09684d,#91dfbe); }
+.hljs :is(.hljs-title,.hljs-section,.hljs-name,.hljs-type) { color:light-dark(#6941b8,#c7a6ff); }
+.hljs :is(.hljs-number,.hljs-built_in,.hljs-literal,.hljs-variable,.hljs-attribute) { color:light-dark(#155ca6,#89caff); }
+.hljs .hljs-comment { color:var(--dim); font-style:italic; }
+[data-theme=dark] .hljs { color-scheme:dark; }
+.hljs :is(.hljs-property,.hljs-selector-class,.hljs-symbol,.hljs-bullet) {color:light-dark(#975012,#ffb66f)}
+.hljs :is(.hljs-deletion,.hljs-doctag) {color:light-dark(#ad2444,#ff9daa)}

@@ -21,7 +21,7 @@ test('header links to the organization and product sources', async ({page}) => {
 })
 
 test('localized ocean copy and navigation remain readable while opening', async ({page}) => {
-  await page.goto('/')
+  await page.goto('/?homeStyle=classic')
   await page.getByRole('combobox',{name:'Language'}).click()
   await page.getByRole('listbox',{name:'Language'}).getByRole('option',{name:'简体中文'}).click()
   await expect(page.locator('.ocean-hero p').first()).toHaveText('为不断演变的世界而构建。')
@@ -43,4 +43,27 @@ test('product playgrounds respond to edits', async ({page}) => {
   await expect(page.locator('.dp-markdown strong')).toHaveText('Example')
   await expect(page.locator('.dp-markdown .katex')).toBeVisible()
   await expect.poll(()=>page.locator('img.dp-diagram').evaluate(e => (e as HTMLImageElement).naturalWidth),{timeout:15000}).toBeGreaterThan(0)
+})
+
+test('Prism screenshots, comparison and animated article results', async ({page}) => {
+  await page.goto('/product/deltaprism')
+  await page.locator('.prism-stage .prism-shot').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const slider = page.locator('.prism-compare input')
+  await slider.press('Home')
+  await expect(slider).toHaveValue('0')
+  await expect(page.locator('[data-result-bars]')).toContainText('English')
+  await expect(page.locator('main table tbody tr').first()).toBeVisible()
+  await page.locator('textarea[aria-label="Markdown"]').fill('```metrics\n[{"label":"Overflow","value":200}]\n```')
+  await expect(page.getByText('Check metric labels, values and upper bounds.')).toBeVisible()
+})
+
+test('DeltaSeed copies the complete manual', async ({page,context,request}) => {
+  await context.grantPermissions(['clipboard-write','clipboard-read'])
+  await page.goto('/product/deltaseed')
+  await page.getByRole('button',{name:'Copy AGENTS.md'}).click()
+  await expect(page.getByRole('button',{name:'Copied'}).first()).toBeVisible()
+  const file=await request.get('/promo/deltaseed/AGENTS.md')
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await file.text())
 })

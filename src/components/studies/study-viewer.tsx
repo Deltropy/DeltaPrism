@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react'
 import Link from 'next/link'
-import { motion } from 'motion/react'
+import { ResultBars, ResultRows, ResultRow } from './result-graphics'
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { STUDY_UI_LABELS, type StudyData } from '@/lib/content/studies-meta'
@@ -80,29 +80,7 @@ export function StudyViewer({
           {study.metricsUnit && (
             <small className="mb-3 block text-sm text-[var(--dim)]">{study.metricsUnit}</small>
           )}
-          <div className="space-y-2 tabular-nums">
-            {study.metrics.map((m, idx) => (
-              <div key={m.label} className="rounded-xl bg-[var(--panel)] p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span>{m.label}</span>
-                  <b className="font-semibold whitespace-nowrap">
-                    {m.value.toLocaleString(locale, { maximumFractionDigits: 3 })}
-                    {m.suffix}
-                  </b>
-                </div>
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface)]">
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    whileInView={{ scaleX: 1 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.75, delay: idx * 0.09, ease: [0.2, 0.7, 0.25, 1] }}
-                    className="h-full origin-left rounded-full bg-[var(--accent)]"
-                    style={{ width: `${Math.min(100, (100 * m.value) / (m.max || 1))}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          <ResultBars metrics={study.metrics}/>
           <p className="mt-6 max-w-[76ch] text-lg leading-relaxed">{summary.finding}</p>
 
           {tableHeaders.length > 0 && (
@@ -129,9 +107,9 @@ export function StudyViewer({
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <ResultRows>
                     {tableRows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-[var(--panel)]">
+                      <ResultRow key={rIdx}>
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
@@ -142,9 +120,9 @@ export function StudyViewer({
                             {String(cell)}
                           </td>
                         ))}
-                      </tr>
+                      </ResultRow>
                     ))}
-                  </tbody>
+                  </ResultRows>
                 </table>
               </div>
             </div>
