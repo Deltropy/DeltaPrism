@@ -28,8 +28,16 @@ test('bundled DeltaSeed changelog snapshot includes the current release', () => 
 })
 
 test('every product changelog is selectable and points at its own repository', () => {
-  expect(CHANGELOG_PRODUCTS.map(product => product.id)).toEqual(['deltarag', 'deltaseed', 'deltaprism'])
+  expect(CHANGELOG_PRODUCTS.map(product => product.id)).toEqual(['deltarag', 'deltaseed', 'deltaprism', 'argus'])
   for (const product of CHANGELOG_PRODUCTS) {
+    if (product.id === 'argus') {
+      expect(product.sourceUrl).toContain('api.github.com/repos/Deltropy/DeltaArgus/commits')
+      expect(product.repositoryUrl).toBe('https://github.com/Deltropy/DeltaArgus/commits/main/')
+      const [entry] = getProductChangelog(product)
+      expect(entry.released).toBe(false)
+      expect(entry.bodyHtml).toContain('https://github.com/Deltropy/DeltaArgus/commit/')
+      continue
+    }
     expect(product.sourceUrl).toContain(product.linkBase.split('/blob/')[0].replace('github.com', 'raw.githubusercontent.com'))
     expect(product.repositoryUrl.startsWith(product.linkBase)).toBe(true)
     expect(getProductChangelog(product).some(entry => entry.released)).toBe(true)

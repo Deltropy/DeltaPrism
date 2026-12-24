@@ -10,6 +10,7 @@ export default async function ChangelogPage({
   const { product } = await searchParams
   const requested = typeof product === 'string' ? product : ''
   const products = CHANGELOG_PRODUCTS.map((item) => ({
+    commits: 'commits' in item && item.commits,
     id: item.id,
     name: item.name,
     entries: getProductChangelog(item),

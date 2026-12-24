@@ -9,6 +9,7 @@ import type { ChangelogEntry } from '@/lib/changelog-parser'
 export interface ChangelogProductView {
   id: string
   name: string
+  commits: boolean
   entries: ChangelogEntry[]
   sourceUrl: string
   linkBase: string
@@ -68,7 +69,7 @@ export function ChangelogBrowser({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--accent)] hover:underline"
         >
-          <span>GitHub · CHANGELOG.md</span>
+          <span>GitHub · {current.commits ? (zh ? '提交记录' : 'Commits') : 'CHANGELOG.md'}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
         <a href="/rss.xml" className="text-[var(--accent)] hover:underline">
@@ -77,6 +78,7 @@ export function ChangelogBrowser({
       </div>
       <ChangelogView
         key={current.id}
+        commits={current.commits}
         initialEntries={current.entries}
         sourceUrl={current.sourceUrl}
         linkBase={current.linkBase}

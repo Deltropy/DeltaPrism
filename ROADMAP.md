@@ -14,7 +14,7 @@ DeltaPrism 是 Deltropy 的开源自托管官网、博客、开发者文档与�
 | 首页与阅读体验 | 海洋首屏 / 简约平铺双风格、全站亮暗主题适配、产品「新」字样配置、七语言界面、统一左侧「作者 + 目录」阅读边栏、PWA 支持 |
 | 产品与独立落地页 | 后台产品编排与定时发布、独立构建与版本化落地页发布/预览/回滚（含 Argus 独立工程与 CLI） |
 | 内容与研究档案 | 常规文章、开发者文档（`/developers/*`）与 Stage 0–Exp 10 实验报告（`/experiments/*`）均支持全量 CRUD |
-| 更新日志页 | 实时拉取 DeltaRAG Studio、DeltaSeed 与 DeltaPrism 的 GitHub `CHANGELOG.md`，离线回退本地快照 |
+| 更新日志页 | 实时拉取 DeltaRAG Studio、DeltaSeed 与 DeltaPrism 的 GitHub `CHANGELOG.md`，Argus 展示主分支最近十次提交，离线回退本地快照 |
 | 成员与权限 | 成员资料 1:1 绑定后台账号，支持邀请码注册、管理员审批、30 天登录与右上角成员头像 |
 | 后台与 AI 接入 | 统一管理工作台（`/console`）与内容库（`/console/library`），内置 55 个 MCP 工具（Streamable HTTP / SSE）、`/llms.txt`、Obsidian Vault 同步、Webhook 与批量管理 |
 

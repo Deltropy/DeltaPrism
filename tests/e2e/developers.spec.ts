@@ -93,3 +93,23 @@ test('changelog page switches between product release histories', async ({page})
   await expect(page.locator('main').getByRole('button', {name: 'DeltaPrism', exact: true})).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('main')).toContainText('v0.1.4')
 })
+
+test('Argus shows recent commits without inventing releases and falls back on reload',async({page})=>{
+  const endpoint='https://api.github.com/repos/Deltropy/DeltaArgus/commits**'
+  await page.route(endpoint,route=>route.fulfill({json:[{
+    sha:'a'.repeat(40),commit:{committer:{date:'2026-12-22T00:00:00Z'},message:'New source filters'},
+  }]}))
+  await page.goto('/changelog')
+  const main=page.locator('main')
+  await main.getByRole('button',{name:'Argus',exact:true}).click()
+  await expect(page).toHaveURL(/product=argus/)
+  await expect(main).toContainText('New source filters')
+  await expect(main).toContainText('Unreleased')
+  await expect(main.locator('summary')).not.toContainText('Latest')
+  await expect(main.getByRole('link',{name:'aaaaaaa'})).toHaveAttribute('href','https://github.com/Deltropy/DeltaArgus/commit/'+'a'.repeat(40))
+  await page.route(endpoint,route=>route.abort())
+  await page.reload()
+  await expect(main.getByRole('button',{name:'Argus',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(main.getByRole('status')).toContainText('Saved copy')
+  await expect(main.locator('.dp-changelog li a')).toHaveCount(10)
+})

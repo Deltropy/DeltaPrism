@@ -10,6 +10,7 @@
 
 ### Added
 
+- **Argus updates**. Open `/changelog?product=argus` to see the ten most recent main-branch commits grouped by date. They appear under Unreleased with links to GitHub and a bundled fallback for offline reading.
 - **Newsletter delivery history**. Arrange up to 30 published posts, choose a subscriber group and preview an issue before sending. Resume queued recipients, review individual attempts, record bounces and retry failures. Each batch checks current subscriptions, topic preferences and post visibility.
 - **Webhook delivery history**. Filter attempts by event and status in Integrations. Inspect the event snapshot, response excerpt and elapsed time. Replay a failed event against the original active destination and follow the next attempt separately.
 - **Account security**. Administrators can enroll a TOTP authenticator, regenerate single-use recovery codes and review audit events. Enabling two-factor authentication signs out other browser sessions. Password resets also require a code for enrolled accounts.
