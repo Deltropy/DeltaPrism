@@ -4,12 +4,12 @@ Clone the release tag into the deployment directory. Copy `.env.example` to `.en
 
 ```sh
 export COMPOSE_PROJECT_NAME=deltaprism
-git clone --branch v0.2.1 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
+git clone --branch v0.2.2 --depth 1 https://github.com/Deltropy/DeltaPrism.git /www/wwwroot/deltarag.org
 cd /www/wwwroot/deltarag.org
 cp .env.example .env
 # edit .env: POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
 # SITE_PRESET=blank for a new generic site; SITE_PRESET=deltropy for Deltropy
-# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1
+# DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.2
 docker compose pull web
 docker compose up -d --wait postgres
 docker compose run --rm --build init
@@ -20,11 +20,61 @@ The `init` container runs Payload in development mode once to create the schema 
 
 The web service binds to `127.0.0.1:3000`. Put the reverse proxy block in [`nginx/deltarag.org.conf`](nginx/deltarag.org.conf) in front of it, preserving the existing TLS certificate paths, Baota `.well-known` include and HTTPS/HTTP redirects. Keep the `deltaprism_pgdata` and `deltaprism_media` volumes across releases.
 
-GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+GitHub Actions verifies the application and publishes both Linux amd64 and arm64 images to `ghcr.io/deltropy/deltaprism` on version tags. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.2` in `.env` to deploy a published release. The former static-site autopull timer is retired.
+
+## v0.2.2 upgrade
+
+For an existing v0.2.0 or v0.2.1 database, back up PostgreSQL and media and verify the scripts on a restored copy before switching builds. Stop the web service and leave PostgreSQL running. All five scripts are re-runnable in initialized `public` and `prism` schemas.
+
+```sh
+for migration in deploy/webhook-deliveries.sql deploy/newsletters.sql deploy/media.sql deploy/security.sql deploy/appearance.sql; do
+  docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$migration" || exit 1
+done
+```
+
+Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.2` in `.env`, then run `docker compose pull web` and `docker compose up -d web`. Verify sign-in, article editing, media and the Newsletter history before reopening traffic. Update bookmarks and proxy rules from `/console/records` to `/console/fields`. Use `/console/library` for collection lists. Keep the existing `PAYLOAD_SECRET` and storage mode during the upgrade.
+
+### Appearance and navigation
+
+The appearance migration adds a nullable JSONB column to site settings and updates local menu targets `/admin` and `/admin/login` to `/console` and `/console/login`. It keeps queries, fragments, external sites and historical revisions intact. No appearance preset is forced on upgraded sites.
+
+In **Settings → Brand & Home**, choose paired light and dark accents, title and body fonts, adaptive or solid header, and standard or compact footer. Compact mode hides the Deltropy footer navigation. Reordering affects only the selected homepage style and preserves hidden sections. Choose **Save site settings** to publish all pending site edits.
+
+### Account security
+
+Keep a unique, random `PAYLOAD_SECRET` of at least 32 characters stable across replicas and restores. The authenticator secrets are encrypted using a key derived from it. Back it up separately from PostgreSQL. Replacing it without migrating encrypted data can prevent sign-in.
+
+In **Console → Account security**, administrators can re-enter their password, scan the QR code within ten minutes and verify a six-digit code. Enrollment signs out other browser sessions. Store the ten single-use recovery codes offline. Regenerating them invalidates the previous set. Use a fresh code for each verification. Five failed factor attempts trigger a limit within a five-minute window. Password resets also require a code for enrolled accounts. Send `code` in the JSON body for `/api/admin-login`, or the `X-TOTP-Code` header for Payload login and password reset.
+
+Create a separate named PAT per integration and copy it when issued. Send `Authorization: Bearer <PAT>` to MCP (HTTP or SSE, including message requests) or the Console posts, moments and media endpoints. Read-only tokens allow selected MCP queries and GET requests, including unpublished content. Write tokens also grant administrative MCP tools. Expiry is 1–365 days. Revoke tokens individually. Enabling two-factor authentication does not revoke existing PATs or legacy API keys.
+
+The administrator audit view records login and security activity, Console changes, authenticated CMS changes and MCP operations. Search by action or numeric ID and filter by outcome. Audit writes are best effort and failures are logged on the server. Protect and back up the database separately for retention. These tables are outside the content export.
+
+### Media library and storage
+
+In `/console/media`, choose a folder for uploads or select assets and enter a path such as `Docs/Illustrations` to move them. Folders are logical. Empty folders disappear when you leave the page. Links and object keys survive moves. Supported raster uploads retain their originals and receive WebP and AVIF copies bounded to 1600 × 1600. Existing uploads are unchanged.
+
+Use **Scan references** before cleanup. The scan covers localized content, revisions (including drafts), media relationships, landing releases, site settings and derivative filenames. Vault-managed attachments are reserved. A scan can flag plain text mentioning a filename. It cannot find off-site consumers, unsaved edits or URLs generated at runtime. Review candidates, back up media and avoid simultaneous edits during deletion. Deletion rechecks references on the server and removes derivatives. Check storage logs if a provider fails to remove an object.
+
+`MEDIA_STORAGE=local` is the default. For a private bucket use `MEDIA_STORAGE=s3` with `S3_BUCKET` and `S3_REGION`. Supply `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` together or configure the SDK credential chain. Custom endpoints use `S3_ENDPOINT` and can opt into `S3_FORCE_PATH_STYLE=true`. For Cloudflare use `MEDIA_STORAGE=r2`, the bucket name, the account endpoint `https://<account-id>.r2.cloudflarestorage.com`, the key pair and region `auto`. Store credentials only on the server. Grant the application access to read, write, list and delete its own objects, including multipart uploads. Payload serves the existing public file URLs.
+
+Changing the storage mode does **not** copy existing files. Stop writes, back up both stores and copy originals and derivatives from the active media directory into the matching bucket prefix. For Deltropy copy the files directly under `media/` into `deltropy/media/`, excluding the separate `prism/` directory. For blank installations copy `media/prism/` into `prism/media/`. Check object sizes and contents before switching. Test an existing URL, a new upload and a Vault export. To roll back, first sync any new files back to the original location, then restore the previous environment and restart the web service.
+
+### Newsletter
+
+Configure SMTP in Console settings. In `/console/newsletter`, choose a group or all active subscribers, order the articles, then save a preview. This stores a snapshot with addresses and content. Restrict access to backups accordingly. Preview does not send anything. Each send rechecks subscriptions, group membership, article visibility and topic preferences.
+
+Keep the tab open during delivery. Resume queued recipients from History after an interruption. The browser requests batches of five. SMTP acceptance does not guarantee inbox delivery. A permanent RCPT rejection counts as a bounce. Record delayed delivery notices manually. Retry individual failures or filtered failures and bounces. Check SMTP logs for unconfirmed attempts before sending another issue.
+
+### Webhook history
+
+Before upgrading an existing deployment to a build with delivery history, back up PostgreSQL and test [webhook-deliveries.sql](webhook-deliveries.sql) on a restored copy. Apply it to the target database before starting the new web service. It adds a table and indexes to initialized `public` and `prism` schemas. It is safe to repeat. Fresh installations use the normal initialization process. There is no backfill.
+
+Administrators can open **Console → Integrations → Webhooks** to filter attempts, inspect the event snapshot and read the first 8 KiB of a response. Treat logs as sensitive even with best-effort redaction. Logs stay in PostgreSQL until removed by the operator and are not part of Console JSON exports. A replay sends the original event again, so check the receiver before retrying a timeout. Each failed attempt can have a single retry. If that fails, use the new record. Disabled, removed or retargeted channels cannot be replayed. Redirects are logged as failures. A crash during delivery can leave a pending attempt with unknown outcome.
 
 ## v0.2.1
 
-From v0.2.0, back up PostgreSQL and media, set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1`, then run `docker compose pull web` and `docker compose up -d web` in the deployment directory. No SQL changes or reseed are required. Update proxy rules and bookmarks to `/console` including its subpaths. Verify sign-in, `/console/library` and account access at `/console/records/account`. Legacy UI paths return 404. Keep `/api/admin/*` and `/api/admin-login` available.
+From v0.2.0, back up PostgreSQL and media, set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1`, then run `docker compose pull web` and `docker compose up -d web` in the deployment directory. No SQL changes or reseed are required. Update proxy rules and bookmarks to `/console` including its subpaths. Verify sign-in, `/console/library` and account access at `/console/fields/account`. Legacy UI paths return 404. Keep `/api/admin/*` and `/api/admin-login` available.
 
 ## v0.2.0
 
@@ -111,7 +161,7 @@ docker compose pull web
 docker compose up -d --no-build web
 ```
 
-After startup, create or edit member profiles in `/console/records/collections/members` only by selecting an existing backend account; one account can own at most one member profile. Enable "允许新成员注册" under Site settings → 成员 to show the registration form on `/organization/members`. Registrations create a `member` account and its linked profile automatically; `member` accounts cannot enter `/console` or read staff collections. Leave the setting off to allow only administrators to create accounts. Set "发件人名称" next to the sender address in Mail settings to control the display name shown by mail clients; subscription confirmations, post notifications and test messages use it and are sent as branded HTML with a plain-text alternative. Check `/product/deltaprism` for the latest release notes block and verify the changelog snapshot in the image matches v0.1.5.
+After startup, create or edit member profiles in `/console/library/members` only by selecting an existing backend account; one account can own at most one member profile. Enable "允许新成员注册" under Site settings → 成员 to show the registration form on `/organization/members`. Registrations create a `member` account and its linked profile automatically; `member` accounts cannot enter `/console` or read staff collections. Leave the setting off to allow only administrators to create accounts. Set "发件人名称" next to the sender address in Mail settings to control the display name shown by mail clients; subscription confirmations, post notifications and test messages use it and are sent as branded HTML with a plain-text alternative. Check `/product/deltaprism` for the latest release notes block and verify the changelog snapshot in the image matches v0.1.5.
 
 ## Upgrade from v0.1.3
 
@@ -130,7 +180,7 @@ After startup, verify the footer credit shows `Powered by DeltaPrism v0.1.5` and
 
 ## Preset pages in existing Deltropy installations
 
-No SQL migration is required for editable preset pages or the default site settings. Until `pnpm seed` runs against an existing database, the developer guides and organization page keep rendering their built-in content. To make them editable in `/console/records/collections/pages`, back up the database and run `pnpm seed` once from a development checkout with `SITE_PRESET=deltropy` and the production `DATABASE_URL` (verify on a restored copy first). It only creates missing `deltropy-*` pages, fills empty site settings, and upgrades untouched preset articles and reports to the linked Markdown version; editor-modified posts, drafts, pages and saved values stay unchanged. Preset pages keep their original URLs (`/developers/*`, `/organization`), `/p/deltropy-*` redirects to them with HTTP 308, and unpublishing a preset page takes it offline. The admin console also adds a task dashboard and drag-and-drop multi-file uploads in Media, with alt text defaulting to the filename when left empty.
+No SQL migration is required for editable preset pages or the default site settings. Until `pnpm seed` runs against an existing database, the developer guides and organization page keep rendering their built-in content. To make them editable in `/console/library/pages`, back up the database and run `pnpm seed` once from a development checkout with `SITE_PRESET=deltropy` and the production `DATABASE_URL` (verify on a restored copy first). It only creates missing `deltropy-*` pages, fills empty site settings, and upgrades untouched preset articles and reports to the linked Markdown version; editor-modified posts, drafts, pages and saved values stay unchanged. Preset pages keep their original URLs (`/developers/*`, `/organization`), `/p/deltropy-*` redirects to them with HTTP 308, and unpublishing a preset page takes it offline. The admin console also adds a task dashboard and drag-and-drop multi-file uploads in Media, with alt text defaulting to the filename when left empty.
 
 ## SMTP and public URL update after v0.1.1
 
@@ -152,10 +202,10 @@ docker compose up -d --no-build web
 All scripts are idempotent and target both the `public` and `prism` schemas.
 
 - `registration-settings.sql` adds `users.approval_status` (default `approved`, so existing accounts keep working) and the site settings `require_registration_invite`, `registration_invite_code` and `require_registration_approval` (all off by default). Leave the new settings off to keep the previous registration behavior. When "注册需要邀请码" is enabled without any configured code, registration is refused until a code is saved.
-- `mcp-api-keys.sql` adds Payload's API key columns (`enable_a_p_i_key`, `api_key`, `api_key_index`) to `users`. Generate a key for an administrator account in `/console/records/account` (or the user edit page) and send it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The MCP server is available at `/api/mcp` (Streamable HTTP) and `/api/mcp/sse` (SSE, messages posted to `/api/mcp/messages`). Only administrator API keys are accepted; editor and member keys receive HTTP 403.
+- `mcp-api-keys.sql` adds Payload's API key columns (`enable_a_p_i_key`, `api_key`, `api_key_index`) to `users`. Generate a key for an administrator account in `/console/fields/account` (or the user edit page) and send it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The MCP server is available at `/api/mcp` (Streamable HTTP) and `/api/mcp/sse` (SSE, messages posted to `/api/mcp/messages`). Only administrator API keys are accepted; editor and member keys receive HTTP 403.
 - `vault-autopublish.sql` adds `vault_jobs.auto_publish` (default `false`). New scheduled vault jobs enable "自动发布同步的文章" by default in the admin dialog: pushed notes are published directly instead of staying drafts. Existing jobs keep their previous draft-only behavior until the option is saved.
 
-Email subscriptions no longer require clicking a confirmation link: a submitted address becomes active immediately and receives a welcome email branded with the site name, logo and public URL from Site settings, plus an "退订" button. Repeating an active address returns the "already subscribed" prompt without sending another email. All submitted addresses are listed in `/console/records/collections/subscribers` (订阅列表).
+Email subscriptions no longer require clicking a confirmation link: a submitted address becomes active immediately and receives a welcome email branded with the site name, logo and public URL from Site settings, plus an "退订" button. Repeating an active address returns the "already subscribed" prompt without sending another email. All submitted addresses are listed in `/console/library/subscribers` (订阅列表).
 
 The media upload failure ("There was a problem while uploading the file.") was caused by the media volume being owned by root while the container runs as `nextjs` (uid 1001). The new image entrypoint repairs ownership of `/app/media` on every start before dropping privileges, so existing volumes are fixed automatically and no manual `chown` is needed. The media library also accepts non-media files (Markdown, JSON, Office documents, archives, and similar) while still rejecting executables, HTML and script files.
 
@@ -165,7 +215,7 @@ Published articles support Obsidian-style bidirectional links: `[[note]]` and re
 
 Update the Nginx server block from `deploy/nginx/deltarag.org.conf`. The added `proxy_intercept_errors on`, `error_page` entries and internal `location` blocks serve `public/500.html` through `public/504.html` when the upstream fails or times out. Apply the same directives to every server block that proxies to the web container (on the current host both `deltarag.org.conf` and `deltropy.com.conf`), then run `nginx -t && nginx -s reload`.
 
-After startup, verify that a homepage subscription sends a welcome email immediately, a second submission shows "您已订阅" and sends nothing, `/console/login` shows the "保持登录状态" checkbox, unknown URLs render the branded 404 page, media uploads succeed for images and non-media files, `/console/records/account` can generate an API key that authenticates `POST /api/mcp`, the Vault dialog exports all posts in the selected language, the Git job dialog shows the auto-publish option, `/organization/graph` renders the citation graph, articles show backlinks and file cards with working previews, and the preset articles link to each other after running the seed upgrade.
+After startup, verify that a homepage subscription sends a welcome email immediately, a second submission shows "您已订阅" and sends nothing, `/console/login` shows the "保持登录状态" checkbox, unknown URLs render the branded 404 page, media uploads succeed for images and non-media files, `/console/fields/account` can generate an API key that authenticates `POST /api/mcp`, the Vault dialog exports all posts in the selected language, the Git job dialog shows the auto-publish option, `/organization/graph` renders the citation graph, articles show backlinks and file cards with working previews, and the preset articles link to each other after running the seed upgrade.
 
 ### 产品与落地页
 
@@ -238,7 +288,7 @@ LANDING_VERSION=1.2.0 LANDING_SOURCE="$(git rev-parse HEAD)" pnpm --dir landings
 
 ### 后台
 
-管理员进入 `/console/records/collections/landing-releases`，选择产品，上传 JSON 后打开预览。留空时间可立即发布，选择时间后按钮变为定时发布，时间按浏览器时区输入。可取消排期、回滚到历史版本或恢复 CMS。预览链接需要管理员登录。脚本或样式加载失败、注册失败或加载超过 15 秒时，公开页面回退到 CMS。预览页显示错误。
+管理员进入 `/console/library/landing-releases`，选择产品，上传 JSON 后打开预览。留空时间可立即发布，选择时间后按钮变为定时发布，时间按浏览器时区输入。可取消排期、回滚到历史版本或恢复 CMS。预览链接需要管理员登录。脚本或样式加载失败、注册失败或加载超过 15 秒时，公开页面回退到 CMS。预览页显示错误。
 
 **只上传经过审核的可信代码。** 预览和发布都会在主站同源执行脚本，管理员 API Key 具备发布代码的权限。第三方内容请使用「第三方沙箱」和 HTTPS 地址，仅开放脚本权限，禁用同源访问。目标站点须允许嵌入。数据库保存完整包和 SHA-256 摘要，每包上限 4 MiB，反向代理需为请求封装预留余量。不要对预览和版本资源启用共享缓存。
 

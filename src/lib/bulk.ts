@@ -1,3 +1,5 @@
+import { mediaFolder } from './media/folder'
+import { mediaDeleteContext } from './media/references'
 import { z } from 'zod'
 import type { Payload } from 'payload'
 import { isAdminUser, isStaffUser } from './access'
@@ -28,6 +30,7 @@ const COVER_STYLES = ['auto', 'mist', 'sunrise', 'ocean', 'dusk'] as const
 const idSchema = z.union([z.number().int().positive(), z.string().regex(/^\d+$/).transform(Number)])
 
 export const bulkUpdateDataSchema = z.object({
+  directory: mediaFolder.optional(),
   // Posts
   authors: z.array(idSchema).max(20).optional(),
   addAuthors: z.array(idSchema).max(20).optional(),
@@ -43,6 +46,8 @@ export const bulkUpdateDataSchema = z.object({
   status: z.enum(['draft', 'published']).optional(),
   // Announcements, Subscribers, Webhooks
   active: z.boolean().optional(),
+  pinned: z.boolean().optional(),
+  published: z.boolean().optional(),
   // Members
   listed: z.boolean().optional(),
   position: z.string().max(160).nullable().optional(),
@@ -111,6 +116,7 @@ export async function executeBulkOperation(
     if (request.collection === 'users') {
       throw new Error('Bulk deleting users is not permitted.')
     }
+    const context=request.collection==='media'?await mediaDeleteContext(payload,uniqueIds):undefined
     for (const id of uniqueIds) {
       try {
         if (request.collection === 'pages' && demo) {
@@ -120,7 +126,7 @@ export async function executeBulkOperation(
             continue
           }
         }
-        await payload.delete({ collection: request.collection, id, overrideAccess: true })
+        await payload.delete({ collection: request.collection, id, overrideAccess: true, context })
         result.succeeded++
       } catch (err) {
         result.errors.push({ id, message: err instanceof Error ? err.message : 'Delete failed' })
@@ -136,6 +142,11 @@ export async function executeBulkOperation(
 
   for (const id of uniqueIds) {
     try {
+      if (request.collection === 'media' && patch.directory !== undefined) {
+        await payload.update({collection:'media',id,data:{directory:patch.directory}})
+        result.succeeded++
+        continue
+      }
       if (request.collection === 'posts') {
         const existing = await payload.findByID({ collection: 'posts', id, depth: 0, draft: true, overrideAccess: true })
         const data: Record<string, unknown> = {}
@@ -180,7 +191,8 @@ export async function executeBulkOperation(
         await payload.update({
           collection: 'posts',
           id,
-          draft: targetStatus !== 'published',
+          // Explicit unpublish must update the live record. Normal edits preserve draft revisions.
+          draft: patch.status === undefined && currentStatus === 'draft',
           data: data as never,
           overrideAccess: true,
         })
@@ -196,7 +208,7 @@ export async function executeBulkOperation(
         await payload.update({
           collection: request.collection,
           id,
-          draft: patch.status !== 'published',
+          draft: false,
           data: { _status: patch.status } as never,
           overrideAccess: true,
         })
@@ -219,6 +231,17 @@ export async function executeBulkOperation(
         continue
       }
 
+      if (request.collection === 'moments') {
+        const { pinned, published } = patch
+        if (pinned === undefined && published === undefined) {
+          result.skipped++
+          continue
+        }
+        await payload.update({ collection:'moments', id, data:{ pinned, published }, overrideAccess:true })
+        result.succeeded++
+        continue
+      }
+
       if (request.collection === 'members') {
         const data: Record<string, unknown> = {}
         if (patch.listed !== undefined) data.listed = patch.listed
@@ -234,14 +257,9 @@ export async function executeBulkOperation(
 
       if (request.collection === 'users') {
         const data: Record<string, unknown> = {}
+        if (String(user?.id) === String(id)) { result.skipped++; continue }
         if (patch.approvalStatus !== undefined) data.approvalStatus = patch.approvalStatus
-        if (patch.role !== undefined) {
-          if (user?.id && String(user.id) === String(id)) {
-            result.skipped++
-            continue
-          }
-          data.role = patch.role
-        }
+        if (patch.role !== undefined) data.role = patch.role
         if (!Object.keys(data).length) {
           result.skipped++
           continue

@@ -29,11 +29,12 @@ export function Option({value,children}:{value:string;children:ReactNode}) {
   </Select.Item>
 }
 
-const Confirm = createContext<(text:string)=>Promise<boolean>>(async()=>false)
+const Confirm = createContext<(text:string,action?:string)=>Promise<boolean>>(async()=>false)
 export const useConfirm = ()=>useContext(Confirm)
 
 export function ConfirmProvider({children}:{children:ReactNode}) {
   const zh=useSite().locale.startsWith('zh')
+  const [action,setAction]=useState('')
   const [message,setMessage]=useState('')
   const pending=useRef<((result:boolean)=>void) | null>(null)
   function finish(ok:boolean) {
@@ -41,7 +42,8 @@ export function ConfirmProvider({children}:{children:ReactNode}) {
     pending.current=null
     setMessage('')
   }
-  function ask(text:string) {
+  function ask(text:string,label='') {
+    setAction(label)
     return new Promise<boolean>(resolve=>{
       pending.current?.(false)
       pending.current=resolve
@@ -55,7 +57,7 @@ export function ConfirmProvider({children}:{children:ReactNode}) {
         <DialogTitle className="pr-7 break-words">{message}</DialogTitle>
         <div className="mt-6 flex justify-end gap-2 text-sm">
           <button className="rounded-lg border border-[var(--line)] px-4 py-2" onClick={()=>finish(false)}>{zh?'取消':'Cancel'}</button>
-          <button className="rounded-lg bg-red-600 px-4 py-2 text-white" onClick={()=>finish(true)}>{zh?'确认删除':'Delete'}</button>
+          <button className={'rounded-lg px-4 py-2 '+(action?'bg-[var(--c-accent)] text-[var(--c-accent-fg)]':'bg-red-600 text-white')} onClick={()=>finish(true)}>{action || (zh?'确认删除':'Delete')}</button>
         </div>
       </DialogContent>
     </Dialog>

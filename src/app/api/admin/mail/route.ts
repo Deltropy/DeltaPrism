@@ -1,15 +1,17 @@
+import { audited,identify } from '@/lib/security/request'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { isAdminUser } from '@/lib/access'
 import { deliverManual, recipients, validSelection, type Recipient } from '@/lib/manual-mail'
 
 export const runtime = 'nodejs'
-export async function POST(request:Request) {
+async function handlePOST(request:Request) {
   const fail=(error:string,status=400)=>Response.json({error},{status})
   if(request.headers.get('x-admin-mail')!=='1' || request.headers.get('sec-fetch-site')==='cross-site')
     return fail('请使用站内后台 / Use the admin panel',403)
   const client=await getPayload({config})
   const {user}=await client.auth({headers:request.headers})
+    if(user)identify(request,client,Number(user.id))
   if(user?.collection!=='users' || !isAdminUser(user)) return fail('仅管理员可发送 / Admin only',403)
   const data=await request.json().catch(()=>null)
   const group=data?.group
@@ -32,3 +34,5 @@ export async function POST(request:Request) {
   client.logger.info({admin:user.id,group,accepted:result.accepted,skipped:result.skipped,failed:result.failed.length},'Manual mail batch')
   return Response.json(result)
 }
+
+export const POST=audited('mail',handlePOST)

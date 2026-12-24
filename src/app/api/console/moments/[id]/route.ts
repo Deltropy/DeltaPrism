@@ -1,6 +1,7 @@
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
   const { id } = await params
@@ -12,7 +13,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     const enData: Record<string, unknown> = {}
-    if (typeof body.contentEn === 'string') enData.content = body.contentEn
+    const en=typeof body.contentEn==='string'?body.contentEn.trim():undefined
+    const zh=typeof body.contentZh==='string'?body.contentZh.trim():undefined
+    if(en!==undefined && zh!==undefined && !en && !zh)return noStoreJson({error:'Content is required'},400)
+    if(en!==undefined)enData.content=en || zh
     if (Array.isArray(body.tags)) enData.tags = body.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
     if (typeof body.pinned === 'boolean') enData.pinned = body.pinned
     if (typeof body.published === 'boolean') enData.published = body.published
@@ -33,7 +37,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         id: numId,
         locale: 'zh-CN',
         overrideAccess: true,
-        data: { content: body.contentZh },
+        data: { content: zh || en },
       })
     }
     return noStoreJson({ ok: true })
@@ -42,7 +46,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
   const { id } = await params
@@ -52,3 +56,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   await auth.payload.delete({ collection: 'moments', id: numId, overrideAccess: true })
   return noStoreJson({ ok: true })
 }
+
+export const PATCH=audited('moments',handlePATCH)
+
+export const DELETE=audited('moments',handleDELETE)

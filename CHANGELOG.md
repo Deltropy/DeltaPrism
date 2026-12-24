@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.2.2 — 2026-12-24
+
+### Upgrade
+
+- **Existing installations need five migrations.** Back up PostgreSQL and media, stop the web service and follow the [v0.2.2 upgrade guide](deploy/README.md#v022-upgrade) before starting the new image. Run the Webhook, Newsletter, media, security and appearance scripts in that order. Both initialized presets are covered. Fresh installs use the normal setup.
+- **Update Console bookmarks.** Use `/console/library` for lists and bulk actions and `/console/fields` for full forms and revisions. The former `/console/records` paths are retired. Keep `/api/admin/*` and `/api/admin-login` available.
+- **Keep your existing PAYLOAD_SECRET.** Authenticator keys depend on it. Back it up separately. Existing API keys continue to work. Local media storage remains the default. Switching to S3 or R2 does not copy existing files.
+
+### Added
+
+- **Newsletter delivery history**. Arrange up to 30 published posts, choose a subscriber group and preview an issue before sending. Resume queued recipients, review individual attempts, record bounces and retry failures. Each batch checks current subscriptions, topic preferences and post visibility.
+- **Webhook delivery history**. Filter attempts by event and status in Integrations. Inspect the event snapshot, response excerpt and elapsed time. Replay a failed event against the original active destination and follow the next attempt separately.
+- **Account security**. Administrators can enroll a TOTP authenticator, regenerate single-use recovery codes and review audit events. Enabling two-factor authentication signs out other browser sessions. Password resets also require a code for enrolled accounts.
+- **Personal access tokens**. Name, expire and revoke individual read-only or read/write tokens. Use them with MCP over HTTP or SSE and the Console posts, moments and media APIs. SSE messages must use the credential that opened the session.
+- **Media management**. Organize uploads in logical folders, move assets in batches and check references before cleanup. New supported images receive WebP and AVIF variants. Optional S3 and Cloudflare R2 storage also supports Vault attachments.
+- **Brand and homepage controls**. Preview font combinations and paired light and dark accents, choose a header and footer style, and arrange the classic and tiled homepages independently. The ocean doorway remains first on the classic Deltropy homepage.
+
+### Changed
+
+- **Writing and publishing**. Moments now use the single-pane visual editor. Article settings include author profiles, a byline, cover, reading time and aliases. Resolve wiki links while writing and inspect incoming links. The DeltaPrism product walkthrough now demonstrates the single-pane editor.
+- **Content library**. Manage up to 100 records per bulk action. Open full fields and version history inside the Console shell. Account, integration and Vault shortcuts stay within the workspace.
+
+### Fixed
+
+- Migrated saved local menu links from `/admin` and `/admin/login` to their Console equivalents. Query parameters and fragments are preserved. External sites and historical revisions are unchanged.
+
 ## v0.2.1 — 2026-12-23
 
 ### Changed

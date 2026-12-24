@@ -6,10 +6,11 @@ export function GitSettings({reset}:{reset:()=>void}) {
   const [job,setJob]=useState<Schedule|null>(null)
   const [busy,setBusy]=useState(true)
   const [notice,setNotice]=useState('')
+  const [removing,setRemoving]=useState(false)
   const [key,reload]=useState(0)
   async function send(action:string,form?:HTMLFormElement|null) {
     if (action==='save' && !form?.reportValidity()) return
-    if (action==='remove' && !confirm('停止定时同步并移除保存的令牌？已导入内容会保留。')) return
+    setRemoving(false)
     setBusy(true)
     reset()
     try {
@@ -52,7 +53,11 @@ export function GitSettings({reset}:{reset:()=>void}) {
         <div className="vault-tabs">
           <button type="button" onClick={()=>send('run')}>立即执行已保存任务</button>
           <button type="button" onClick={()=>send('status')}>刷新任务</button>
-          <button type="button" onClick={()=>send('remove')}>停止并移除</button>
+          {removing?<div className="vault-tabs" role="group" aria-label="确认停止同步">
+            <span>停止定时同步并移除保存的令牌？已导入内容会保留。</span>
+            <button type="button" onClick={()=>setRemoving(false)}>取消</button>
+            <button type="button" className="text-[var(--c-danger)]" onClick={()=>send('remove')}>确认停止并移除</button>
+          </div>:<button type="button" onClick={()=>setRemoving(true)}>停止并移除</button>}
         </div>
       </>}
     </details>

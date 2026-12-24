@@ -20,7 +20,6 @@ export const Members: CollectionConfig = {
   },
   admin: {
     group: { zh: '组织', en: 'Organization' },
-    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'name',
     defaultColumns: ['name', 'position', 'account', 'listed', 'priority'],
     description: {

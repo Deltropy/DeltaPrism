@@ -1,3 +1,4 @@
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 function loc(val: unknown): { en: string; zh: string } {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
   })
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
 
@@ -79,3 +80,5 @@ export async function POST(request: Request) {
     return noStoreJson({ error: err instanceof Error ? err.message : 'Failed to create moment' }, 400)
   }
 }
+
+export const POST=audited('moments',handlePOST)

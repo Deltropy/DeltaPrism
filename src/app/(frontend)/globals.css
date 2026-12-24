@@ -121,7 +121,7 @@ body:has(.ocean-hero) {
 }
 
 /* Restrict light controls to the first row so menus retain their theme. */
-:root:not([data-scrolled]) body:has(.ocean-hero) .dp-header[data-expanded="false"]:not(:has(.dp-panel)) {
+:root:not([data-scrolled]) body:not([data-header="solid"]):has(.ocean-hero) .dp-header[data-expanded="false"]:not(:has(.dp-panel)) {
   &::before { opacity: 0; }
 
   & > div:first-child {
@@ -304,3 +304,11 @@ body[data-hide-admin="true"] a:is(
 ) {
   display: none !important;
 }
+
+body:not([data-font="brand"]) :is(h1,h2,h3,.dp-display,.dp-title) {font-family:var(--heading-font)}
+:root body[data-header=solid] .dp-header::before {background:var(--surface);border-bottom-color:var(--line);backdrop-filter:none}
+body[data-header=solid] .plain-header {background:var(--panel);border-bottom:1px solid var(--line)}
+body[data-footer=compact] .site-footer {padding-block:12px}
+body[data-footer=compact] .site-footer > div:first-child {padding-block:0}
+body[data-footer=compact] .site-footer > div:first-child > .grid {display:none}
+body[data-footer=compact] .site-footer > div:first-child > .flex {margin-top:0;padding-top:0;border:0}

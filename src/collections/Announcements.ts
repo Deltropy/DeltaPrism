@@ -11,7 +11,6 @@ export const Announcements: CollectionConfig = {
   },
   admin: {
     group: { zh: '内容', en: 'Content' },
-    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'title',
     preview: () => '/',
     description: {

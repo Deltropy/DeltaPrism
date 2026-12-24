@@ -1,3 +1,5 @@
+import { checkFactor } from '../lib/security/factors'
+import { audit,schema } from '../lib/security/audit'
 import { APIError, type Access, type CollectionConfig } from 'payload'
 import { admin, isAdminUser, isStaffUser, staff } from '../lib/access'
 
@@ -16,7 +18,6 @@ export const Users: CollectionConfig = {
   auth: { useAPIKey: true },
   admin: {
     group: { zh: '组织', en: 'Organization' },
-    components: { beforeListTable: ['/components/console/fields/manual-mail#ManualMail', '/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role', 'approvalStatus'],
     description: {
@@ -40,6 +41,11 @@ export const Users: CollectionConfig = {
         throw new APIError('注册申请未通过管理员审批。 / Your registration was not approved.', 403)
       }
       return user
+    },checkFactor],
+    afterLogin:[async({user,req})=>{await audit(req.payload,Number(user.id),'login','success');return user}],
+    afterDelete:[async({id,req})=>{
+      await req.payload.db.pool.query(`DELETE FROM ${schema}.account_factors WHERE owner=$1`,[id])
+      await req.payload.db.pool.query(`UPDATE ${schema}.personal_tokens SET revoked_at=now() WHERE owner=$1 AND revoked_at IS NULL`,[id])
     }],
     beforeChange: [async ({ data, req, operation }) => {
       if (operation !== 'create' || isAdminUser(req.user)) return data

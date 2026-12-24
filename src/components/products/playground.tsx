@@ -8,7 +8,7 @@ import { ProductPreview } from './product-preview'
 import { useSite } from '../theme-provider'
 import type { ProductKind } from './product-tour'
 
-const MarkdownArticle = dynamic(() => import('../news/markdown').then(mod => mod.MarkdownArticle))
+const Draft = dynamic(() => import('./prism-draft'), {ssr:false,loading:()=> <div aria-busy className="min-h-96 rounded-2xl bg-[var(--panel)]"/>})
 const notes = [
   ['lease.md', 'v2', 'The lease timeout is 60 seconds.'],
   ['lease.md', 'v1', 'The lease timeout is 30 seconds.'],
@@ -66,23 +66,6 @@ function Membership({zh}: {zh: boolean}) {
   </div></>
 }
 
-function Draft({zh}: {zh:boolean}) {
-  const [draft,setSource]=useState<string>()
-  const source=draft ?? [
-    zh?'## 本周更新':'## This week',
-    zh?'**示例** · 翻译进度':'**Example** · Translation progress',
-    '```metrics\n'+JSON.stringify([{label:'English',value:100,suffix:'%'},{label:'中文',value:80,suffix:'%'}],null,2)+'\n```',
-    zh?'| 语言 | 已完成 |\n| --- | ---: |\n| English | 10 / 10 |\n| 中文 | 8 / 10 |':'| Language | Complete |\n| --- | ---: |\n| English | 10 / 10 |\n| 中文 | 8 / 10 |',
-  ].join('\n\n')
-  return <div className="grid gap-px overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
-    <textarea aria-label="Markdown" maxLength={4000} value={source} onChange={e=>setSource(e.target.value)}
-      className="min-h-64 resize-y bg-[var(--panel)] p-6 font-mono text-sm leading-7 focus:outline-offset-[-3px]" />
-    <div className="dp-paper min-w-0 overflow-auto bg-[var(--surface)] p-6">
-      <MarkdownArticle source={source} />
-    </div>
-  </div>
-}
-
 export function Playground({kind}: {kind:ProductKind}) {
   const [ready,setReady] = useState(false)
   useEffect(() => { setReady(true) }, [])
@@ -92,8 +75,8 @@ export function Playground({kind}: {kind:ProductKind}) {
       ['Find a line across revisions','Filter four sample entries by keyword. This example matches text in your browser.'],
     seed: zh?['同一个人，在两个工作区能做什么？','先切换团队，看看 Kai Chen 的角色如何变化。再用下方的工单权限模拟器，试试只读成员和可编辑成员各自能做什么。']:
       ['One person, two workspace roles','Switch teams to compare Kai Chen’s roles. Then simulate ticket access for a viewer or a member below.'],
-    prism: zh?['试写一篇更新','编辑 Markdown，预览文章。内容只保留在当前页面。']:
-      ['Write a release note','Edit the Markdown to preview your article. Your draft stays on this page.'],
+    prism: zh?['试写一篇更新','选中文字就能排版，点图表可以修改数据。切到 Markdown 或预览时，草稿会留在这里。']:
+      ['Write a release note','Select text to format it or edit the chart data in place. Switch to Markdown or preview without leaving your draft.'],
   }[kind]
   return <section className="dp-play mx-auto max-w-[1180px] px-5 pb-20 sm:px-8">
     <h2 className="dp-display text-3xl font-medium sm:text-5xl">{title}</h2>

@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.1-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.2-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
@@ -34,15 +34,17 @@
 
 **DeltaPrism** is a modern, self-hosted web and editorial publishing platform built with Next.js 16, Payload CMS 3, and PostgreSQL 16. It powers [deltarag.org](https://deltarag.org) and [deltropy.com](https://deltropy.com), and ships with a clean **blank preset** by default so any team or individual can deploy their own publication in minutes.
 
-### What's new in v0.2.1
+### What's new in v0.2.2
 
-- **One Console**. Start at `/console`. The content library at `/console/library` brings together pages, studies, announcements, accounts, API keys and site settings. Open a record to review earlier versions.
-- **Single-pane writing**. Switch between visual editing, Markdown source and preview. Jump by heading, insert tables and images, and select a code language for live highlighting. Articles support over 40 languages, zoomable Mermaid diagrams with SVG downloads, animated tables and metric bars.
-- **Product tours**. New Deltropy sites start with Minimal Tiles. Ocean Doorway is still available. Existing homepage choices and the blank preset are unchanged. Compare layouts and enlarge real screenshots on the Prism page, then explore retrieval in Studio, revision search in CLI and scaffolding in Seed.
+**Back up PostgreSQL and media before upgrading.** From v0.2.0 or v0.2.1, stop the web service and run the [five SQL scripts](deploy/README.md#v022-upgrade) in order before starting the new image. Keep the existing `PAYLOAD_SECRET`. From v0.1.9, apply the [editorial migration](deploy/v020-editorial-features.sql) first. New sites can follow the setup instructions below.
+
+- **Writing and publishing**. Articles and moments share the single-pane visual editor. Follow wiki links and backlinks while writing, then set authors, cover, aliases and reading time. Manage up to 100 records at once in `/console/library`. Full forms and revisions now live under `/console/fields`.
+- **Delivery**. Arrange up to 30 articles at `/console/newsletter`, preview by subscriber group, resume delivery and handle bounces. In Integrations, filter Webhook attempts, inspect responses and replay failed events.
+- **[Media library](deploy/README.md#media-library-and-storage)**. Move files in batches and check references before cleanup. New supported uploads get WebP and AVIF variants. Keep local storage or configure S3 or Cloudflare R2.
+- **[Account security](deploy/README.md#account-security)**. Administrators can enroll an authenticator at `/console/security`, save single-use recovery codes, manage expiring read-only or read/write PATs and search audit events. Existing API keys continue to work.
+- **Appearance**. Preview fonts and light and dark accents at `/console/settings`, choose header and footer styles and arrange each homepage layout separately. The upgrade also repairs saved links to the old admin interface.
 
 ![DeltaPrism single-pane article editor](public/promo/deltaprism/ui/editor.webp)
-
-**Upgrading from v0.2.0?** Back up PostgreSQL and media, update the image and restart the web service. No additional SQL or reseed is needed. The `/admin` pages have been removed. Update bookmarks and proxy rules to `/console`. Management APIs remain available. From v0.1.9, apply the [editorial migration](deploy/v020-editorial-features.sql) first. See the [deployment guide](deploy/README.md#v021) and [changelog](CHANGELOG.md).
 
 ### Key Features
 
@@ -106,7 +108,7 @@ docker compose up -d --build web
 Prebuilt multi-arch images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/deltropy/deltaprism`:
 
 ```bash
-# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1 in .env
+# Set DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.2 in .env
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -141,7 +143,10 @@ DeltaPrism supports two isolated presets via `SITE_PRESET`:
 | `/p/[slug]` | Custom CMS pages |
 | `/rss.xml`, `/atom.xml`, `/feed.json` | Syndication feeds (English default; append `?lang=zh` for Chinese) |
 | `/console`, `/console/login` | Workspace and sign-in |
-| `/console/library` | Content library and Payload forms (ZH / EN) |
+| `/console/library`, `/console/fields` | Content lists, bulk actions, full forms and revisions |
+| `/console/newsletter`, `/console/integrations` | Newsletter and Webhook delivery history, MCP setup |
+| `/console/media`, `/console/settings` | Media management, site appearance and mail settings |
+| `/console/security` | Two-factor authentication, personal access tokens and audit events |
 
 ---
 
@@ -165,12 +170,12 @@ Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or
 
 - **Streamable HTTP**: `https://<your-domain>/api/mcp`
 - **SSE**: `https://<your-domain>/api/mcp/sse` (messages posted to `/api/mcp/messages`)
-- **Authentication**: Generate an API Key under `/console/records/account` (Admin role required) and pass `Authorization: Bearer <API_KEY>` (or `X-API-Key`).
-- **55 Built-in Tools**: Full CRUD and bulk actions across `posts`, `moments`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open **MCP Connect** in `/console` to copy ready-to-use client configs and test connectivity.
+- **Authentication**. Create a separate PAT for each client in `/console/security`. Send `Authorization: Bearer <PAT>`. Read-only tokens expose selected queries. Write tokens allow administrative operations. Use the same token for SSE messages and the initial connection. Legacy API keys remain valid.
+- **55 Built-in Tools**: Full CRUD and bulk actions across `posts`, `moments`, `pages`, `studies`, `announcements`, `members`, `users`, `subscribers`, `links`, `media`, `webhooks`, `redirects`, `site_settings`, `mail_settings`, plus `site_stats`. Open `/console/integrations` to copy ready-to-use client configs and test connectivity.
 
 ### Email, Subscriptions & Access Control
 
-- **Subscriptions**: Configure SMTP (465 TLS / 587 STARTTLS) in `Admin → Mail Settings`. Duplicate emails are rejected cleanly (`409 Conflict`). Welcome, new-post, and test emails render responsive light/dark HTML templates with plain-text fallbacks and one-click unsubscribe.
+- **Subscriptions**: Configure SMTP (465 TLS / 587 STARTTLS) in `Console → Settings`. Duplicate emails are rejected cleanly (`409 Conflict`). Welcome, new-post, and test emails render responsive light/dark HTML templates with plain-text fallbacks and one-click unsubscribe.
 - **Members & Auth**: 1:1 binding between `Members` and `Users`. Optional member sign-up on `/console/login` with invite codes and admin approval. 30-day "Keep me signed in" support on `/console`.
 - **Backup & Redirects**: Export a full-site JSON backup from the `/console` dashboard (`GET /api/admin/export`), and manage 301/302/307/308 redirect rules in `Admin → Redirects`.
 
@@ -181,7 +186,7 @@ Manage your entire DeltaPrism instance from AI clients such as Claude Desktop or
 - [Self-Hosting Guide](docs/self-hosting.md) — Production setup, environment variables, and verification checks
 - [Deployment & SQL Migrations](deploy/README.md) — Incremental SQL upgrade scripts (`deploy/*.sql`) and Nginx error page setup
 - [Theme & Brand Presets](docs/themes.md) — Customizing colors, fonts, logos, and icons
-- [Roadmap](ROADMAP.md) — Completed milestones and upcoming plans (`v0.2.1` / `v0.3.0`)
+- [Roadmap](ROADMAP.md) — Completed milestones and upcoming plans (`v0.2.2` / `v0.4.0`)
 - [Changelog](CHANGELOG.md) — Full version history (`pnpm changelog:sync` syncs snapshots before tagging)
 - [Contributing](CONTRIBUTING.md) — Development workflow and PR guidelines
 

@@ -78,6 +78,13 @@ export interface Config {
     announcements: Announcement;
     subscribers: Subscriber;
     webhooks: Webhook;
+    'webhook-deliveries': WebhookDelivery;
+    'subscriber-groups': SubscriberGroup;
+    'newsletter-issues': NewsletterIssue;
+    'newsletter-attempts': NewsletterAttempt;
+    'account-factors': AccountFactor;
+    'personal-tokens': PersonalToken;
+    'audit-events': AuditEvent;
     redirects: Redirect;
     links: Link;
     'landing-releases': LandingRelease;
@@ -99,6 +106,13 @@ export interface Config {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     webhooks: WebhooksSelect<false> | WebhooksSelect<true>;
+    'webhook-deliveries': WebhookDeliveriesSelect<false> | WebhookDeliveriesSelect<true>;
+    'subscriber-groups': SubscriberGroupsSelect<false> | SubscriberGroupsSelect<true>;
+    'newsletter-issues': NewsletterIssuesSelect<false> | NewsletterIssuesSelect<true>;
+    'newsletter-attempts': NewsletterAttemptsSelect<false> | NewsletterAttemptsSelect<true>;
+    'account-factors': AccountFactorsSelect<false> | AccountFactorsSelect<true>;
+    'personal-tokens': PersonalTokensSelect<false> | PersonalTokensSelect<true>;
+    'audit-events': AuditEventsSelect<false> | AuditEventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     links: LinksSelect<false> | LinksSelect<true>;
     'landing-releases': LandingReleasesSelect<false> | LandingReleasesSelect<true>;
@@ -223,12 +237,15 @@ export interface Member {
  */
 export interface Media {
   id: number;
+  directory?: string | null;
   vaultHash?: string | null;
   vaultPath?: string | null;
   /**
    * Defaults to the filename if left blank.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -240,6 +257,24 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    webp?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    avif?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -521,6 +556,148 @@ export interface Webhook {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webhook-deliveries".
+ */
+export interface WebhookDelivery {
+  id: number;
+  hookId: number;
+  hookName: string;
+  channel: string;
+  targetDigest: string;
+  event: string;
+  snapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  state: string;
+  httpStatus?: number | null;
+  elapsedMs?: number | null;
+  responseText?: string | null;
+  failure?: string | null;
+  retryOf?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups".
+ */
+export interface SubscriberGroup {
+  id: number;
+  name: string;
+  subscriberIds:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-issues".
+ */
+export interface NewsletterIssue {
+  id: number;
+  subject: string;
+  audience: string;
+  snapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdBy: number;
+  requestKey: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-attempts".
+ */
+export interface NewsletterAttempt {
+  id: number;
+  issueId: number;
+  subscriberId: number;
+  attemptKey: string;
+  state: string;
+  detail?: string | null;
+  messageId?: string | null;
+  operatorId: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "account-factors".
+ */
+export interface AccountFactor {
+  id: number;
+  owner: number;
+  secretBox?: string | null;
+  pendingBox?: string | null;
+  pendingUntil?: string | null;
+  lastStep?: number | null;
+  recovery?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  attempts?: number | null;
+  windowStart?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-tokens".
+ */
+export interface PersonalToken {
+  id: number;
+  owner: number;
+  label: string;
+  digest: string;
+  suffix: string;
+  scope: string;
+  expiresAt: string;
+  lastUsed?: string | null;
+  revokedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-events".
+ */
+export interface AuditEvent {
+  id: number;
+  actor?: number | null;
+  action: string;
+  target?: string | null;
+  outcome: string;
+  tokenId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Redirect legacy paths or short links to a new destination (applies to unmatched routes).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -763,9 +940,12 @@ export interface VaultJobsSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  directory?: T;
   vaultHash?: T;
   vaultPath?: T;
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -777,6 +957,30 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        webp?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        avif?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -957,6 +1161,109 @@ export interface WebhooksSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webhook-deliveries_select".
+ */
+export interface WebhookDeliveriesSelect<T extends boolean = true> {
+  hookId?: T;
+  hookName?: T;
+  channel?: T;
+  targetDigest?: T;
+  event?: T;
+  snapshot?: T;
+  state?: T;
+  httpStatus?: T;
+  elapsedMs?: T;
+  responseText?: T;
+  failure?: T;
+  retryOf?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups_select".
+ */
+export interface SubscriberGroupsSelect<T extends boolean = true> {
+  name?: T;
+  subscriberIds?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-issues_select".
+ */
+export interface NewsletterIssuesSelect<T extends boolean = true> {
+  subject?: T;
+  audience?: T;
+  snapshot?: T;
+  createdBy?: T;
+  requestKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-attempts_select".
+ */
+export interface NewsletterAttemptsSelect<T extends boolean = true> {
+  issueId?: T;
+  subscriberId?: T;
+  attemptKey?: T;
+  state?: T;
+  detail?: T;
+  messageId?: T;
+  operatorId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "account-factors_select".
+ */
+export interface AccountFactorsSelect<T extends boolean = true> {
+  owner?: T;
+  secretBox?: T;
+  pendingBox?: T;
+  pendingUntil?: T;
+  lastStep?: T;
+  recovery?: T;
+  attempts?: T;
+  windowStart?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personal-tokens_select".
+ */
+export interface PersonalTokensSelect<T extends boolean = true> {
+  owner?: T;
+  label?: T;
+  digest?: T;
+  suffix?: T;
+  scope?: T;
+  expiresAt?: T;
+  lastUsed?: T;
+  revokedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-events_select".
+ */
+export interface AuditEventsSelect<T extends boolean = true> {
+  actor?: T;
+  action?: T;
+  target?: T;
+  outcome?: T;
+  tokenId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -1069,6 +1376,15 @@ export interface SiteSetting {
   darkIcon?: string | null;
   lightAccent?: string | null;
   darkAccent?: string | null;
+  appearance?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   homeStyle: 'classic' | 'tiles';
   headline?: string | null;
   headlineZh?: string | null;
@@ -1323,6 +1639,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   darkIcon?: T;
   lightAccent?: T;
   darkAccent?: T;
+  appearance?: T;
   homeStyle?: T;
   headline?: T;
   headlineZh?: T;

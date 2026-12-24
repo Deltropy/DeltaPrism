@@ -16,8 +16,8 @@ import { Textarea } from '../ui/input'
 import './document-editor.css'
 
 // DeltaRAG Studio DocumentEditor, using the Console media API and Markdown storage.
-export function DocumentEditor({initialContent,onChange}:{
-  initialContent:string;onChange:(markdown:string)=>void
+export function DocumentEditor({initialContent,onChange,demo}:{
+  initialContent:string;onChange:(markdown:string)=>void;demo?:{code:typeof HighlightedCode;literal:typeof Literal}
 }) {
   const zh=useSite().locale.startsWith('zh')
   const [outlineOpen,setOutlineOpen]=useState(false)
@@ -28,10 +28,10 @@ export function DocumentEditor({initialContent,onChange}:{
   const editor=useEditor({
     immediatelyRender:false,
     extensions:[
-      HighlightedCode,
+      demo?.code ?? HighlightedCode,
       StarterKit.configure({codeBlock:false, heading:{levels:[1,2,3,4,5,6]},link:{openOnClick:false,autolink:true}}),
       Placeholder.configure({placeholder:zh?'开始写作…':'Start writing…'}),
-      Image, TableKit, Literal, Markdown,
+      Image, TableKit, demo?.literal ?? Literal, Markdown,
     ],
     content:initialContent,
     contentType:'markdown',
@@ -60,14 +60,14 @@ export function DocumentEditor({initialContent,onChange}:{
       {!source && <>
         <ToolButton label={zh?'文章目录':'Outline'} active={outlineOpen} onClick={()=>setOutlineOpen(!outlineOpen)}><ListTree size={15}/></ToolButton>
         <EditorFormatting editor={editor} editable/>
-        <input ref={imageInput} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{
+        {!demo && <><input ref={imageInput} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{
           const file=e.target.files?.[0]
           e.target.value=''
           if(file)void upload(file)
         }}/>
         <ToolButton label={zh?'插入图片':'Insert image'} disabled={uploading} onClick={()=>imageInput.current?.click()}>
           {uploading?<Loader2 size={15} className="animate-spin"/>:<ImagePlus size={15}/>}
-        </ToolButton>
+        </ToolButton></>}
         <ToolButton label={zh?'插入表格':'Insert table'} onClick={()=>editor.chain().focus().insertTable({rows:3,cols:3}).run()}><Table2 size={15}/></ToolButton>
         <ToolButton label={zh?'插入动态图表':'Insert animated chart'} onClick={()=>editor.chain().focus().insertContent({
           type:'codeBlock',attrs:{language:'metrics'},content:[{type:'text',text:JSON.stringify([
@@ -75,12 +75,12 @@ export function DocumentEditor({initialContent,onChange}:{
           ],null,2)}]}).run()}><ChartBar size={15}/></ToolButton>
         <ToolButton label="Mermaid" onClick={()=>editor.chain().focus().insertContent({type:'codeBlock',attrs:{language:'mermaid'},content:[{type:'text',text:'flowchart LR\n  A --> B'}]}).run()}><Network size={15}/></ToolButton>
       </>}
-      <ToolButton label={source?(zh?'返回可视化编辑':'Visual editor'):'Markdown'} active={source} disabled={uploading}
+      {!demo && <ToolButton label={source?(zh?'返回可视化编辑':'Visual editor'):'Markdown'} active={source} disabled={uploading}
         onClick={()=>{
           if(source)editor.commands.setContent(initialContent,{contentType:'markdown',emitUpdate:false})
           setOutlineOpen(false)
           setSource(!source)
-        }}><FileCode2 size={15}/></ToolButton>
+        }}><FileCode2 size={15}/></ToolButton>}
     </div>
     {outlineOpen && <div className="absolute z-10 w-full max-w-xs shadow-xl">
       <EditorOutline editor={editor} onCollapse={()=>setOutlineOpen(false)}/>

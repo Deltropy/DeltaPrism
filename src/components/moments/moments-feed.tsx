@@ -1,9 +1,7 @@
 'use client'
 
 import React, { useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
-import Markdown from 'react-markdown'
-import gfm from 'remark-gfm'
+import { MarkdownArticle } from '../news/markdown'
 import { Pin, Rss, Sparkles, Tag } from 'lucide-react'
 import type { PublicMoment } from '@/lib/moments'
 import { useSite } from '@/components/theme-provider'
@@ -145,28 +143,8 @@ export function MomentsFeed({
                   </div>
                 </div>
 
-                <div className="dp-markdown mt-4 text-[15px] leading-relaxed text-[var(--ink)]">
-                  <Markdown
-                    remarkPlugins={[gfm]}
-                    components={{
-                      a({ href, children }) {
-                        if (typeof href === 'string' && href.startsWith('/')) {
-                          return (
-                            <Link href={href} className="text-[var(--accent)] hover:underline">
-                              {children}
-                            </Link>
-                          )
-                        }
-                        return (
-                          <a href={href} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">
-                            {children}
-                          </a>
-                        )
-                      },
-                    }}
-                  >
-                    {text}
-                  </Markdown>
+                <div className="mt-4 text-[15px] leading-relaxed text-[var(--ink)]">
+                  <MarkdownArticle source={text}/>
                 </div>
 
                 {item.media.length > 0 && (

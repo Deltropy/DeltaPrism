@@ -1,3 +1,5 @@
+import { audited } from '@/lib/security/request'
+import { postFields } from '@/lib/console-post-fields'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 function loc(val: unknown): { en: string; zh: string } {
@@ -74,7 +76,7 @@ export async function GET(request: Request) {
   return noStoreJson({ docs: items })
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
 
@@ -108,7 +110,7 @@ export async function POST(request: Request) {
         markdown: typeof body.markdownEn === 'string' ? body.markdownEn : '',
         category: (typeof body.category === 'string' ? body.category : 'product') as 'product',
         tags: Array.isArray(body.tags) ? body.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0) : [],
-        author: typeof body.author === 'string' ? body.author.trim() : undefined,
+        ...postFields(body),
         featured: Boolean(body.featured),
         series: typeof body.series === 'string' && body.series.trim() ? body.series.trim() : undefined,
         seriesOrder: typeof body.seriesOrder === 'number' && Number.isFinite(body.seriesOrder) ? body.seriesOrder : undefined,
@@ -142,3 +144,5 @@ export async function POST(request: Request) {
     return noStoreJson({ error: err instanceof Error ? err.message : 'Failed to create post' }, 400)
   }
 }
+
+export const POST=audited('posts',handlePOST)

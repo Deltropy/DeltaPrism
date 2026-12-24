@@ -1,3 +1,5 @@
+import { audited } from '@/lib/security/request'
+import { postFields } from '@/lib/console-post-fields'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 function loc(val: unknown): { en: string; zh: string } {
@@ -46,6 +48,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       category: String(doc.category || 'product'),
       tags: Array.isArray(doc.tags) ? doc.tags : [],
       author: doc.author || '',
+      authors: (doc.authors || []).map(m=>typeof m==='number'?m:m.id),
+      cover: typeof doc.cover==='object'?doc.cover?.id ?? null:doc.cover ?? null,
+      coverStyle:doc.coverStyle || 'auto',
+      aliases:doc.aliases || [],
+      vaultPath:doc.vaultPath || '',
       featured: Boolean(doc.featured),
       series: doc.series || '',
       seriesOrder: doc.seriesOrder ?? null,
@@ -59,7 +66,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   })
 }
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
   const { id } = await params
@@ -81,7 +88,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       markdown: typeof body.markdownEn === 'string' ? body.markdownEn : '',
       category: typeof body.category === 'string' ? body.category : 'product',
       tags: Array.isArray(body.tags) ? body.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0) : [],
-      author: typeof body.author === 'string' ? body.author.trim() : '',
+      ...postFields(body),
       featured: Boolean(body.featured),
       series: typeof body.series === 'string' && body.series.trim() ? body.series.trim() : null,
       seriesOrder: typeof body.seriesOrder === 'number' && Number.isFinite(body.seriesOrder) ? body.seriesOrder : null,
@@ -126,7 +133,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
   const { id } = await params
@@ -136,3 +143,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   await auth.payload.delete({ collection: 'posts', id: numId, overrideAccess: true })
   return noStoreJson({ ok: true })
 }
+
+export const PATCH=audited('posts',handlePATCH)
+
+export const DELETE=audited('posts',handleDELETE)

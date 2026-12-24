@@ -1,4 +1,5 @@
 'use client'
+import { AppearancePanel } from './appearance-panel'
 import { OptionSelect, Option } from './controls'
 
 import React, { useCallback, useEffect, useState } from 'react'
@@ -39,6 +40,7 @@ export function SettingsManager() {
   const { locale } = useSite()
   const zh = locale.startsWith('zh')
   const [isAdmin, setIsAdmin] = useState(false)
+  const [preset,setPreset]=useState(false)
   const [site, setSite] = useState<SiteConfig>({})
   const [mail, setMail] = useState<MailConfig | null>(null)
   const [loading, setLoading] = useState(true)
@@ -58,11 +60,13 @@ export function SettingsManager() {
       const res = await fetch('/api/console/settings', { cache: 'no-store' })
       if (!res.ok) throw new Error(zh ? '加载站点配置失败' : 'Failed to load settings')
       const data = (await res.json()) as {
+        preset?: boolean
         isAdmin?: boolean
         site?: SiteConfig
         mail?: MailConfig | null
       }
       setIsAdmin(Boolean(data.isAdmin))
+      setPreset(Boolean(data.preset))
       setSite(data.site || {})
       setMail(data.mail ? { ...data.mail, password: '' } : null)
     } catch (err) {
@@ -174,8 +178,8 @@ export function SettingsManager() {
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
-          <a href="/console/records/globals/site-settings" target="_blank" rel="noopener noreferrer">
-            <span>{zh ? '完整底层全局配置' : 'Payload Globals'}</span>
+          <a href="/console/fields/globals/site-settings">
+            <span>{zh ? '站点与自定义区块' : 'Site & custom sections'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </Button>
@@ -216,6 +220,7 @@ export function SettingsManager() {
 
         {/* BRAND & HOME TAB */}
         <TabsContent value="brand" className="space-y-5">
+          <AppearancePanel {...{zh,preset,site,saving}} change={setSiteField} save={()=>void saveAll('site')}/>
           <Card>
             <CardHeader>
               <CardTitle>{zh ? '品牌与主题色' : 'Brand Identity'}</CardTitle>

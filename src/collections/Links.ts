@@ -9,7 +9,6 @@ export const Links: CollectionConfig = {
   },
   admin: {
     group: { zh: '组织', en: 'Organization' },
-    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'name',
     defaultColumns: ['name', 'url', 'group', 'active', 'order'],
     description: {

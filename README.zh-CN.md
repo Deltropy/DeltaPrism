@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.1-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
+  <a href="https://github.com/Deltropy/DeltaPrism/releases"><img src="https://img.shields.io/badge/release-v0.2.2-0750ff?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/Deltropy/DeltaPrism/pkgs/container/deltaprism"><img src="https://img.shields.io/badge/docker-ghcr.io-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-55%20tools-6366f1?style=flat-square" alt="MCP 55 Tools" /></a>
@@ -34,15 +34,17 @@
 
 **DeltaPrism** 是基于 Next.js 16、Payload CMS 3 与 PostgreSQL 16 构建的可自托管官网与发布平台。它驱动着 [deltarag.org](https://deltarag.org) 与 [deltropy.com](https://deltropy.com)，默认以纯净的**空白站点预设**启动，方便个人或团队快速部署独立站点。
 
-### v0.2.1 更新
+### v0.2.2 更新
 
-- **一个后台入口**。从 `/console` 进入工作台，在 `/console/library` 管理页面、实验报告、公告、账号、API 密钥和站点设置。需要对照历史版本时，直接打开内容库中的表单。
-- **单栏写作**。可视化编辑、Markdown 源码和预览按需切换。用大纲跳转，插入表格和图片，选择代码语言后边写边看高亮。文章支持 40 多种语言、可缩放和下载 SVG 的 Mermaid 大图，以及实验页同款动画表格和指标图。
-- **产品展示**。新建 Deltropy 站点默认使用简约平铺。海底白门仍可选，空白预设和已有站点的首页选择保持不变。DeltaPrism 新增可放大的实拍截图和首页对比滑杆，Studio、CLI 和 Seed 分别演示检索、版本查询与项目脚手架。
+**已有站点升级前请先备份 PostgreSQL 和媒体。** 从 v0.2.0 或 v0.2.1 升级需先停 Web 服务，按顺序执行[五份 SQL 脚本](deploy/README.md#v022-upgrade)，再启动新版镜像。保留原有 `PAYLOAD_SECRET`。从 v0.1.9 升级还需先执行[编辑功能迁移](deploy/v020-editorial-features.sql)。新站按下方流程初始化即可。
+
+- **写作与发布**。文章和动态共用单栏所见即所得编辑器。写作时可查看双向链接，发布前设置作者、封面、别名和阅读时长。在 `/console/library` 一次处理最多 100 条记录，完整表单与版本历史已迁至 `/console/fields`。
+- **简报与投递**。在 `/console/newsletter` 编排最多 30 篇文章，按订阅分组预览、分批发送、续发和处理退信。在「集成」里可筛选 Webhook 投递记录、查看响应并重放失败事件。
+- **[媒体库](deploy/README.md#media-library-and-storage)**。批量移动文件，清理前扫描引用。新上传的受支持图片会生成 WebP 和 AVIF 版本。默认保留本地存储，也可配置 S3 或 Cloudflare R2。
+- **[账户安全](deploy/README.md#account-security)**。管理员可在 `/console/security` 绑定验证器、生成一次性恢复码、管理有期限的只读或读写 PAT，并检索审计日志。现有 API Key 继续有效。
+- **外观与布局**。在 `/console/settings` 预览字体和浅深色配色，切换页眉、页脚样式，分别调整平铺和经典首页的区块顺序。升级脚本也会修复旧菜单中的后台入口。
 
 ![DeltaPrism 单栏文章编辑器](public/promo/deltaprism/ui/editor.webp)
-
-**从 v0.2.0 升级**。备份数据库和媒体后更新镜像并重启 Web 服务，无需新增 SQL 或重新初始化。旧的 `/admin` 页面已移除，请将书签和反向代理规则改为 `/console`。原有管理 API 仍可用。从 v0.1.9 升级还需先执行 [编辑功能迁移脚本](deploy/v020-editorial-features.sql)。参见[部署说明](deploy/README.md#v021)和[更新日志](CHANGELOG.md)。
 
 ### 核心特性
 
@@ -106,7 +108,7 @@ docker compose up -d --build web
 官方多架构镜像（`linux/amd64`、`linux/arm64`）已发布至 `ghcr.io/deltropy/deltaprism`：
 
 ```bash
-# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.1
+# 在 .env 中设置 DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.2.2
 docker compose pull web
 docker compose up -d --no-build web
 ```
@@ -141,7 +143,10 @@ docker compose up -d --no-build web
 | `/p/[slug]` | 自定义 CMS 页面 |
 | `/rss.xml`、`/atom.xml`、`/feed.json` | 订阅源（默认英文，中文追加 `?lang=zh`） |
 | `/console`, `/console/login` | 工作台与账号登录 |
-| `/console/library` | 内容库与 Payload 表单（简中 / 英文） |
+| `/console/library`, `/console/fields` | 内容库、批量操作、表单与版本历史 |
+| `/console/newsletter`, `/console/integrations` | 简报与 Webhook 投递历史、MCP 接入 |
+| `/console/media`, `/console/settings` | 媒体管理、站点外观和邮件配置 |
+| `/console/security` | 双因素认证、个人访问令牌和操作审计 |
 
 ---
 
@@ -165,8 +170,8 @@ docker compose up -d --no-build web
 
 - **Streamable HTTP**：`https://<你的域名>/api/mcp`
 - **SSE**：`https://<你的域名>/api/mcp/sse`（消息发送至 `/api/mcp/messages`）
-- **鉴权方式**：在 `/console/records/account` 为管理员账号生成 API Key，请求头携带 `Authorization: Bearer <API_KEY>`（或 `X-API-Key`）。
-- **55 个内置工具**：覆盖 `posts`、`moments`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在后台侧栏「MCP 接入」弹窗一键复制客户端配置并测试连通性。
+- **鉴权方式**。管理员在 `/console/security` 为每个客户端单独创建 PAT，使用 `Authorization: Bearer <PAT>`。只读令牌仅开放部分查询工具，读写令牌可执行管理员操作。SSE 消息须使用建立连接时的同一令牌。旧版 API Key 继续有效。
+- **55 个内置工具**：覆盖 `posts`、`moments`、`pages`、`studies`、`announcements`、`members`、`users`、`subscribers`、`links`、`media`、`webhooks`、`redirects`、`site_settings`、`mail_settings` 的增删改查与批量操作，以及 `site_stats` 实时统计。可在`/console/integrations` 一键复制客户端配置并测试连通性。
 
 ### 邮件订阅、成员权限与运维
 
@@ -181,7 +186,7 @@ docker compose up -d --no-build web
 - [自托管指南](docs/self-hosting.md) — 生产部署、环境变量与发布检查清单
 - [部署与数据库迁移](deploy/README.md) — 各版本 SQL 增量升级脚本（`deploy/*.sql`）与 Nginx 错误页配置
 - [主题与品牌预设](docs/themes.md) — 配色、字体、Logo 与图标定制
-- [路线图](ROADMAP.md) — 已发布里程碑与后续规划（`v0.2.1` / `v0.3.0`）
+- [路线图](ROADMAP.md) — 已发布里程碑与后续规划（`v0.2.2` / `v0.4.0`）
 - [更新日志](CHANGELOG.md) — 完整版本历史（发版前运行 `pnpm changelog:sync` 同步内置快照）
 - [贡献指南](CONTRIBUTING.md) — 开发流程与 PR 规范
 

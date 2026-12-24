@@ -1,3 +1,5 @@
+import { scopeTools } from './scope'
+import type { McpAuthResult } from './auth'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { Field, Payload, Where } from 'payload'
@@ -90,13 +92,15 @@ function unknownKeys(patch: Record<string, unknown>, allowed: Set<string>) {
   return Object.keys(patch).filter(key => !allowed.has(key))
 }
 
-export function createMcpServer(payload: Payload) {
+export function createMcpServer(payload: Payload,session?:Extract<McpAuthResult,{ok:true}>) {
   const server = new McpServer(
     { name: 'deltaprism', version: APP_VERSION },
     {
       instructions: 'Manage posts, pages, announcements, members, users, subscribers, media, webhooks, and site/mail settings of this DeltaPrism instance. Content fields (title, excerpt, markdown) are localized: pass locale on create/update and call get with locale "all" to read every language. Publishing may notify subscribers and webhooks.',
     },
   )
+
+  if(session)scopeTools(server,payload,session)
 
   async function findPost(input: { id?: number; slug?: string }, locale: string | string[], draft = true) {
     if (input.id) {

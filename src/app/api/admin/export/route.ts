@@ -1,3 +1,4 @@
+import { audited,identify } from '@/lib/security/request'
 import { subscriberSelect } from '@/lib/subscription-preferences'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
@@ -5,10 +6,11 @@ import config from '@payload-config'
 import { isAdminUser } from '@/lib/access'
 import { APP_VERSION } from '@/config/version'
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const payload = await getPayload({ config })
     const { user } = await payload.auth({ headers: request.headers })
+    if(user)identify(request,payload,Number(user.id))
     if (!user || !isAdminUser(user)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
@@ -88,3 +90,5 @@ export async function GET(request: Request) {
     )
   }
 }
+
+export const GET=audited('export',handleGET)

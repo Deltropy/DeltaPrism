@@ -4,7 +4,7 @@ import Link, { useLinkStatus } from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createPortal } from 'react-dom'
 import { useState, useTransition, type ComponentProps } from 'react'
-import { isAdminLink } from '@/lib/admin-links'
+import { consoleHref, isAdminLink } from '@/lib/admin-links'
 import { NewsSkeleton } from '../pending'
 
 export function isArticle(href: string) {
@@ -38,7 +38,7 @@ export function ArticleLink({ children, onMouseEnter, onFocus, ...props }: Compo
   const [intent, setIntent] = useState(false)
   if (typeof props.href !== 'string' || !isArticle(props.href)) {
     const admin = typeof props.href === 'string' && isAdminLink(props.href)
-    return <Link {...props} prefetch={admin ? false : props.prefetch} onMouseEnter={onMouseEnter} onFocus={onFocus}>{children}</Link>
+    return <Link {...props} href={typeof props.href === 'string' ? consoleHref(props.href) : props.href} prefetch={admin ? false : props.prefetch} onMouseEnter={onMouseEnter} onFocus={onFocus}>{children}</Link>
   }
   return <Link {...props} prefetch={props.prefetch ?? intent}
     onMouseEnter={event => { setIntent(true); onMouseEnter?.(event) }}

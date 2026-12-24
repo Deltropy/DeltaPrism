@@ -1,3 +1,4 @@
+import { normalizeConsoleLinks } from '../../src/lib/admin-links'
 import { expect, test } from 'vitest'
 import { NAV_GROUPS } from '../../src/config/site'
 import { navigationPanel } from '../../src/lib/navigation'
@@ -23,4 +24,10 @@ test('organization panel keeps the More column while secondary links exist', () 
 test('products panel always keeps its resource column', () => {
   const products = NAV_GROUPS.find((group) => group.id === 'products')!
   expect(navigationPanel(products).showSecondary).toBe(true)
+})
+
+test('saved CMS menu entries open Console and leave other URLs intact', () => {
+  const links = ['/admin', '/admin/?lang=zh', '/admin#top', '/administrator', 'https://example.org/admin'].map(href => ({ href }))
+  normalizeConsoleLinks(links)
+  expect(links.map(item => item.href)).toEqual(['/console', '/console?lang=zh', '/console#top', '/administrator', 'https://example.org/admin'])
 })

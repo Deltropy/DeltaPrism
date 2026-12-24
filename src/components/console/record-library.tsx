@@ -23,7 +23,7 @@ export function RecordLibrary({admin}:{admin:boolean}){
   const zh=useSite().locale.startsWith('zh')
   return <div className="space-y-8">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-xl font-semibold"><Database size={20}/>{zh?'内容与数据':'Content library'}</h2>
+      <h2 className="flex items-center gap-2 text-xl font-semibold"><Database size={20}/>{zh?'内容与批量管理':'Library & bulk'}</h2>
       <VaultManager/>
     </header>
     {groups.map(([cn,en,items])=><section key={en}>
@@ -31,15 +31,15 @@ export function RecordLibrary({admin}:{admin:boolean}){
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map(item=>{
           const [path,cn,en]=item
-          if(item.length===4 && !admin)return null
+          if(!admin && (item.length===4 || ['members','users','webhooks','redirects'].includes(path)))return null
           const collection=!path.includes('/') && path!=='account'
-          const href='/console/records/'+(collection?'collections/':'')+path
+          const href=collection?'/console/library/'+path:'/console/fields/'+path
           return <div key={path} className="flex items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 hover:border-[var(--accent)]">
             <a href={href} className="flex min-h-16 flex-1 items-center gap-2 text-sm font-medium">
               {zh?cn:en}<ArrowUpRight size={14} className="text-[var(--dim)]"/>
             </a>
-            {collection && path!=='landing-releases' && admin &&
-              <a href={href+'/create'} className="rounded-md p-2 hover:bg-[var(--panel)]" aria-label={zh?'新建'+cn:'Create · '+en}><Plus size={16}/></a>}
+            {collection && path!=='landing-releases' &&
+              <a href={path==='posts'?'/console/posts/new':path==='moments'?'/console/moments':path==='media'?'/console/media':'/console/fields/collections/'+path+'/create'} className="rounded-md p-2 hover:bg-[var(--panel)]" aria-label={zh?'新建'+cn:'Create · '+en}><Plus size={16}/></a>}
           </div>
         })}
       </div>

@@ -33,10 +33,10 @@
 .tile-intro p,.tile-brand p {font-size:clamp(18px,1.58vw,25px);line-height:1.4;margin:8px auto 0;max-width:29em;text-wrap:balance;overflow-wrap:anywhere}
 .tile-product:first-child .tile-intro p {font-size:clamp(20px,2vw,30px)}
 .tile-links {display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
-.tile-links a,.tile-brand a {display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1.2;min-height:44px;padding:10px 22px;background:#1a59da;color:white;border:1px solid #1a59da;border-radius:100px;transition:background .22s}
+.tile-links a,.tile-brand a {display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1.2;min-height:44px;padding:10px 22px;background:var(--light-accent);color:white;border:1px solid var(--light-accent);border-radius:100px;transition:background .22s}
 .tile-links a+a {background:transparent;color:inherit;border-color:currentColor;position:relative;z-index:2}
 .tile-links a:first-child:after {content:"";position:absolute;inset:0;z-index:1}
-.tile-links a:hover,.tile-brand a:hover {background:#2565ec;color:white;border-color:#2565ec}
+.tile-links a:hover,.tile-brand a:hover {background:color-mix(in srgb,var(--light-accent) 85%,black);color:white;border-color:color-mix(in srgb,var(--light-accent) 85%,black)}
 .tile-product:has(:focus-visible) {outline:3px solid #3c84ff;outline-offset:-4px}
 .tile-brand,.tile-subscribe {background:var(--paper);padding:clamp(50px,7vw,100px) 6%;text-align:center}
 .tile-brand div {color:var(--dim);margin:14px auto 0;max-width:45em;text-wrap:balance}
@@ -65,7 +65,7 @@
 }
 
 /* Paint the first card behind the fixed navigation, keeping notices below it. */
-body:has(.tile-home .tile-product) {padding-top:0;--tile-nav:calc(var(--header-h) + env(safe-area-inset-top,0px))}
+body:has(.tile-home > .tile-products:first-child, .tile-home > .home-notice:first-child + .tile-products) {padding-top:0;--tile-nav:calc(var(--header-h) + env(safe-area-inset-top,0px))}
 .tile-product:first-child {padding-top:var(--tile-nav)}
 .tile-home:has(.tile-product) .home-notice {top:calc(var(--tile-nav) + 6px)}
-:root:not([data-scrolled]) body:has(.tile-home .tile-product) .dp-header[data-expanded="false"]:not(:has(.dp-panel))::before {opacity:0}
+:root:not([data-scrolled]) body:not([data-header="solid"]):has(.tile-home > .tile-products:first-child, .tile-home > .home-notice:first-child + .tile-products) .dp-header[data-expanded="false"]:not(:has(.dp-panel))::before {opacity:0}

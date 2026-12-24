@@ -611,8 +611,8 @@ export function AudienceManager() {
                 : 'Control which team profiles are visible on the public /organization/members directory.'}
             </span>
             <Button size="sm" variant="outline" asChild>
-              <a href="/console/records/collections/members" target="_blank" rel="noopener noreferrer">
-                <span>{zh ? '新建 / 编辑成员档案' : 'Manage in Payload'}</span>
+              <a href="/console/library/members">
+                <span>{zh ? '新建 / 编辑成员档案' : 'Manage members'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </Button>
@@ -678,9 +678,7 @@ export function AudienceManager() {
                         <span />
                       )}
                       <a
-                        href={`/console/records/collections/members/${m.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={`/console/fields/collections/members/${m.id}`}
                         className="inline-flex items-center gap-1 text-[var(--dim)] hover:text-[var(--ink)]"
                       >
                         <span>{zh ? '编辑资料' : 'Edit Profile'}</span>

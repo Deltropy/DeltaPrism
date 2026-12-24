@@ -7,3 +7,15 @@ export function isAdminLink(href: string) {
     return false
   }
 }
+
+export function consoleHref(href: string) {
+  return href.replace(/^\/admin(\/login)?\/?(?=[?#]|$)/, '/console$1')
+}
+
+export function normalizeConsoleLinks(links?: { href?: string | null }[] | null) {
+  for (const item of links ?? []) {
+    if (typeof item?.href === 'string') {
+      item.href = consoleHref(item.href)
+    }
+  }
+}

@@ -1,3 +1,8 @@
+import { auditForms } from './lib/security/hooks'
+import { Security } from './collections/Security'
+import { mediaStorage } from './lib/media/storage'
+import { Newsletters } from './collections/Newsletters'
+import { WebhookDeliveries } from './collections/WebhookDeliveries'
 import { LandingReleases } from './collections/LandingReleases'
 import { Moments } from './collections/Moments'
 import { demo } from './lib/preset'
@@ -29,29 +34,22 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  plugins: [mediaStorage,auditForms],
   cookiePrefix: demo ? 'payload' : 'prism',
-  routes: { admin: '/console/records' },
+  routes: { admin: '/console/fields' },
   admin: {
     user: Users.slug,
-    avatar: {
-      Component: '/components/console/fields/user-avatar#AdminUserAvatar',
-    },
-    components: {
-      beforeNavLinks: [
-        '/components/console/fields/return-links#ReturnLinks',
-        '/components/console/fields/mcp-info#McpCenter',
-      ],
-    },
+    components: { Nav: '/components/console/fields/no-nav#NoNav' },
     importMap: {
       baseDir: path.resolve(dirname),
-      importMapFile: path.resolve(dirname, 'app/(payload)/console/records/importMap.js'),
+      importMapFile: path.resolve(dirname, 'app/(payload)/console/fields/importMap.js'),
     },
     meta: {
       titleSuffix: ' — DeltaPrism',
     },
   },
   globals: [SiteSettings, MailSettings],
-  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Studies, Moments, Announcements, Subscribers, Webhooks, Redirects, Links, LandingReleases],
+  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Studies, Moments, Announcements, Subscribers, Webhooks, WebhookDeliveries, ...Newsletters, ...Security, Redirects, Links, LandingReleases],
   editor: lexicalEditor(),
   i18n: {
     supportedLanguages: { zh, en },

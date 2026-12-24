@@ -62,6 +62,7 @@ export class SseTransport implements Transport {
 }
 
 export type SseSession = {
+  identity:string
   transport: SseTransport
   server: McpServer
   timer: ReturnType<typeof setInterval>

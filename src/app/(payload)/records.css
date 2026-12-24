@@ -168,3 +168,17 @@
     gap: 10px;
   }
 }
+
+/* The workspace supplies navigation and scrolling for schema-driven forms. */
+body:has(.console-form) {padding:0;overflow:hidden}
+.console-form {--nav-width:0px;--gutter-h:1rem;--theme-bg:var(--c-canvas);--theme-text:var(--c-fg)}
+.console-form .template-default {display:block;min-height:0;--nav-width:0px;--gutter-h:1rem}
+.console-form .template-default__wrap {margin:0;padding:0;width:100%}
+.console-form :is(.nav-toggler,.app-header__account,.nav,.app-header__mobile-nav-toggler) {display:none}
+.console-form .app-header {position:relative;top:0;background:transparent}
+.console-form .doc-controls {top:0}
+@media (max-width: 760px) {
+  .console-form .doc-controls__meta,
+  .console-form .doc-controls__list-item {min-width:0;max-width:100%;flex-wrap:wrap}
+  .console-form .payload-settings {overflow-x:auto;overflow-wrap:anywhere}
+}

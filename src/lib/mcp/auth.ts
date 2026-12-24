@@ -1,3 +1,5 @@
+import { resolveToken,tokenPrefix,type Scope } from '../security/tokens'
+import { digest } from '../security/factors'
 import type { Payload } from 'payload'
 import type { User } from '@/payload-types'
 import { isAdminUser } from '@/lib/access'
@@ -5,7 +7,7 @@ import { isAdminUser } from '@/lib/access'
 export type McpAdmin = User & { collection: 'users' }
 
 export type McpAuthResult =
-  | { ok: true; payload: Payload; user: McpAdmin }
+  | { ok: true; payload: Payload; user: McpAdmin; scope:Scope; identity:string; tokenId?:number }
   | { ok: false; status: 401 | 403; error: string; message: string }
 
 /** Read an API key from Bearer, X-API-Key or Payload's native API-Key header. */
@@ -27,6 +29,12 @@ export async function authenticateMcp(request: Request, payload: Payload): Promi
     }
   }
   try {
+    const identity=digest(key)
+    if(key.startsWith(tokenPrefix)){
+      const session=await resolveToken(payload,key)
+      if(!session)return {ok:false,status:401,error:'invalid_pat',message:'PAT 无效、已过期或已撤销。'}
+      return {ok:true,payload,identity,...session}
+    }
     const headers = new Headers()
     // Reuse Payload's own API key strategy so encrypted keys and their HMAC index stay in one place.
     headers.set('authorization', `users API-Key ${key}`)
@@ -34,10 +42,10 @@ export async function authenticateMcp(request: Request, payload: Payload): Promi
     if (!user || user.collection !== 'users') {
       return { ok: false, status: 401, error: 'invalid_api_key', message: 'API Key 无效或已失效，请重新生成。' }
     }
-    if (!isAdminUser(user)) {
+    if (!isAdminUser(user) || (user.approvalStatus && user.approvalStatus!=='approved')) {
       return { ok: false, status: 403, error: 'forbidden', message: 'MCP 服务仅允许管理员角色的 API Key。' }
     }
-    return { ok: true, payload, user: user as McpAdmin }
+    return { ok: true, payload, user: user as McpAdmin,scope:'write',identity }
   } catch {
     return { ok: false, status: 401, error: 'invalid_api_key', message: 'API Key 无效或已失效，请重新生成。' }
   }

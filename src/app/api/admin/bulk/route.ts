@@ -1,12 +1,14 @@
+import { audited,identify } from '@/lib/security/request'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { bulkRequestSchema, canRunBulk, executeBulkOperation } from '@/lib/bulk'
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const payload = await getPayload({ config })
     const { user } = await payload.auth({ headers: request.headers })
+    if(user)identify(request,payload,Number(user.id))
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -33,3 +35,5 @@ export async function POST(request: Request) {
     )
   }
 }
+
+export const POST=audited('bulk',handlePOST)

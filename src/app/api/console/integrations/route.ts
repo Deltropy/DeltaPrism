@@ -1,3 +1,4 @@
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 export async function GET(request: Request) {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
   })
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const auth = await requireConsoleApi(request, { adminOnly: true })
   if (!auth.ok) return auth.response
 
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const auth = await requireConsoleApi(request, { adminOnly: true })
   if (!auth.ok) return auth.response
   const body = (await request.json().catch(() => null)) as { kind?: 'webhook' | 'redirect'; id?: number; active?: boolean } | null
@@ -105,7 +106,7 @@ export async function PATCH(request: Request) {
   return noStoreJson({ ok: true })
 }
 
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   const auth = await requireConsoleApi(request, { adminOnly: true })
   if (!auth.ok) return auth.response
   const body = (await request.json().catch(() => null)) as { kind?: 'webhook' | 'redirect'; id?: number } | null
@@ -115,3 +116,9 @@ export async function DELETE(request: Request) {
   await auth.payload.delete({ collection, id: body.id, overrideAccess: true })
   return noStoreJson({ ok: true })
 }
+
+export const POST=audited('integrations',handlePOST)
+
+export const PATCH=audited('integrations',handlePATCH)
+
+export const DELETE=audited('integrations',handleDELETE)

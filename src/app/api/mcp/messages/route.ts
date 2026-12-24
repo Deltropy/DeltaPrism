@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   const sessionId = new URL(request.url).searchParams.get('sessionId') || ''
   const session = sseSessions().get(sessionId)
-  if (!session) {
+  if (!session || session.identity!==auth.identity) {
     return Response.json(
       { error: 'session_not_found', message: 'SSE 会话不存在或已断开，请重新连接 /api/mcp/sse。' },
       { status: 404, headers: { 'Cache-Control': 'no-store' } },

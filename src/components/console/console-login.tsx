@@ -1,13 +1,14 @@
 'use client'
 
 import React, { useState } from 'react'
-import { ArrowLeft, Check, Globe, Lock, Moon, Sun, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Globe, Moon, Sun, UserPlus } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { SITE_CONFIG } from '@/config/site'
 import { useSite } from '@/components/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { LoginForm } from './security/login-form'
 import { AsciiRefraction } from './ascii-refraction'
 
 export function ConsoleLogin({
@@ -22,12 +23,6 @@ export function ConsoleLogin({
   const { locale, setLocalePref, resolvedTheme, setThemePref } = useSite()
   const zh = locale.startsWith('zh')
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [remember, setRemember] = useState(false)
-  const [loginBusy, setLoginBusy] = useState(false)
-  const [loginError, setLoginError] = useState('')
-
   const [regName, setRegName] = useState('')
   const [regEmail, setRegEmail] = useState('')
   const [regPassword, setRegPassword] = useState('')
@@ -35,33 +30,6 @@ export function ConsoleLogin({
   const [regBusy, setRegBusy] = useState(false)
   const [regError, setRegError] = useState('')
   const [regDone, setRegDone] = useState<{ pending: boolean } | null>(null)
-
-  async function onLogin(e: React.FormEvent) {
-    e.preventDefault()
-    setLoginBusy(true)
-    setLoginError('')
-    try {
-      const res = await fetch('/api/admin-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, remember }),
-      })
-      if (!res.ok) {
-        const data = await res.json().catch(() => null)
-        setLoginError(
-          data?.errors?.[0]?.message ||
-            data?.message ||
-            (zh ? '邮箱或密码不正确，或账号尚未审批通过。' : 'Invalid credentials or account pending approval.'),
-        )
-        setLoginBusy(false)
-        return
-      }
-      window.location.assign('/console')
-    } catch {
-      setLoginError(zh ? '网络异常，请稍后重试。' : 'Network error. Please try again.')
-      setLoginBusy(false)
-    }
-  }
 
   async function onRegister(e: React.FormEvent) {
     e.preventDefault()
@@ -109,56 +77,7 @@ export function ConsoleLogin({
     ? ['双语文档编辑', '产品落地页沙箱', '55+ MCP 工具', 'Obsidian Vault']
     : ['Rich text editor', 'Landing Sandbox', '55+ MCP Tools', 'Obsidian Vault']
 
-  const loginForm = (
-    <form onSubmit={onLogin} className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="console-email">{zh ? '邮箱' : 'Email'}</Label>
-        <Input
-          id="console-email"
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@example.com"
-          className="h-9"
-        />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="console-password">{zh ? '密码' : 'Password'}</Label>
-        <Input
-          id="console-password"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="h-9"
-        />
-      </div>
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--c-fg-muted)]">
-        <input
-          type="checkbox"
-          name="remember" checked={remember}
-          onChange={(e) => setRemember(e.target.checked)}
-          className="size-3.5 rounded accent-[var(--c-accent)]"
-        />
-        <span>{zh ? '保持登录状态（30 天）' : 'Keep me signed in (30 days)'}</span>
-      </label>
-      {loginError && (
-        <p
-          role="alert"
-          className="rounded-md border border-[var(--c-danger)]/25 bg-[var(--c-danger)]/10 px-3 py-2 text-xs text-[var(--c-danger)]"
-        >
-          {loginError}
-        </p>
-      )}
-      <Button type="submit" variant="primary" disabled={loginBusy} className="w-full" size="lg">
-        <Lock className="h-3.5 w-3.5" />
-        <span>{loginBusy ? (zh ? '登录中...' : 'Signing in...') : zh ? '进入工作台' : 'Sign in to Console'}</span>
-      </Button>
-    </form>
-  )
+  const loginForm = <LoginForm zh={zh}/>
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--c-canvas)] px-4 py-8">
@@ -365,7 +284,7 @@ export function ConsoleLogin({
                 loginForm
               )}
 
-              <a href="/console/records/forgot" className="mt-5 block text-center text-xs text-[var(--dim)] hover:underline">
+              <a href="/console/fields/forgot" className="mt-5 block text-center text-xs text-[var(--dim)] hover:underline">
                 {zh?'忘记密码？':'Forgot password?'}
               </a>
 

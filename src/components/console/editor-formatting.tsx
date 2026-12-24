@@ -143,7 +143,7 @@ export function EditorFormatting({ editor, editable }: { editor: Editor | null; 
       </ToolButton>
 
       <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
-        <DialogContent className="max-w-md rounded-2xl">
+        <DialogContent className="dp-console-root max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Link2 className="h-4 w-4 text-fg-muted" />

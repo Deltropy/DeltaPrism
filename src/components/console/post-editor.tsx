@@ -5,6 +5,11 @@ import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { MarkdownArticle } from '../news/markdown'
+import { estimateReadingMinutes } from '@/lib/reading-time'
+import { resolveMarkdown } from '@/lib/content/vault'
+import { WikiIndex, useWikiIndex } from './wiki-link'
+import { emptyMetadata, PostMetadata, useEditorOptions } from './post-metadata'
+import { EditorBacklinks } from './editor-backlinks'
 import { DocumentEditor } from './document-editor'
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import {
@@ -26,7 +31,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, Label, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
-type PostDraft = {
+function localDateTime(value:string){
+  const date=new Date(value)
+  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+
+type PostDraft = typeof emptyMetadata & {
   id?: number
   slug: string
   titleEn: string
@@ -37,7 +47,6 @@ type PostDraft = {
   markdownZh: string
   category: string
   tagsText: string
-  author: string
   featured: boolean
   series: string
   seriesOrder: string
@@ -59,7 +68,7 @@ const EMPTY: PostDraft = {
   markdownZh: '',
   category: 'product',
   tagsText: '',
-  author: '',
+  ...emptyMetadata,
   featured: false,
   series: '',
   seriesOrder: '',
@@ -78,6 +87,8 @@ export function PostEditor({ postId }: { postId?: number }) {
   const zh = locale.startsWith('zh')
 
   const [form, setForm] = useState<PostDraft>(EMPTY)
+  const options=useEditorOptions()
+  const wiki=useWikiIndex(options.data?.notes,options.data?.media,form.vaultPath || form.slug+'.md')
   const [editLang, setEditLang] = useState<'zh' | 'en'>(zh ? 'zh' : 'en')
   const [preview,setPreview]=useState(false)
   const [settingsOpen,setSettingsOpen]=useState(false)
@@ -106,13 +117,16 @@ export function PostEditor({ postId }: { postId?: number }) {
           category: d.category || 'product',
           tagsText: Array.isArray(d.tags) ? d.tags.join(', ') : '',
           author: d.author || '',
+          authors:d.authors || [],cover:d.cover ?? null,coverStyle:d.coverStyle || 'auto',
+          aliasesText:(d.aliases || []).join(', '),vaultPath:d.vaultPath || '',
+          readingMinutes:d.readingMinutes?String(d.readingMinutes):'',
           featured: Boolean(d.featured),
           series: d.series || '',
           seriesOrder: d.seriesOrder ? String(d.seriesOrder) : '',
           passwordProtected: Boolean(d.passwordProtected),
           accessPassword: '',
           passwordHint: d.passwordHint || '',
-          publishedAt: d.publishedAt ? String(d.publishedAt).slice(0, 16) : '',
+          publishedAt: d.publishedAt || '',
           status: d.status === 'published' ? 'published' : 'draft',
           notifySubscribers: false,
         })
@@ -142,14 +156,16 @@ export function PostEditor({ postId }: { postId?: number }) {
       markdownZh: form.markdownZh,
       category: form.category,
       tags,
-      author: form.author,
+      author: form.author,authors:form.authors,cover:form.cover,coverStyle:form.coverStyle,
+      aliases:form.aliasesText.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+      readingMinutes:form.readingMinutes?Number(form.readingMinutes):null,
       featured: form.featured,
       series: form.series,
       seriesOrder: form.seriesOrder ? Number(form.seriesOrder) : null,
       passwordProtected: form.passwordProtected,
       accessPassword: form.accessPassword || undefined,
       passwordHint: form.passwordHint,
-      publishedAt: form.publishedAt ? new Date(form.publishedAt).toISOString() : '',
+      publishedAt: form.publishedAt,
       status: targetStatus,
       notifySubscribers: targetStatus === 'published' && form.notifySubscribers,
     }
@@ -215,7 +231,7 @@ export function PostEditor({ postId }: { postId?: number }) {
   const activeExcerpt = editLang === 'zh' ? form.excerptZh : form.excerptEn
   const activeMarkdown = editLang === 'zh' ? form.markdownZh : form.markdownEn
   const charCount = activeMarkdown.replace(/\s+/g, '').length
-  const estMinutes = Math.max(1, Math.round(charCount / 400))
+  const estMinutes = Number(form.readingMinutes) || estimateReadingMinutes(activeMarkdown)
 
   return (
     <div className="space-y-5">
@@ -319,13 +335,14 @@ export function PostEditor({ postId }: { postId?: number }) {
               className="min-h-[60px] resize-none text-xs"
             />
 
-            <div hidden={preview}>
+            <WikiIndex.Provider value={wiki}><div hidden={preview}>
               <DocumentEditor key={editLang} initialContent={activeMarkdown}
                 onChange={text=>setForm(p=>editLang==='zh'?{...p,markdownZh:text}:{...p,markdownEn:text})}/>
-            </div>
+            </div></WikiIndex.Provider>
             {preview && <article className="dp-console-preview min-h-96">
-              <MarkdownArticle source={activeMarkdown}/>
+              <MarkdownArticle source={resolveMarkdown(activeMarkdown,wiki.path,wiki.lookup,()=>{})}/>
             </article>}
+            {form.id && <EditorBacklinks id={form.id} lang={editLang} zh={zh}/>}
           </div>
         </Card>
         <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
@@ -337,6 +354,7 @@ export function PostEditor({ postId }: { postId?: number }) {
               <CardTitle className="text-sm">{zh ? '发布与组织' : 'Publishing'}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3.5">
+              <PostMetadata form={form} options={options} zh={zh} change={patch=>setForm(old=>({...old,...patch}))}/>
               <div className="space-y-1">
                 <Label>{zh ? '路径标识 (Slug)' : 'URL Slug'}</Label>
                 <Input
@@ -396,8 +414,8 @@ export function PostEditor({ postId }: { postId?: number }) {
                 <Label>{zh ? '发布日期 / 定时发布' : 'Publish / Schedule date'}</Label>
                 <Input
                   type="datetime-local"
-                  value={form.publishedAt}
-                  onChange={(e) => setForm((p) => ({ ...p, publishedAt: e.target.value }))}
+                  value={form.publishedAt ? localDateTime(form.publishedAt) : ''}
+                  onChange={(e) => setForm((p) => ({ ...p, publishedAt: e.target.value ? new Date(e.target.value).toISOString() : '' }))}
                 />
               </div>
 

@@ -17,7 +17,7 @@ export function SiteFooter() {
   const defaultPowered = `Powered by ${SITE_CONFIG.platform}`
 
   return (
-    <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
+    <footer className="site-footer border-t border-[var(--line)] bg-[var(--surface)]">
       <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-6">
           {/* Brand column */}

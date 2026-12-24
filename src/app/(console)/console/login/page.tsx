@@ -10,7 +10,7 @@ export default async function ConsoleLoginPage() {
 
   const client=await cms()
   if(client && !(await client.count({collection:'users',overrideAccess:true})).totalDocs)
-    redirect('/console/records/create-first-user')
+    redirect('/console/fields/create-first-user')
   const site = await settings()
   return (
     <ConsoleLogin

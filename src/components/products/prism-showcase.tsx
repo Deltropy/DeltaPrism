@@ -35,7 +35,7 @@ export function PrismStage({zh}:{zh:boolean}){
   return <div ref={ref} className="prism-stage">
     <div className="prism-light" aria-hidden="true">
       {['#ff7053','#ffbd5a','#ffe996','#66d8b7','#5bd5ff','#5278ff','#bb7fff'].map((color,i)=>
-        <i key={color} style={{background:color,rotate:(i-3)*6+'deg',animationDelay:-i*.6+'s'}}/>)}
+        <i key={color} style={{background:color,rotate:(i-3)*6+'deg',animationDelay:(-i*.6).toFixed(1)+'s'}}/>)}
     </div>
     <motion.div style={reduced?{}:{rotateX:angle,scale}}>
       <Screen name="overview" title={zh?'放大查看 Console 概览':'Explore the Console dashboard'} priority/>
@@ -44,7 +44,7 @@ export function PrismStage({zh}:{zh:boolean}){
 }
 
 const chapters=[
-  ['editor','写作','Write','让编辑器留出整页空间','Room for the whole draft',
+  ['editor','写作','Write','在一栏里写完、排好','Write and format in one column',
     '直接在正文里排版，插入表格、指标图和 Mermaid 流程图。中英文稿各自保存，需要检查公式时再切到 Markdown。',
     'Format a draft, add a table, animate a chart or sketch a Mermaid diagram. Switch between English and Chinese editions and drop into Markdown for the details.'],
   ['products','产品','Launch','让产品页按自己的节奏上线','Give each product a release date',

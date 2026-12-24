@@ -1,5 +1,6 @@
 'use client'
 
+import { HomeBlocks } from './home-blocks'
 import Link from 'next/link'
 import { siteTitle } from '@/lib/site-metadata'
 import { heroText } from '@/config/hero'
@@ -38,7 +39,8 @@ export function TileHome({posts,notices,preset,covers}:{
   const heading=copy('headline') || siteTitle(s,locale,preset)
   return <main className="tile-home" id="top">
     <AnnouncementBanner notices={notices}/>
-    {rows.length>0 && <section className="tile-products" aria-label={zh?'产品':'Products'}>
+    <HomeBlocks style="tiles" blocks={{
+    products:rows.length>0 && <section className="tile-products" aria-label={zh?'产品':'Products'}>
       {rows.map((product,i)=>{
         const {slug,name}=product
         const url=safeProductLink(product.url)
@@ -58,16 +60,17 @@ export function TileHome({posts,notices,preset,covers}:{
           <div className="tile-visual" aria-hidden="true"><TileArt {...{slug,cover,zh}}/></div>
         </article>
       })}
-    </section>}
-    <section className="tile-brand">
+    </section>,
+    brand:<section className="tile-brand">
       <h1>{heading}</h1>
       <p>{copy('tagline') || (preset ? heroText[locale][0] : s.description)}</p>
       <div>{copy('mission') || (preset && heroText[locale][1])}</div>
       {s.heroImage && <img alt="" src={s.heroImage}/>}
       {preset && <Link href="/organization">{zh?'了解我们':'About us'} ↗</Link>}
-    </section>
-    <Briefing posts={posts}/>
-    {preset && s.showResearch!==false && <HomeResearch isZh={zh}/>}
-    {s.showSubscribe!==false && <section className="tile-subscribe"><SubscribeBand/></section>}
+    </section>,
+    news:<Briefing posts={posts}/>,
+    research:preset && s.showResearch!==false && <HomeResearch isZh={zh}/>,
+    subscribe:s.showSubscribe!==false && <section className="tile-subscribe"><SubscribeBand/></section>,
+    }}/>
   </main>
 }

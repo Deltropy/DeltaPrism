@@ -1,3 +1,4 @@
+import { audited,identify } from '@/lib/security/request'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { mailer } from '@/lib/mailer'
@@ -6,12 +7,13 @@ import { emailBrand, smtpTestEmail } from '@/lib/email-template'
 
 export const runtime = 'nodejs'
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const error = (message: string, status = 400) => Response.json({ error: message }, { status })
   if (request.headers.get('x-mail-test') !== '1' || request.headers.get('sec-fetch-site') === 'cross-site')
     return error('请从站内后台访问', 403)
   const client = await getPayload({ config })
   const { user } = await client.auth({ headers: request.headers })
+    if(user)identify(request,client,Number(user.id))
   if (!user || user.collection !== 'users' || (user.role !== 'admin' && user.id !== 1)) return error('请先以管理员登录后台', 401)
   const body = await request.json().catch(() => null)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
@@ -26,3 +28,5 @@ export async function POST(request: Request) {
     return error('测试邮件发送失败，请检查 SMTP 配置', 502)
   }
 }
+
+export const POST=audited('mail-test',handlePOST)

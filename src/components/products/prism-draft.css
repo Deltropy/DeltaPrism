@@ -1,0 +1,14 @@
+.dp-console-root.prism-draft {
+  max-width: 860px;
+  margin-inline: auto;
+  padding: clamp(14px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 18px 56px #091a3710;
+}
+.prism-draft .studio-prose {min-height: 20rem;padding-bottom: 0}
+.prism-draft .studio-prose [hidden] {display:none}
+.prism-draft .studio-prose .tableWrapper {overflow:auto}
+.prism-draft .studio-prose .dp-markdown {font-size: .9rem}
+.prism-draft .studio-prose .dp-markdown pre {margin:0}

@@ -21,6 +21,7 @@ export interface EmailOptions {
   eyebrow: string
   title: string
   paragraphs: string[]
+  stories?: Array<{ title:string; excerpt:string; url:string }>
   action?: EmailAction
   linkHint?: string
   footnote?: string
@@ -112,6 +113,7 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
 
   const lines = [brand.name, '', options.title, '']
   for (const paragraph of paragraphs) lines.push(paragraph, '')
+  for (const story of options.stories || []) lines.push(story.title,story.excerpt,story.url,'')
   if (action) lines.push(`${action.label}: ${action.url}`, '')
   if (options.footnote) lines.push(options.footnote, '')
   lines.push('—', options.reason)
@@ -221,6 +223,10 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
               </p>
               <h1 class="email-heading email-title" style="margin:0 0 18px;font-family:${brand.font};font-size:26px;line-height:1.3;font-weight:600;color:#0f172a;letter-spacing:-.02em;">${escapeHtml(options.title)}</h1>
               ${paragraphHtml}
+              ${(options.stories || []).map(story=>`<div style="padding:18px 0;border-top:1px solid #d6dae2">
+                <a href="${escapeHtml(story.url)}" style="font-size:18px;font-weight:600;color:${brand.accent}">${escapeHtml(story.title)}</a>
+                <p class="email-text" style="font-size:15px;line-height:1.6">${multiline(story.excerpt)}</p>
+              </div>`).join('')}
               ${actionHtml}
               ${fallbackHtml}
               ${footnoteHtml}

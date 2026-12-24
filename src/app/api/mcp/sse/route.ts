@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   if (!auth.ok) return authErrorResponse(auth)
 
   const transport = new SseTransport('/api/mcp/messages')
-  const server = createMcpServer(payload)
+  const server = createMcpServer(payload,auth)
   let cleanup = () => {}
 
   const stream = new ReadableStream<Uint8Array>({
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
         clearInterval(timer)
         sseSessions().delete(transport.sessionId)
       }
-      registerSseSession({ transport, server, timer, lastSeen: Date.now() })
+      registerSseSession({ identity:auth.identity, transport, server, timer, lastSeen: Date.now() })
     },
     cancel() {
       cleanup()

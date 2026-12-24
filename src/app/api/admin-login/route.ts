@@ -1,3 +1,4 @@
+import { audit } from '@/lib/security/audit'
 import { createHmac } from 'node:crypto'
 import { getPayload } from 'payload'
 import { generateCookie, generatePayloadCookie } from 'payload/shared'
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
   const remember = truthy(body?.remember)
   const payload = await getPayload({ config })
   try {
-    const result = await payload.login({ collection: 'users', data: { email, password } })
+    const result = await payload.login({ collection: 'users', data: { email, password }, context:{factorCode:typeof body?.code==='string'?body.code.slice(0,40):''} })
     if (!result.user || !result.token) {
       return Response.json({ message: '邮箱或密码错误，请重试。 / Incorrect email or password.' }, { status: 401 })
     }
@@ -142,6 +143,10 @@ export async function POST(request: Request) {
       { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } },
     )
   } catch (error) {
+    if(error instanceof Error && ['factor_required','factor_invalid','factor_limited'].includes(error.message)){
+      return Response.json({factor:true,message:error.message},{status:error.message==='factor_limited'?429:401,headers:{'Cache-Control':'no-store'}})
+    }
+    await audit(payload,null,'login','denied')
     const status = typeof (error as { status?: unknown } | null)?.status === 'number'
       ? (error as { status: number }).status
       : 401

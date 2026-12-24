@@ -1,3 +1,4 @@
+import { appearance,fonts } from '@/lib/appearance'
 import { SiteHead } from '@/components/site-head'
 import { homeTitle, searchDescription, siteTitle } from '@/lib/site-metadata'
 import { PlainHeader } from '@/components/plain-site'
@@ -71,6 +72,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const s = await settings()
+  const look=appearance(s.appearance)
+  const font=fonts[look.font]
   const raw = s as Record<string, unknown>
   const analyticsProvider = typeof raw.analyticsProvider === 'string' ? raw.analyticsProvider : 'none'
   const analyticsScriptUrl = typeof raw.analyticsScriptUrl === 'string' ? raw.analyticsScriptUrl.trim() : ''
@@ -81,7 +84,8 @@ export default async function FrontendLayout({ children }: { children: React.Rea
     Boolean(analyticsWebsiteId)
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning style={{
-      '--brand-font': brand.font,
+      '--brand-font': font.body || brand.font,
+      '--heading-font':font.title || undefined,
       '--light-accent': s.lightAccent || brand.light.accent,
       '--light-panel': brand.light.panel,
       '--light-end': brand.light.end,
@@ -89,7 +93,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
       '--dark-panel': brand.dark.panel,
       '--dark-end': brand.dark.end,
     } as React.CSSProperties}>
-      <body data-hide-admin={s.hideAdminEntry ? 'true' : undefined} style={demo ? undefined : { paddingTop: 0 }}>
+      <body data-header={look.header} data-footer={look.footer} data-font={look.font} data-hide-admin={s.hideAdminEntry ? 'true' : undefined} style={demo ? undefined : { paddingTop: 0 }}>
         <SiteProvider>
           <PublicOptions value={{...s,products:s.products?.map(({scenes,...item})=>item)}} preset={demo}>
             <SiteHead demo={demo} lightIcon={s.icon || s.darkIcon || (demo ? brand.icon : undefined)}
@@ -112,7 +116,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
             )}
             {demo ? <SiteHeader /> : <PlainHeader/>}
             {children}
-            {demo ? <SiteFooter /> : <footer className="mx-auto max-w-6xl px-6 py-10">{s.copyright || s.organization} {s.email && <a href={'mailto:'+s.email}>{s.email}</a>}</footer>}
+            {demo ? <SiteFooter /> : <footer className="site-footer mx-auto max-w-6xl px-6 py-10">{s.copyright || s.organization} {s.email && <a href={'mailto:'+s.email}>{s.email}</a>}</footer>}
           </PublicOptions>
         </SiteProvider>
       </body>

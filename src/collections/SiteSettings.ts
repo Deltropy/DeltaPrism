@@ -1,3 +1,5 @@
+import { appearanceSchema } from '../lib/appearance'
+import { normalizeConsoleLinks } from '../lib/admin-links'
 import { preserveProductRelease, releasedProducts } from '../lib/product-publishing'
 import { productFieldsList } from './product-fields'
 import { defaultProducts } from '../lib/products'
@@ -45,6 +47,7 @@ export const SiteSettings: GlobalConfig = {
   hooks: { beforeChange:[preserveProductRelease], beforeOperation:[({operation,args})=>{
     // Payload normalizes missing arrays to [] during field validation.
     if(operation !== 'update' || !args?.data) return
+    normalizeConsoleLinks(args.data.links)
     if (args.data.products !== undefined) args.data.catalogReady = true
     else delete args.data.catalogReady
   }], afterRead: [({ doc, context, overrideAccess, req }) => {
@@ -54,6 +57,7 @@ export const SiteSettings: GlobalConfig = {
       Object.assign(doc, missingSettings(doc))
     }
     if (!overrideAccess && !isStaffUser(req?.user) && doc.products) doc.products = releasedProducts(doc.products)
+    normalizeConsoleLinks(doc.links)
     for (const item of doc.links ?? []) {
       if (item.href === '/experiments' && /^(实验|研究)中心\s*[（(]00[–—-]10[）)]$/.test(item.zh)) item.zh = '研究中心'
     }
@@ -104,6 +108,8 @@ export const SiteSettings: GlobalConfig = {
     {
       label: { zh: '首页', en: 'Home' },
       fields: [
+        {name:'appearance',type:'json',admin:{hidden:true},
+          validate:value=>value==null || appearanceSchema.safeParse(value).success || 'Invalid site appearance'},
         {name:'homeStyle',type:'select',label:{zh:'首页风格',en:'Homepage style'},defaultValue:demo ? 'tiles' : 'classic',required:true,
           options:[
             {value:'classic',label:demo ? {zh:'海底白门',en:'Ocean doorway'} : {zh:'经典首页',en:'Classic'}},

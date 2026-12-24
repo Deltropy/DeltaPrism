@@ -1,3 +1,6 @@
+import { audited } from '@/lib/security/request'
+import { scanMedia } from '@/lib/media/references'
+import { APIError } from 'payload'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 export async function GET(request: Request) {
@@ -14,9 +17,15 @@ export async function GET(request: Request) {
     overrideAccess: true,
   })
 
+  const references=url.searchParams.get('scan')==='1'?await scanMedia(auth.payload,docs):null
   const items = docs
     .map((m) => ({
       id: Number(m.id),
+      directory:m.directory || '',
+      variants:[m.sizes?.webp,m.sizes?.avif].flatMap(size=>size?.url?[{
+        url:size.url,format:size.mimeType?.split('/')[1] || '',bytes:size.filesize || 0,
+      }]:[]),
+      references:references?[...(references.get(m.id) || [])]:null,
       filename: m.filename || '',
       alt: m.alt || '',
       mimeType: m.mimeType || '',
@@ -29,11 +38,18 @@ export async function GET(request: Request) {
   return noStoreJson({ docs: items })
 }
 
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
   const body = (await request.json().catch(() => null)) as { id?: number } | null
   if (!body || typeof body.id !== 'number') return noStoreJson({ error: 'Invalid id' }, 400)
-  await auth.payload.delete({ collection: 'media', id: body.id, overrideAccess: true })
-  return noStoreJson({ ok: true })
+  try{
+    await auth.payload.delete({ collection: 'media', id: body.id, overrideAccess: true })
+    return noStoreJson({ ok: true })
+  }catch(error){
+    if(error instanceof APIError && error.status===409)return noStoreJson({error:error.message},409)
+    throw error
+  }
 }
+
+export const DELETE=audited('media',handleDELETE)

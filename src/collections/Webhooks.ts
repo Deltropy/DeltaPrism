@@ -10,7 +10,6 @@ export const Webhooks: CollectionConfig = {
   },
   admin: {
     group: { zh: '设置', en: 'Settings' },
-    components: { beforeListTable: ['/components/console/fields/bulk-actions#BulkActions'] },
     useAsTitle: 'name',
     defaultColumns: ['name', 'channel', 'active', 'updatedAt'],
     description: {

@@ -1,3 +1,4 @@
+import { audited,identify } from '@/lib/security/request'
 import { NextResponse } from 'next/server'
 import { cms } from '@/lib/public-content'
 import { isAdminUser } from '@/lib/access'
@@ -34,13 +35,14 @@ function materializeLocale(
   return out
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const payload = await cms()
     if (!payload) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
     const { user } = await payload.auth({ headers: request.headers })
+    if(user)identify(request,payload,Number(user.id))
     if (!user || !isAdminUser(user)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
@@ -160,3 +162,5 @@ export async function POST(request: Request) {
     )
   }
 }
+
+export const POST=audited('import',handlePOST)

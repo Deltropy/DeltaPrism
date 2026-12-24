@@ -1,3 +1,4 @@
+import { audited,identify } from '@/lib/security/request'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { isStaffUser } from '@/lib/access'
@@ -9,12 +10,13 @@ import { exportVault } from '@/lib/vault/storage'
 
 export const runtime='nodejs'
 
-export async function POST(request:Request) {
+async function handlePOST(request:Request) {
   const error=(message:string,status=400)=>Response.json({error:message},{status})
   if (request.headers.get('x-vault-request')!=='1' || request.headers.get('sec-fetch-site')==='cross-site')
     return error('请从站内后台访问',403)
   const client=await getPayload({config})
   const {user}=await client.auth({headers:request.headers})
+    if(user)identify(request,client,Number(user.id))
   if (!user || user.collection!=='users' || !isStaffUser(user)) return error('请先登录后台',401)
   const action=new URL(request.url).searchParams.get('action')
   const apply=action==='apply'
@@ -61,3 +63,5 @@ export async function POST(request:Request) {
     return error(apply?'写入中断，请重新预览以核对已完成的项目':'读取失败，请检查来源和服务器日志',500)
   }
 }
+
+export const POST=audited('vault',handlePOST)

@@ -5,7 +5,7 @@ const SECONDARY: Record<string, string[]> = {
   research: ['/experiments/exp9', '/experiments/exp10'],
   products: ['/products'],
   developers: ['/developers/feeds', '/changelog'],
-  organization: ['/console', '/admin', '/news?category=organization'],
+  organization: ['/console', '/news?category=organization'],
 }
 
 export function navigationPanel(group: NavGroupConfig) {

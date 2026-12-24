@@ -25,7 +25,7 @@ async function handle(request: Request) {
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   })
-  const server = createMcpServer(payload)
+  const server = createMcpServer(payload,auth)
   await server.connect(transport)
   try {
     return await transport.handleRequest(request)

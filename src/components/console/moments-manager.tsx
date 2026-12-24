@@ -2,23 +2,12 @@
 import { useConfirm } from './controls'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import { ArrowUpRight, Eye, EyeOff, Pin, Send, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Eye, EyeOff, Pin, Pencil, Trash2 } from 'lucide-react'
 import { useSite } from '@/components/theme-provider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input, Label, Textarea } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
-
-type MomentRow = {
-  id: number
-  content: { en: string; zh: string }
-  tags: string[]
-  author: string
-  pinned: boolean
-  published: boolean
-  publishedAt: string
-}
+import { Card, CardContent } from '@/components/ui/card'
+import { MomentComposer, type MomentRow } from './moment-composer'
 
 export function MomentsManager() {
   const { locale } = useSite()
@@ -27,51 +16,25 @@ export function MomentsManager() {
 
   const [rows, setRows] = useState<MomentRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [contentZh, setContentZh] = useState('')
-  const [contentEn, setContentEn] = useState('')
-  const [tagsText, setTagsText] = useState('')
-  const [pinned, setPinned] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [editing,setEditing]=useState<MomentRow>()
+  const [revision,setRevision]=useState(0)
 
   const load = useCallback(async () => {
     setLoading(true)
     const res = await fetch('/api/console/moments')
     const data = await res.json().catch(() => ({ docs: [] }))
     setRows(Array.isArray(data.docs) ? data.docs : [])
+    const edit=new URLSearchParams(location.search).get('edit')
+    if(edit && Array.isArray(data.docs)){
+      setEditing(data.docs.find((r:MomentRow)=>String(r.id)===edit))
+      window.history.replaceState(null,'',location.pathname)
+    }
     setLoading(false)
   }, [])
 
   useEffect(() => {
     load()
   }, [load])
-
-  async function publish(e: React.FormEvent) {
-    e.preventDefault()
-    if (!contentZh.trim() && !contentEn.trim()) return
-    setSubmitting(true)
-    setError('')
-    const tags = tagsText
-      .split(/[,，\s#]+/)
-      .map((t) => t.trim())
-      .filter(Boolean)
-    const res = await fetch('/api/console/moments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contentEn, contentZh, tags, pinned, published: true }),
-    })
-    setSubmitting(false)
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}))
-      setError(data.error || 'Failed to publish moment')
-      return
-    }
-    setContentZh('')
-    setContentEn('')
-    setTagsText('')
-    setPinned(false)
-    load()
-  }
 
   async function patchMoment(id: number, patch: Record<string, unknown>) {
     await fetch(`/api/console/moments/${id}`, {
@@ -105,59 +68,11 @@ export function MomentsManager() {
         </Button>
       </div>
 
-      {/* Quick composer */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Sparkles className="h-4 w-4 text-[var(--accent)]" />
-            <span>{zh ? '发一条新动态' : 'New moment'}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={publish} className="space-y-3.5">
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-1">
-                <Label>{zh ? '中文正文（支持 Markdown）' : 'Chinese copy (Markdown)'}</Label>
-                <Textarea
-                  rows={3}
-                  value={contentZh}
-                  onChange={(e) => setContentZh(e.target.value)}
-                  placeholder={zh ? '记录今天的进展、想法或版本发布...' : 'Optional Chinese version...'}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>{zh ? '英文正文（支持 Markdown）' : 'English copy (Markdown)'}</Label>
-                <Textarea
-                  rows={3}
-                  value={contentEn}
-                  onChange={(e) => setContentEn(e.target.value)}
-                  placeholder="Share a quick update or release note..."
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-1 flex-wrap items-center gap-3">
-                <Input
-                  value={tagsText}
-                  onChange={(e) => setTagsText(e.target.value)}
-                  placeholder={zh ? '标签（逗号分隔，如 Release, Argus）' : 'Tags (comma-separated)'}
-                  className="max-w-xs"
-                />
-                <label className="flex items-center gap-2 text-xs text-[var(--dim)]">
-                  <Switch checked={pinned} onCheckedChange={setPinned} />
-                  <span>{zh ? '置顶' : 'Pin'}</span>
-                </label>
-              </div>
-              <Button type="submit" variant="primary" disabled={submitting || (!contentZh.trim() && !contentEn.trim())}>
-                <Send className="h-3.5 w-3.5" />
-                <span>{submitting ? (zh ? '发布中...' : 'Posting...') : zh ? '立即发布' : 'Post moment'}</span>
-              </Button>
-            </div>
-            {error && <p className="text-xs text-red-500">{error}</p>}
-          </form>
-        </CardContent>
-      </Card>
+      <div hidden={!!editing}>
+        <MomentComposer key={revision} zh={zh} finish={()=>{setRevision(n=>n+1);void load()}}/>
+      </div>
+      {editing && <MomentComposer key={editing.id} item={editing} zh={zh}
+        finish={saved=>{setEditing(undefined);if(saved)void load()}}/>}
 
       {/* Moments list */}
       <div className="space-y-3">
@@ -198,11 +113,15 @@ export function MomentsManager() {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
+                  <Button variant="ghost" size="icon" aria-label={zh?'编辑动态':'Edit moment'} disabled={!!editing}
+                    onClick={()=>{setEditing(item);document.querySelector('main')?.scrollTo({top:0})}}>
+                    <Pencil size={15}/>
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"
                     title={item.pinned ? (zh ? '取消置顶' : 'Unpin') : zh ? '置顶' : 'Pin'}
-                    onClick={() => patchMoment(item.id, { pinned: !item.pinned })}
+                    disabled={editing?.id===item.id} onClick={() => patchMoment(item.id, { pinned: !item.pinned })}
                   >
                     <Pin className={item.pinned ? 'h-4 w-4 text-[var(--accent)]' : 'h-4 w-4'} />
                   </Button>
@@ -218,7 +137,7 @@ export function MomentsManager() {
                     variant="ghost"
                     size="icon"
                     className="text-red-500 hover:bg-red-500/10 hover:text-red-600"
-                    onClick={() => deleteMoment(item.id)}
+                    disabled={editing?.id===item.id} onClick={() => deleteMoment(item.id)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

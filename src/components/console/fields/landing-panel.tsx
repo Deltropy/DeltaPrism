@@ -1,6 +1,7 @@
 'use client'
 import { useEffect,useState } from 'react'
-import { useTranslation } from '@payloadcms/ui'
+import { useSite } from '../../theme-provider'
+import { useConfirm,Option,OptionSelect } from '../controls'
 import { useRouter } from 'next/navigation'
 import type { describe } from '@/lib/landing/state'
 import './landing-panel.css'
@@ -14,8 +15,8 @@ async function request(data:unknown){
   return value
 }
 export function LandingPanel(){
-  const {i18n}=useTranslation()
-  const zh=i18n.language.startsWith('zh')
+  const confirm=useConfirm()
+  const zh=useSite().locale.startsWith('zh')
   const t=(cn:string,en:string)=>zh?cn:en
   const router=useRouter()
   const [data,setData]=useState<Data>({products:[],versions:[]})
@@ -51,22 +52,22 @@ export function LandingPanel(){
       if(file.size>5*1024*1024) throw Error('Package too large')
       const artifact=JSON.parse(await file.text())
       if(artifact.slug!==data.slug) throw Error(t('请选择与包匹配的产品','Select the matching product'))
-      if(confirm(t('确认已审核代码并上传草稿？预览时脚本会在主站运行。','Upload reviewed draft? Preview executes code on this origin.')+' '+artifact.version))
+      if(await confirm(t('确认已审核代码并上传草稿？预览时脚本会在主站运行。','Upload reviewed draft? Preview executes code on this origin.')+' '+artifact.version,t('上传','Upload')))
         await run(data.slug,{action:'upload',artifact})
     }catch(e){setError(String(e))}
   }
-  return <section className="dp-landing-panel">
-    <h3>{t('发布管理','Release management')}</h3>
+  return <section className="dp-landing-panel text-sm">
+    <h3 className="text-xl font-semibold">{t('发布管理','Release management')}</h3>
     <fieldset disabled={busy}>
-      <select aria-label={t('产品','Product')} value={data.slug||''} onChange={e=>void run(e.target.value)}>
-        {data.products.map(p=><option key={p.slug} value={p.slug}>{p.name} · {p.slug}</option>)}
-      </select>
+      {data.slug && <OptionSelect className="flex" value={data.slug} onValueChange={v=>void run(v)}>
+        {data.products.map(p=><Option key={p.slug} value={p.slug}>{p.name} · {p.slug}</Option>)}
+      </OptionSelect>}
       <button type="button" onClick={()=>void run(data.slug)}>{t('刷新','Refresh')}</button>
       {data.slug && <>
-        <select value={external?'embed':'build'} onChange={e=>setExternal(e.target.value==='embed')} aria-label={t('类型','Type')}>
-          <option value="build">{t('独立构建包','Build')}</option>
-          <option value="embed">{t('第三方沙箱','Sandbox embed')}</option>
-        </select>
+        <OptionSelect className="flex" value={external?'embed':'build'} onValueChange={v=>setExternal(v==='embed')}>
+          <Option value="build">{t('独立构建包','Build')}</Option>
+          <Option value="embed">{t('第三方沙箱','Sandbox embed')}</Option>
+        </OptionSelect>
         {external?<>
           <input type="url" placeholder="https://" value={url} onChange={e=>setUrl(e.target.value)}/>
           <input placeholder={t('版本号','Version')} value={version} onChange={e=>setVersion(e.target.value)}/>
@@ -86,9 +87,9 @@ export function LandingPanel(){
       <input type="datetime-local" value={at} onChange={e=>setAt(e.target.value)}/>
     </label>}
     {data.versions.map(v=>{
-      const button=(action:string,label:string,time?:string)=><button type="button" data-action={action} onClick={()=>{
+      const button=(action:string,label:string,time?:string)=><button type="button" data-action={action} onClick={async()=>{
         const warning=['rollback','restore'].includes(action) && pending?t(' 将取消待发布版本。',' Pending publication will be cancelled.'):''
-        if(confirm(label+' · '+v.slug+' '+v.version+' '+(time||'')+'?'+warning))
+        if(await confirm(label+' · '+v.slug+' '+v.version+' '+(time||'')+'?'+warning,label))
           void run(data.slug,{action,id:v.id,at:time?new Date(time).toISOString():undefined})
       }}>{label}</button>
       return <fieldset key={v.id} disabled={busy} data-version={v.version}>

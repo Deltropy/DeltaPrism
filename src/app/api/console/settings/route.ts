@@ -1,3 +1,6 @@
+import { demo } from '@/lib/preset'
+import { appearanceSchema } from '@/lib/appearance'
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 
 const SITE_FIELDS = [
@@ -8,7 +11,7 @@ const SITE_FIELDS = [
   'description',
   'lightAccent',
   'darkAccent',
-  'homeStyle',
+  'homeStyle', 'appearance',
   'headline',
   'headlineZh',
   'tagline',
@@ -80,10 +83,10 @@ export async function GET(request: Request) {
       }
     : null
 
-  return noStoreJson({ isAdmin: auth.isAdmin, site: safeSite, mail: safeMail })
+  return noStoreJson({ preset:demo, isAdmin: auth.isAdmin, site: safeSite, mail: safeMail })
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
 
@@ -95,6 +98,8 @@ export async function PATCH(request: Request) {
 
   try {
     if (body.site && typeof body.site === 'object') {
+      if(body.site.appearance!=null && !appearanceSchema.safeParse(body.site.appearance).success)
+        return noStoreJson({ error:'Invalid site appearance' },400)
       const patch: Record<string, unknown> = {}
       for (const key of SITE_FIELDS) {
         if (key in body.site) {
@@ -126,3 +131,5 @@ export async function PATCH(request: Request) {
     return noStoreJson({ error: err instanceof Error ? err.message : 'Save failed' }, 400)
   }
 }
+
+export const PATCH=audited('settings',handlePATCH)

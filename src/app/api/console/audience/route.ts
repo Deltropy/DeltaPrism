@@ -1,3 +1,4 @@
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 import { subscriberSelect } from '@/lib/subscription-preferences'
 
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
   })
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const auth = await requireConsoleApi(request, { adminOnly: true })
   if (!auth.ok) return auth.response
 
@@ -85,7 +86,7 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   const auth = await requireConsoleApi(request, { adminOnly: true })
   if (!auth.ok) return auth.response
 
@@ -96,3 +97,7 @@ export async function DELETE(request: Request) {
   await auth.payload.delete({ collection: 'subscribers', id: body.id, overrideAccess: true })
   return noStoreJson({ ok: true })
 }
+
+export const PATCH=audited('audience',handlePATCH)
+
+export const DELETE=audited('audience',handleDELETE)

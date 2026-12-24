@@ -15,3 +15,8 @@
 .studio-prose :is(th,td) { border:1px solid var(--line); padding:0 .6em; }
 .studio-prose :is(th,.selectedCell) { background:var(--panel); }
 .studio-prose .is-editor-empty:first-child::before { content:attr(data-placeholder); color:var(--dim); pointer-events:none; float:left; height:0; }
+.moment-editor :is(.studio-prose,textarea) {min-height:11rem}
+.studio-prose .wiki-literal {display:inline;border-radius:.3em;padding:.08em .25em;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.studio-prose .wiki-literal a {text-decoration:none;cursor:pointer}
+.studio-prose .wiki-literal a:hover {text-decoration:underline}
+.studio-prose .wiki-missing {border-bottom:1px dashed currentColor;color:var(--dim)}

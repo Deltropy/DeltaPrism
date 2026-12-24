@@ -1,4 +1,6 @@
 import '@payloadcms/next/css'
+import '../(frontend)/globals.css'
+import '../(console)/console.css'
 import './records.css'
 import type { Viewport } from 'next'
 import type { ServerFunctionClient } from 'payload'
@@ -6,7 +8,7 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
 import config from '@payload-config'
-import { importMap } from './console/records/importMap.js'
+import { importMap } from './console/fields/importMap.js'
 
 export const viewport: Viewport = {
   width: 'device-width',

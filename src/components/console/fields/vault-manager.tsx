@@ -95,11 +95,12 @@ export function VaultManager() {
       onCancel={e=>{if(busy)e.preventDefault()}} onClose={()=>{setOpen(false);reset()}}>
       <div className="vault-top">
         <h2>Obsidian Vault</h2>
-        <select aria-label="导出语言" value={exportLocale} disabled={!!busy}
-          onChange={e=>setExportLocale(e.target.value as 'zh-CN'|'en')}>
-          <option value="zh-CN">导出正文：简体中文</option>
-          <option value="en">导出正文：English</option>
-        </select>
+        <div className="vault-language" role="group" aria-label="导出语言">
+          {(['zh-CN','en'] as const).map(locale=><button type="button" key={locale}
+            aria-pressed={exportLocale===locale} disabled={!!busy} onClick={()=>setExportLocale(locale)}>
+            {locale==='zh-CN'?'简体中文':'English'}
+          </button>)}
+        </div>
         <button type="button" disabled={!!busy} onClick={()=>run('export')}><Download size={15}/> 导出 Vault</button>
         <button type="button" aria-label="关闭" disabled={!!busy} onClick={()=>dialog.current?.close()}><X size={19}/></button>
       </div>

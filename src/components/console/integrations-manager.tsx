@@ -18,7 +18,9 @@ import {
   Upload,
   Webhook as WebhookIcon,
 } from 'lucide-react'
+import { DeliveryHistory } from './delivery-history'
 import { VaultManager } from './fields/vault-manager'
+import { McpCheck,Transport,snippet } from './mcp-check'
 import { MCP_TOOLS, type ToolGroup } from '@/components/console/fields/mcp-catalog'
 import { useSite } from '@/components/theme-provider'
 import { Badge } from '@/components/ui/badge'
@@ -287,20 +289,8 @@ export function IntegrationsManager() {
     }
   }
 
-  const mcpJsonSnippet = JSON.stringify(
-    {
-      mcpServers: {
-        deltaprism: {
-          url: `${origin}/api/mcp`,
-          headers: {
-            Authorization: 'users API-Key <YOUR_API_KEY>',
-          },
-        },
-      },
-    },
-    null,
-    2,
-  )
+  const [transport,setTransport]=useState('http')
+  const mcpJsonSnippet=snippet(origin,transport)
 
   if (forbidden) {
     return (
@@ -394,10 +384,11 @@ export function IntegrationsManager() {
                     </Button>
                   </div>
                 ))}
+                <McpCheck zh={zh}/>
                 <div className="pt-1">
                   <Button variant="outline" size="sm" asChild>
-                    <a href="/console/records/account" target="_blank" rel="noopener noreferrer">
-                      <span>{zh ? '前往个人账号生成 / 重置 API Key' : 'Manage API Key in Account'}</span>
+                    <a href="/console/security?tab=tokens">
+                      <span>{zh ? '创建或撤销访问令牌' : 'Manage access tokens'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   </Button>
@@ -422,12 +413,13 @@ export function IntegrationsManager() {
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      <span>{zh ? '复制 JSON' : 'Copy JSON'}</span>
+                      <span>{zh ? '复制配置' : 'Copy snippet'}</span>
                     </>
                   )}
                 </Button>
               </CardHeader>
               <CardContent>
+                <Transport value={transport} onChange={setTransport}/>
                 <pre className="max-h-44 overflow-auto rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-[11px] leading-relaxed text-[var(--ink)]">
                   <code>{mcpJsonSnippet}</code>
                 </pre>
@@ -622,6 +614,7 @@ export function IntegrationsManager() {
               )}
             </CardContent>
           </Card>
+          <DeliveryHistory zh={zh}/>
         </TabsContent>
 
         {/* REDIRECTS TAB */}

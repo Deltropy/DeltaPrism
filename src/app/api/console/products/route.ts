@@ -1,3 +1,4 @@
+import { audited } from '@/lib/security/request'
 import { requireConsoleApi, noStoreJson } from '@/lib/console-auth'
 import { defaultProducts } from '@/lib/products'
 import { demo } from '@/lib/preset'
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   })
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const auth = await requireConsoleApi(request)
   if (!auth.ok) return auth.response
 
@@ -69,3 +70,5 @@ export async function PATCH(request: Request) {
     return noStoreJson({ error: err instanceof Error ? err.message : 'Failed to save products' }, 400)
   }
 }
+
+export const PATCH=audited('products',handlePATCH)

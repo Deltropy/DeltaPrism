@@ -85,7 +85,7 @@ export async function planVault(client:Payload,files:Files,options:{publish?:boo
     const matches=assets.filter(a=>a.vaultPath===path)
     const old=matches[0]
     const vaultHash=hash(bytes)
-    const current=old ? hash(await mediaBytes(old.filename)) : ''
+    const current=old ? hash(await mediaBytes(old.filename,old._objectKey)) : ''
     const change=!old ? 'new' : matches.length>1 ? 'conflict' : compare(old.vaultHash,current,vaultHash)
     stamps.push(JSON.stringify([path,vaultHash,change,current,old?.id,old?.updatedAt]))
     const image=file.mimetype.startsWith('image/') && (previewBytes+=bytes.length)<4000000

@@ -27,7 +27,7 @@ export async function records(client:Payload) {
     client.find({collection:'posts',draft:true,locale:'all',pagination:false,depth:0,
       select:{slug:true,title:true,markdown:true,body:true,excerpt:true,aliases:true,tags:true,vaultMeta:true,vaultHash:true,vaultPath:true,updatedAt:true,publishedAt:true,_status:true}}),
     client.find({collection:'media',pagination:false,depth:0,where:{vaultPath:{exists:true}},
-      select:{filename:true,vaultPath:true,vaultHash:true,updatedAt:true}}),
+      select:{filename:true,_objectKey:true,vaultPath:true,vaultHash:true,updatedAt:true}}),
   ])
   const notes:StoredNote[]=articles.docs.map(doc=>({
     id:doc.id,vaultMeta:doc.vaultMeta || '',slug:doc.slug,path:doc.vaultPath || '',tags:doc.tags || [],aliases:doc.aliases || [],
@@ -45,8 +45,12 @@ export function local(note:StoredNote,locale:Language) {
 export function digest(data:ReturnType<typeof local>) {
   return hash(JSON.stringify([data.title,data.markdown,data.excerpt,data.tags,data.aliases,...(data.vaultMeta?[data.vaultMeta]:[])]))
 }
-export async function mediaBytes(filename?:string|null) {
+export async function mediaBytes(filename?:string|null,objectKey?:string|null) {
   if (!filename || basename(filename)!==filename) throw new VaultError('无效媒体路径')
+  if(filename==='.' || filename==='..' || filename.includes('\\'))throw new VaultError('无效媒体路径')
+  const {remoteBytes}=await import('../media/storage')
+  const remote=await remoteBytes(filename,limit,objectKey)
+  if(remote)return remote
   const path=join(/*turbopackIgnore: true*/ process.cwd(),mediaDirectory,filename)
   if ((await stat(path)).size>limit) throw new VaultError('附件超过 64 MB')
   return readFile(path)
@@ -101,7 +105,7 @@ export async function exportVault(client:Payload,options:{locale?:Language}={}) 
     const yaml=stringify({...extra,title,slug:note.slug,lang:locale,tags,aliases,description:excerpt})
     append(path,Buffer.from('---\n'+yaml+'---\n'+markdown))
   }
-  for (const media of assets) if (media.vaultPath) append(media.vaultPath,await mediaBytes(media.filename))
+  for (const media of assets) if (media.vaultPath) append(media.vaultPath,await mediaBytes(media.filename,media._objectKey))
   if (!files.size) throw new VaultError('尚无可以导出的文章或附件')
   return pack(files)
 }

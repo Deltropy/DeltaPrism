@@ -1,5 +1,6 @@
 'use client'
 
+import { HomeBlocks } from './home-blocks'
 import { AnnouncementBanner } from '@/components/home/announcement-banner'
 import type { PublicAnnouncement } from '@/lib/announcements'
 
@@ -25,7 +26,7 @@ export function DeltropyHome({ posts, notices }: { posts: EditorialPost[]; notic
 
   return (
     <main id="top" className="overflow-x-clip">
-      <DoorStory enabled={!s.heroImage && s.showNews !== false}>
+      <HomeBlocks style="classic" ocean blocks={{brand:<DoorStory enabled={!s.heroImage && s.showNews !== false}>
         <section className="ocean-hero relative flex min-h-dvh flex-col items-center overflow-hidden pt-[calc(var(--header-h)+clamp(36px,8svh,110px))] text-center text-white">
           <OceanScene />
           <AnnouncementBanner notices={notices} ocean/>
@@ -69,18 +70,14 @@ export function DeltropyHome({ posts, notices }: { posts: EditorialPost[]; notic
             </a>}
           </div>
         </section>
-      </DoorStory>
-
-      <Briefing posts={posts} />
-
-      {s.showProducts !== false && <HomeProducts isZh={isZh} />}
-
-      {s.showResearch !== false && <HomeResearch isZh={isZh} />}
-
-      {/* 6. Subscribe & Feeds Band */}
-      {s.showSubscribe !== false && <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8">
+      </DoorStory>,
+      news:<Briefing posts={posts} />,
+      products:s.showProducts !== false && <HomeProducts isZh={isZh} />,
+      research:s.showResearch !== false && <HomeResearch isZh={isZh} />,
+      subscribe:s.showSubscribe !== false && <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8">
         <SubscribeBand />
-      </div>}
+      </div>,
+      }}/>
     </main>
   )
 }

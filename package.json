@@ -1,6 +1,6 @@
 {
   "name": "deltaprism",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,10 +22,12 @@
     "changelog:sync": "node scripts/sync-changelog.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1196.0",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-s3": "3.97.0",
     "@payloadcms/translations": "3.97.0",
     "@payloadcms/ui": "3.97.0",
     "@radix-ui/react-dialog": "^1.3.6",
@@ -61,7 +63,9 @@
     "next": "16.5.3",
     "next-mdx-remote": "^5.0.0",
     "nodemailer": "^10.6.7",
+    "otpauth": "9.6.0",
     "payload": "3.97.0",
+    "qrcode": "1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
@@ -83,6 +87,7 @@
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/node": "^22.15.29",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
     "@types/yauzl": "^3.4.0",
