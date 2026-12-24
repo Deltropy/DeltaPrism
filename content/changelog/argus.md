@@ -1,4 +1,4 @@
-## Unreleased
+## v0.1.0
 
 ### 2026-12-21
 - [4fb28b1](https://github.com/Deltropy/DeltaArgus/commit/4fb28b1dcde8d26e9530f08cc7c9fb1f25b3edb7) feat(planning,cli): add Stage-0 VoI clarification, persona/source filtering, and CLI onboarding

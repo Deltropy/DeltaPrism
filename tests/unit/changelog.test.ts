@@ -34,7 +34,7 @@ test('every product changelog is selectable and points at its own repository', (
       expect(product.sourceUrl).toContain('api.github.com/repos/Deltropy/DeltaArgus/commits')
       expect(product.repositoryUrl).toBe('https://github.com/Deltropy/DeltaArgus/commits/main/')
       const [entry] = getProductChangelog(product)
-      expect(entry.released).toBe(false)
+      expect(entry.id).toBe('v0.1.0')
       expect(entry.bodyHtml).toContain('https://github.com/Deltropy/DeltaArgus/commit/')
       continue
     }

@@ -18,7 +18,7 @@ export function argusMarkdown(data: unknown) {
     }
     lines.push(`- [${row.sha.slice(0, 7)}](https://github.com/Deltropy/DeltaArgus/commit/${row.sha}) ${subject}`)
   }
-  return lines.length ? ['## Unreleased', ...lines, ''].join('\n') : ''
+  return lines.length ? ['## v0.1.0', ...lines, ''].join('\n') : ''
 }
 
 export function parseArgusCommits(data: unknown) {
